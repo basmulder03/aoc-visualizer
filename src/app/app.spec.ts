@@ -39,6 +39,25 @@ describe('App', () => {
     expect(page.querySelector('a')?.href).toBe('https://adventofcode.com/2015/day/1');
   });
 
+  it('keeps the puzzle on show while browsing years and when it is picked again', async () => {
+    const { page, text, settle } = await render();
+    const click = async (selector: string, label: string) => {
+      [...page.querySelectorAll<HTMLButtonElement>(selector)]
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      await settle();
+    };
+    await click('.controls button', 'Step forward');
+    const line = text('.current');
+
+    await click('.years button', '2025');
+    expect(text('h2')).toBe('2015 day 1: Elevator instructions');
+    expect(page.querySelector('a')?.href).toBe('https://adventofcode.com/2015/day/1');
+    await click('.years button', '2015');
+    await click('.days button', '1');
+    expect(text('.current')).toBe(line);
+  });
+
   it('shows the pseudocode of both parts with its indentation and keywords', async () => {
     const { page, settle } = await render();
     const lines = () => [...page.querySelectorAll('ol.code li')].map((li) => li.textContent);
@@ -46,7 +65,7 @@ describe('App', () => {
     expect(lines()[4]).toBe('    else');
     expect(page.querySelector('.keyword')?.textContent).toBe('for each');
 
-    const part = page.querySelectorAll('select')[2];
+    const part = page.querySelector<HTMLSelectElement>('.part select')!;
     part.value = '2';
     part.dispatchEvent(new Event('change'));
     await settle();
@@ -58,7 +77,7 @@ describe('App', () => {
 
     const reloaded = await render();
     expect(reloaded.text('.answer')).toBe('Answer: -3');
-    const part = reloaded.page.querySelectorAll('select')[2];
+    const part = reloaded.page.querySelector<HTMLSelectElement>('.part select')!;
     part.value = '2';
     part.dispatchEvent(new Event('change'));
     await reloaded.settle();

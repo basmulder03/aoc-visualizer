@@ -6,6 +6,7 @@ nav,
   gap: 0.5rem 1rem;
   margin-bottom: 1rem;
 }
+h2 { font-size: 1.1rem; }
 .theme { margin-left: auto; }
 select { max-width: 100%; }
 .controls input { flex: 1 1 12rem; accent-color: var(--accent); }

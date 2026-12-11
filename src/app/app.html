@@ -1,15 +1,9 @@
 <main>
   <h1>AoC Visualizer</h1>
+  <app-calendar [year]="year()" [day]="day()" (picked)="selectPuzzle($event.year, $event.day)" />
+  <h2>{{ year() }} day {{ day() }}: {{ puzzle().title }}</h2>
   <nav>
-    <label>Year <select #y (change)="selectYear(+y.value)">
-      @for (o of years; track o) { <option [value]="o" [selected]="o === year()">{{ o }}</option> }
-    </select></label>
-    <label>Day <select #d (change)="selectDay(+d.value)">
-      @for (p of days(); track p.day) {
-        <option [value]="p.day" [selected]="p.day === day()">{{ p.day }}: {{ p.title }}</option>
-      }
-    </select></label>
-    <label>Part <select #n (change)="selectPart(n.value === '2' ? 2 : 1)">
+    <label class="part">Part <select #n (change)="selectPart(n.value === '2' ? 2 : 1)">
       @for (o of [1, 2]; track o) { <option [value]="o" [selected]="o === part()">{{ o }}</option> }
     </select></label>
     <a [href]="puzzleUrl()" target="_blank" rel="noopener">Puzzle</a>

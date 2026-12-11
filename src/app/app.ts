@@ -1,4 +1,5 @@
 import { Component, computed, DOCUMENT, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Calendar } from './calendar/calendar';
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
 import { formatDuration } from './player/timing';
@@ -13,6 +14,7 @@ const LONG_PASTE = 10_000;
 
 @Component({
   selector: 'app-root',
+  imports: [Calendar],
   templateUrl: './app.html',
   styleUrl: './app.css',
   providers: [Player],
@@ -24,11 +26,9 @@ export class App {
   protected readonly theme = signal(loadTheme());
   protected readonly speeds = [1, 4, 16, 100, 1000, 10_000, 100_000];
   protected readonly timeLeft = computed(() => formatDuration(this.player.secondsLeft()));
-  protected readonly years = [...new Set(puzzles.map((puzzle) => puzzle.year))];
   protected readonly year = signal(puzzles[0].year);
   protected readonly day = signal(puzzles[0].day);
   protected readonly part = signal<Part>(1);
-  protected readonly days = computed(() => puzzles.filter((p) => p.year === this.year()));
   protected readonly puzzle = computed(() => findPuzzle(this.year(), this.day())!);
   protected readonly puzzleUrl = computed(() => puzzleUrl(this.year(), this.day()));
   protected readonly inputUrl = computed(() => inputUrl(this.year(), this.day()));
@@ -67,12 +67,10 @@ export class App {
     saveTheme(theme);
   }
 
-  protected selectYear(year: number): void {
+  protected selectPuzzle(year: number, day: number): void {
+    // Picking the puzzle on show must not restart it.
+    if (year === this.year() && day === this.day()) return;
     this.year.set(year);
-    this.selectDay(this.days()[0].day);
-  }
-
-  protected selectDay(day: number): void {
     this.day.set(day);
     this.open();
   }
