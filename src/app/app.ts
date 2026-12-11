@@ -1,4 +1,15 @@
-import { Component, computed, DOCUMENT, effect, inject, linkedSignal, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Calendar } from './calendar/calendar';
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
@@ -66,6 +77,7 @@ export class App {
       previous?: { source: unknown; value: Frame },
     ): Frame => puzzle.draw(view, input, previous?.value, rate),
   });
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
   /** Whether the answer on show has just been copied. */
   protected readonly copied = linkedSignal({
@@ -77,6 +89,13 @@ export class App {
     const root = inject(DOCUMENT).documentElement;
     // styles.css picks the colours from this; `system` follows the device.
     effect(() => (root.dataset['theme'] = this.theme()));
+    // After rendering, as setting the canvas's size clears it.
+    afterRenderEffect(() => {
+      const canvas = this.canvas()?.nativeElement;
+      const image = this.frame().image;
+      if (!canvas || !image) return;
+      canvas.getContext('2d')?.putImageData(new ImageData(image.pixels, image.width, image.height), 0, 0);
+    });
     this.open();
   }
 

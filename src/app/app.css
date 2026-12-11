@@ -86,6 +86,13 @@ a { color: var(--accent); }
   .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .stage { order: 0; }
 }
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  image-rendering: pixelated;
+}
 pre, .code, textarea { font-family: var(--mono); }
 pre {
   overflow-x: auto;
@@ -99,6 +106,10 @@ pre {
     container-type: size;
     overflow: auto;
   }
+  /* Tall enough for a good picture, which is a square that fits below its label. */
+  .split:has(canvas) .algorithm { min-height: 32rem; }
+  .stage canvas { width: min(100cqi, 100cqh - 3rem); }
+  .stage p { margin-top: 0; }
   .stage pre {
     margin: 0;
     font-size: clamp(0.8rem, min(5.5cqi, 8cqh), 1.75rem);
