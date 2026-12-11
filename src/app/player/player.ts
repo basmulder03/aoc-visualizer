@@ -91,8 +91,9 @@ export class Player {
     if (shown?.index !== this.index()) return; // still waiting for the worker
     const due = (speedAt(this.speed(), this.index(), this.total() - 1) * TICK_MS) / 1000;
     this.carry += due;
-    // A step's weight only counts while steps are slow enough to be seen one by one.
-    const cost = due < 1 ? (shown.step.weight ?? 1) : 1;
+    // A step's weight only counts while no tick can cross more than one step, as only the current
+    // step's weight is known here. 0.5 is the smallest weight.
+    const cost = due <= 0.5 ? (shown.step.weight ?? 1) : 1;
     const steps = Math.floor(this.carry / cost);
     this.carry -= steps * cost;
     if (steps) this.seek(this.index() + steps);

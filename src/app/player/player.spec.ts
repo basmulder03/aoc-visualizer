@@ -44,6 +44,18 @@ describe('Player', () => {
     expect(ms).toBeLessThan(50_000);
   });
 
+  it.each([16, 20])('plays at %i steps per second', (speed) => {
+    player.load(2015, 1, 1, '('.repeat(1000));
+    worker.flush();
+    player.speed.set(speed);
+    player.play();
+    for (let ms = 0; ms < 10_000; ms += 40) {
+      vi.advanceTimersByTime(40);
+      worker.flush();
+    }
+    expect(Math.abs(player.index() - speed * 10)).toBeLessThanOrEqual(1);
+  });
+
   it('updates the time left when the speed or position changes', () => {
     player.load(2015, 1, 1, '('.repeat(1000));
     worker.flush();
