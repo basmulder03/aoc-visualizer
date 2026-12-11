@@ -32,10 +32,28 @@ Each day is a folder, `src/app/puzzles/<year>/dayNN/`:
 | File             | Contents |
 | ---------------- | -------- |
 | `solver.ts`      | The algorithm only, without Angular: a deterministic generator that yields a `Step` (pseudocode line name, key variables, what to draw) and returns the answer. It drives the animation, so there is no second copy. Runs in the web worker. |
-| `pseudocode.ts`  | The pseudocode lines, each with a name. Steps refer to these names, and the compiler checks them. |
+| `pseudocode.ts`  | The pseudocode of each part, written with the `pseudocode` template (below). |
 | `view.ts`        | `draw`, which turns a step into the animation's `Frame`. Plain TypeScript, runs on the main thread. |
 | `example.ts`     | Our own example input. |
 | `solver.spec.ts` | Tests of the answers and steps. |
+
+Pseudocode reads as it appears on screen, with each line's step name in the margin:
+
+```ts
+export const part1 = pseudocode`
+  floor <- 0                    @start
+  for each c in input do        @read
+      if c = "(" then           @check
+          floor <- floor + 1    @goUp
+      else
+          floor <- floor - 1    @goDown
+  return floor                  @done
+`;
+```
+
+`<-` shows as `←`, the common indentation is removed, and keywords are styled. `@name` is hidden; a
+step's `line` refers to it. It is optional, but must be unique within a part. `registry.spec.ts` checks
+this and that every step's name exists; if a day's example misses a branch, add an input there.
 
 Then add the puzzle to `puzzles` in `src/app/puzzles/registry.ts`. The picker and links follow from that.
 Code moves to `shared/algorithms` or `shared/renderers` only once a second day needs it.

@@ -33,7 +33,7 @@ describe('2015 day 1', () => {
   });
 
   it.each([1, 2] as const)('part %i only points at existing pseudocode lines', (part) => {
-    const names: string[] = (part === 1 ? part1 : part2).map(({ name }) => name);
+    const names: (string | undefined)[] = (part === 1 ? part1 : part2).map(({ name }) => name);
     for (const input of ['())', '((']) {
       for (const { line } of run(part, input).steps) expect(names).toContain(line);
     }

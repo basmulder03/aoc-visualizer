@@ -40,8 +40,10 @@
   <div class="split">
     <section aria-label="Algorithm">
       <ol class="code">
-        @for (line of pseudocode(); track line.name) {
-          <li [class.current]="line.name === player.shown()?.step?.line">{{ line.text }}</li>
+        @for (line of pseudocode(); track $index) {
+          <li [class.current]="line.name && line.name === player.shown()?.step?.line">
+            @for (s of line.segments; track $index) {<span [class.keyword]="s.keyword">{{ s.text }}</span>}
+          </li>
         }
       </ol>
       <ul class="code">

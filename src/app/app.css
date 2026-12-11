@@ -16,6 +16,7 @@ select { max-width: 100%; }
 .split section { min-width: 0; }
 .code { font-family: ui-monospace, monospace; white-space: pre-wrap; }
 .current { background: #ffe58a; }
+.keyword { font-weight: bold; }
 pre { overflow-x: auto; }
 textarea { display: block; box-sizing: border-box; width: 100%; }
 .error { color: #b00020; }

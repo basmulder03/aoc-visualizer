@@ -4,21 +4,22 @@ export type Part = 1 | 2;
 export type Answer = number | null;
 
 /** One moment of a running solver. Keep it small: a long input yields millions of these. */
-export interface Step<View = unknown, Line extends string = string> {
+export interface Step<View = unknown> {
   /** Name of a line in the part's `pseudocode`. */
-  line: Line;
+  line: string;
   vars: Record<string, number | string>;
   /** What the animation needs to draw this moment. Never a copy of the input. */
   view: View;
 }
 
 /** Must be deterministic (it is replayed to seek backwards) and yield a new object every time. */
-export type Solver<View = unknown, Line extends string = string> = (
+export type Solver<View = unknown> = (
   input: string,
-) => Generator<Step<View, Line>, Answer, void>;
+) => Generator<Step<View>, Answer, void>;
 
 export interface PseudocodeLine {
-  name: string;
+  /** What steps refer to. Lines no step points at need none. */
+  name?: string;
   text: string;
 }
 
