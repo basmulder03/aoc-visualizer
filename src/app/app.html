@@ -14,6 +14,9 @@
     </select></label>
     <a [href]="puzzleUrl()" target="_blank" rel="noopener">Puzzle</a>
     <a [href]="inputUrl()" target="_blank" rel="noopener">Your input</a>
+    <label class="theme">Theme <select #t (change)="selectTheme($any(t.value))">
+      @for (o of themes; track o) { <option [value]="o" [selected]="o === theme()">{{ o }}</option> }
+    </select></label>
   </nav>
   @if (player.error()) {
     <p class="error" role="alert">Error: {{ player.error() }}</p>
@@ -48,14 +51,14 @@
           </li>
         }
       </ol>
-      <ul class="code">
-        @for (v of vars(); track v[0]) { <li>{{ v[0] }} = {{ v[1] }}</li> }
+      <ul class="code vars">
+        @for (v of vars(); track v[0]) { <li><span class="name">{{ v[0] }}</span> = {{ v[1] }}</li> }
       </ul>
       @if (player.answer() !== undefined) {
         <p class="answer">Answer: {{ player.answer() ?? 'none, it never happens' }}</p>
       }
     </section>
-    <section aria-label="Animation">
+    <section class="stage" aria-label="Animation">
       @for (panel of frame().panels; track $index) {
         @if (panel.label) { <p>{{ panel.label }}</p> }
         <pre>{{ panel.text }}</pre>
