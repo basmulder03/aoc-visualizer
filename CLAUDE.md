@@ -4,6 +4,10 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
 
 ## Decisions
 - TypeScript, no backend. Solutions are written fresh in TypeScript and should be efficient.
+- Speed: each solver finishes within about 15 s on a real-size input (AoC says every puzzle has such a
+  solution on ten-year-old hardware) and is reasonably optimised, not the fastest possible. Where brute force
+  is not the efficient way, use the more elaborate algorithm, since the site shows the nicer way. Keep
+  animations responsive on big inputs.
 - Split screen. Left: language-neutral pseudocode of the algorithm (not the TypeScript source), with the
   executing line highlighted like a debugger and the key variables shown. Right: an animation of what happens.
 - Playback: play, pause, step forward and back, configurable speed.
