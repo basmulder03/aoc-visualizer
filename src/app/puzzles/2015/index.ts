@@ -22,4 +22,5 @@ export const days: Days = {
   18: { title: 'Light animation', load: () => import('./day18') },
   19: { title: 'Medicine molecules', load: () => import('./day19') },
   20: { title: 'Presents for houses', load: () => import('./day20') },
+  21: { title: 'RPG shop', load: () => import('./day21') },
 };

@@ -3,8 +3,6 @@ import { days as built } from '../puzzles/2015/index';
 import { Calendar, TODAY } from './calendar';
 
 const builtDays = Object.keys(built);
-/** The first day of 2015 that is not built yet, as an index into the calendar's days. */
-const unbuilt = Array.from({ length: 25 }, (_, i) => i + 1).find((day) => !(day in built))! - 1;
 
 describe('Calendar', () => {
   async function render(today = new Date(2026, 10, 30)) {
@@ -79,15 +77,15 @@ describe('Calendar', () => {
     const { days, openYear } = await render();
     expect(days()[2].title).toBe('Day 3: Deliveries on a grid');
     expect(days()[2].getAttribute('aria-label')).toBe('Day 3: Deliveries on a grid');
-    expect(days()[unbuilt].title).toBe(`Day ${unbuilt + 1}: not built yet`);
-    await openYear(2016);
+    await openYear(2016); // never built before the 2015 days are done
     expect(days()[0].title).toBe('Day 1: not built yet');
   });
 
   it('reports a click on a built day only', async () => {
-    const { days, picked } = await render();
-    days()[unbuilt].click();
-    expect(picked).toEqual([]);
+    const { days, picked, openYear } = await render();
+    days()[0].click();
+    expect(picked).toEqual([{ year: 2015, day: 1 }]);
+    await openYear(2016);
     days()[0].click();
     expect(picked).toEqual([{ year: 2015, day: 1 }]);
   });
