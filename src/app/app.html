@@ -1,5 +1,76 @@
 <main>
   <h1>AoC Visualizer</h1>
-  <p>Step through the ideas behind Advent of Code puzzles. No visualisations yet.</p>
+  <nav>
+    <label>Year <select #y (change)="selectYear(+y.value)">
+      @for (o of years; track o) { <option [value]="o" [selected]="o === year()">{{ o }}</option> }
+    </select></label>
+    <label>Day <select #d (change)="selectDay(+d.value)">
+      @for (p of days(); track p.day) {
+        <option [value]="p.day" [selected]="p.day === day()">{{ p.day }}: {{ p.title }}</option>
+      }
+    </select></label>
+    <label>Part <select #n (change)="selectPart(n.value === '2' ? 2 : 1)">
+      @for (o of [1, 2]; track o) { <option [value]="o" [selected]="o === part()">{{ o }}</option> }
+    </select></label>
+    <a [href]="puzzleUrl()" target="_blank" rel="noopener">Puzzle</a>
+    <a [href]="inputUrl()" target="_blank" rel="noopener">Your input</a>
+  </nav>
+  @if (player.error()) {
+    <p class="error" role="alert">Error: {{ player.error() }}</p>
+  } @else if (!player.total()) {
+    <p role="status">Running the solver…</p>
+  }
+  <div class="controls">
+    <button type="button" (click)="player.step(-player.total())">Restart</button>
+    <button type="button" (click)="player.step(-1)">Step back</button>
+    <button type="button" (click)="player.playing() ? player.pause() : player.play()">
+      {{ player.playing() ? 'Pause' : 'Play' }}
+    </button>
+    <button type="button" (click)="player.step(1)">Step forward</button>
+    <button type="button" (click)="player.step(player.total())">End</button>
+    <label>Speed <select #s (change)="player.speed.set(+s.value)">
+      @for (o of speeds; track o) {
+        <option [value]="o" [selected]="o === player.speed()">{{ o }} steps/s</option>
+      }
+    </select></label>
+    <input #scrub type="range" aria-label="Step" min="0" [max]="player.total() - 1"
+      [value]="player.index()" (input)="player.step(+scrub.value - player.index())" />
+    <span>Step {{ player.index() + 1 }} of {{ player.total() }}</span>
+  </div>
+  <div class="split">
+    <section aria-label="Algorithm">
+      <ol class="code">
+        @for (line of pseudocode(); track $index) {
+          <li [class.current]="$index === player.shown()?.step?.line">{{ line }}</li>
+        }
+      </ol>
+      <ul class="code">
+        @for (v of vars(); track v[0]) { <li>{{ v[0] }} = {{ v[1] }}</li> }
+      </ul>
+      @if (player.answer() !== undefined) {
+        <p class="answer">Answer: {{ player.answer() ?? 'none, it never happens' }}</p>
+      }
+    </section>
+    <section aria-label="Animation">
+      <pre>{{ lift() }}</pre>
+      <p>Instructions</p>
+      <pre>{{ context() }}</pre>
+    </section>
+  </div>
+  @if (ownInput() !== null) {
+    <p class="source">Using your input ({{ ownInput()!.length }} characters).
+      <button type="button" (click)="useInput(null)">Back to example</button>
+    </p>
+  } @else {
+    <p class="source">Using our example.</p>
+  }
+  @if (unsaved()) {
+    <p class="error" role="alert">The browser could not save this, so a reload will lose it.</p>
+  }
+  <textarea #draft rows="4" aria-label="Your own input" placeholder="Paste your own input here"
+    (paste)="paste($event)" (input)="(0)"></textarea>
+  <button type="button" class="use" [disabled]="!draft.value.trim()"
+    (click)="useInput(draft.value); draft.value = ''">Use this input</button>
+
   <p>Unofficial fan project, not affiliated with Advent of Code.</p>
 </main>
