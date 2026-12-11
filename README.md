@@ -10,12 +10,16 @@ By default (Auto) the speed follows the size of the run: the first steps play at
 speeds up so that even a long input finishes in about 45 seconds. Short runs stay slow. The time left is
 shown next to the controls. You can pick a fixed speed instead, and go back to Auto at any time.
 
+## Look and theme
+
+The pseudocode looks like a code editor, with line numbers and the current line highlighted, next to a
+large ASCII animation. On a narrow screen the animation moves above the code. The theme follows your
+system by default; you can pick light or dark instead, and the browser remembers it.
+
 ## Planned
 
 Not built yet:
 
-- Light, dark or system theme, remembered.
-- A code-editor look with the ASCII animation as the centrepiece, on phone and desktop.
 - An advent-calendar picker: a tab per year and a grid of days, with the days not built yet dimmed.
 - Day 1's lift showing an up or down arrow while it moves.
 

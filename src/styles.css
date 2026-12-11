@@ -1,4 +1,23 @@
+/* Each colour is light-dark(light, dark); `color-scheme` decides which one applies. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #16181d);
+  --panel: light-dark(#f4f5f7, #1f2229);
+  --border: light-dark(#d0d4da, #3a3f4a);
+  --text: light-dark(#1c1e21, #e3e5e8);
+  --muted: light-dark(#636a75, #959daa);
+  --accent: light-dark(#0b62c4, #6cb2ff);
+  --current: light-dark(#ffe58a, #55470f);
+  --keyword: light-dark(#8a1c9c, #e29cf0);
+  --variable: light-dark(#00695c, #6fd8c6);
+  --error: light-dark(#b00020, #ff8a9a);
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 body {
   font-family: system-ui, sans-serif;
-  margin: 2rem;
+  margin: clamp(0.75rem, 3vw, 2rem);
+  background: var(--background);
+  color: var(--text);
 }

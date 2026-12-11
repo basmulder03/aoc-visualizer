@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, linkedSignal, signal } from '@angular/core';
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
 import { formatDuration } from './player/timing';
@@ -6,6 +6,7 @@ import { inputUrl, puzzleUrl } from './puzzles/links';
 import { highlight } from './puzzles/pseudocode';
 import { Frame, Part } from './puzzles/puzzle';
 import { findPuzzle, puzzles } from './puzzles/registry';
+import { loadTheme, saveTheme, Theme, themes } from './theme-store';
 
 /** Pasted text longer than this is used at once, without putting it in the textarea. */
 const LONG_PASTE = 10_000;
@@ -19,6 +20,8 @@ const LONG_PASTE = 10_000;
 export class App {
   protected readonly player = inject(Player);
 
+  protected readonly themes = themes;
+  protected readonly theme = signal(loadTheme());
   protected readonly speeds = [1, 4, 16, 100, 1000, 10_000, 100_000];
   protected readonly timeLeft = computed(() => formatDuration(this.player.secondsLeft()));
   protected readonly years = [...new Set(puzzles.map((puzzle) => puzzle.year))];
@@ -53,7 +56,15 @@ export class App {
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
 
   constructor() {
+    const root = inject(DOCUMENT).documentElement;
+    // styles.css picks the colours from this; `system` follows the device.
+    effect(() => (root.dataset['theme'] = this.theme()));
     this.open();
+  }
+
+  protected selectTheme(theme: Theme): void {
+    this.theme.set(theme);
+    saveTheme(theme);
   }
 
   protected selectYear(year: number): void {

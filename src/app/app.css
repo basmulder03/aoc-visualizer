@@ -2,21 +2,80 @@ nav,
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1rem;
   margin-bottom: 1rem;
 }
+.theme { margin-left: auto; }
 select { max-width: 100%; }
-.controls input { flex: 1 1 12rem; }
-/* Two halves side by side, stacked when there is no room for both. */
+.controls input { flex: 1 1 12rem; accent-color: var(--accent); }
+a { color: var(--accent); }
+/* Stacked with the animation on top; side by side, the animation wider, when there is room. */
 .split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 1rem;
 }
-.split section { min-width: 0; }
-.code { font-family: ui-monospace, monospace; white-space: pre-wrap; }
-.current { background: #ffe58a; }
-.keyword { font-weight: bold; }
-pre { overflow-x: auto; }
-textarea { display: block; box-sizing: border-box; width: 100%; }
-.error { color: #b00020; }
+.stage {
+  order: -1;
+  container-type: inline-size;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  padding: 0.75rem;
+}
+@media (min-width: 50rem) {
+  .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .stage { order: 0; }
+}
+pre, .code, textarea { font-family: var(--mono); }
+pre {
+  overflow-x: auto;
+  font-size: clamp(0.9rem, 5.5cqi, 1.75rem);
+  line-height: 1.35;
+}
+.code {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+ol.code { counter-reset: line; }
+ol.code li {
+  counter-increment: line;
+  position: relative;
+  padding: 0 0.5rem 0 4ch;
+  border-left: 3px solid transparent;
+}
+/* The gutter. CSS counters keep the numbers out of copied text. */
+ol.code li::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.5ch;
+  text-align: right;
+  color: var(--muted);
+}
+ol.code li.current { background: var(--current); border-left-color: var(--accent); }
+ol.code li.current::before { color: var(--text); font-weight: bold; }
+.keyword { color: var(--keyword); font-weight: bold; }
+.vars { padding-inline: 0.75rem; }
+.vars:empty { display: none; }
+.name { color: var(--variable); }
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+.error { color: var(--error); }

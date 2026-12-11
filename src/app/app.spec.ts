@@ -70,6 +70,46 @@ describe('App', () => {
     expect((await render()).text('.source')).toBe('Using our example.');
   });
 
+  async function chooseTheme({ page, settle }: Awaited<ReturnType<typeof render>>, value: string) {
+    const select = page.querySelector<HTMLSelectElement>('.theme select')!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await settle();
+  }
+  const theme = () => document.documentElement.dataset['theme'];
+
+  it('follows the system theme by default and remembers another choice', async () => {
+    const app = await render();
+    expect(theme()).toBe('system');
+    await chooseTheme(app, 'dark');
+    expect(theme()).toBe('dark');
+
+    const reloaded = await render();
+    expect(theme()).toBe('dark');
+    expect(reloaded.page.querySelector<HTMLSelectElement>('.theme select')!.value).toBe('dark');
+    await chooseTheme(reloaded, 'system');
+    await render();
+    expect(theme()).toBe('system');
+  });
+
+  it('ignores a stored theme it does not know', async () => {
+    localStorage.setItem('aoc-theme', 'sepia');
+    await render();
+    expect(theme()).toBe('system');
+  });
+
+  it('still changes the theme when storage fails', async () => {
+    for (const method of ['getItem', 'setItem'] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new Error('blocked');
+      });
+    }
+    const app = await render();
+    expect(theme()).toBe('system');
+    await chooseTheme(app, 'light');
+    expect(theme()).toBe('light');
+  });
+
   it('still uses pasted input when storage fails', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
