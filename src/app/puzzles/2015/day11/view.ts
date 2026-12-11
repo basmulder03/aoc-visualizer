@@ -8,7 +8,7 @@ export function draw(view: RotateView | undefined): Frame {
   const { from, candidate, tried, jumped, straight, pairs, valid, summary } = view;
   const tests = tried > 0;
   // A caret under the letter that was bumped past i, o or l; a space keeps the line in a `<pre>`.
-  const caret = jumped === undefined ? ' ' : ' '.repeat(11 + jumped) + '^ bumped past i, o, l';
+  const caret = jumped === undefined ? ' ' : ' '.repeat(11 + jumped) + '^ bumped';
   const text = [
     `from       ${from}`,
     `candidate  ${candidate}`,
