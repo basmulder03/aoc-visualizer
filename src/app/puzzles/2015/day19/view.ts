@@ -1,9 +1,9 @@
 import { Frame } from '../../puzzle';
 import { MedicineView } from './solver';
 
-const WIDTH = 40;
+const WIDTH = 30;
 
-/** The molecule in rows of 40, with `^` under the characters at `at`..`at + length`. */
+/** The molecule in rows of 30, with `^` under the characters at `at`..`at + length`. */
 export function wrap(molecule: string, at: number, length: number, rowCount: number): string[] {
   const lines: string[] = [];
   for (let from = 0; from < molecule.length; from += WIDTH) {
@@ -22,16 +22,21 @@ export function draw(view: MedicineView | undefined): Frame {
   const { part, molecule, at, length, rule, rules, distinct, fresh, steps, longest, done, stuck } = view;
   const rowCount = Math.ceil(Math.max(longest, 1) / WIDTH);
   const label = part === 1 ? 'the medicine molecule' : 'working back to e';
-  const status = part === 1 ? `distinct molecules  ${distinct}${done ? '  (all)' : ''}` : `replacements  ${steps}${stuck ? '  (stuck, no answer)' : done ? '  (reached e)' : ''}`;
+  const status = part === 1 ? `distinct molecules  ${distinct}` : `replacements  ${steps}`;
+  const end = part === 1 ? (done ? '(all)' : '') : stuck ? '(stuck, no answer)' : done ? '(reached e)' : '';
+  const seen = part === 1 && rule ? (fresh ? '(new)' : '(seen before)') : '';
+  // Every line stays within WIDTH columns, and the same lines are always there, so the height is constant.
   const lines = [
     `rules  ${rules}`,
-    part === 1
-      ? `rule   ${rule || '-'}${rule ? `  at ${at + 1}${fresh ? '  (new)' : '  (seen before)'}` : ''}`
-      : `undo   ${rule || '-'}${rule ? `  at ${at + 1}` : ''}`,
+    part === 1 ? 'rule' : 'undo',
+    rule || '-',
+    rule ? `at ${at + 1}` : '',
+    seen,
     '',
     ...wrap(molecule, at, length, rowCount),
     '',
     status,
+    end,
   ];
   return {
     panels: [{ label, text: lines.join('\n'), fit: lines.length }],

@@ -47,6 +47,21 @@ const NO_RULES = '\nxyz';
 const IS_E = make(['e => ab', 'a => c'], 'e');
 const LONGER = make(['e => AB', 'A => x', 'B => y', 'B => yy'], 'xyy'); // yy is undone as one B, not y twice
 
+// Made up by expanding forwards from e with rules that only lengthen. The expected answers are what the
+// reference Python solution prints for them, and all of these end at e.
+const GROWN_SHORT = make(
+  ['Hf => BdHf', 'Kf => HfKf', 'Md => KfMd', 'Ch => MdCh', 'Hc => ChHc', 'Jg => JgCg', 'e => HcEd'],
+  'BdHfKfMdChHcEd',
+);
+const GROWN_DECOYS = make(
+  ['Ff => EaFf', 'Bb => BbKb', 'Kd => FfKd', 'Bd => BdEg', 'Jf => KdJf', 'Ka => JfKa', 'Af => KaAf', 'Lb => AfLb', 'Ef => LbEf', 'Md => MdJd', 'Ld => EfLd', 'Ga => GaNg', 'Kh => LdKh', 'e => KhDc'],
+  'EaFfKdJfKaAfLbEfLdKhDc',
+);
+const GROWN_LONG = make(
+  ['Be => HfBe', 'Fa => BeFa', 'Lb => LbKc', 'Kb => FaKb', 'Na => KbNa', 'Gb => NaGb', 'Pa => GbPa', 'Hb => PaHb', 'Nd => HbNd', 'Ed => NdEd', 'Ka => EdKa', 'Lf => KaLf', 'Ff => FfCf', 'e => LfCa'],
+  'HfBeFaKbNaGbPaHbNdEdKaLfCa',
+);
+
 describe('2015 day 19', () => {
   it.each([
     ['the example', example, 3, 5],
@@ -58,6 +73,9 @@ describe('2015 day 19', () => {
     ['no rules', NO_RULES, 0, -1],
     ['the molecule e', IS_E, 1, 0],
     ['a longer right side tried first', LONGER, 0, 3],
+    ['made-up short expansion', GROWN_SHORT, 5, 6],
+    ['made-up decoys expansion', GROWN_DECOYS, 9, 10],
+    ['made-up long expansion', GROWN_LONG, 12, 12],
   ])('agrees with the reference on %s', (_, input, one, two) => {
     expect(reference(input)).toEqual([one, two]);
     expect(run(1, input).answer).toBe(one);
