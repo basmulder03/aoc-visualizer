@@ -4,11 +4,16 @@ Step through the ideas behind Advent of Code puzzles: pseudocode with a debugger
 
 Unofficial fan project, not affiliated with Advent of Code.
 
+## Playback speed
+
+By default (Auto) the speed follows the size of the run: the first steps play at 3 per second, then it
+speeds up so that even a long input finishes in about 45 seconds. Short runs stay slow. The time left is
+shown next to the controls. You can pick a fixed speed instead, and go back to Auto at any time.
+
 ## Planned
 
 Not built yet:
 
-- A playback speed chosen from the size of your input (slow at first, then faster), with the time left. You can override it.
 - Light, dark or system theme, remembered.
 - A code-editor look with the ASCII animation as the centrepiece, on phone and desktop.
 - An advent-calendar picker: a tab per year and a grid of days, with the days not built yet dimmed.

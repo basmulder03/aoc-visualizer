@@ -1,6 +1,7 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
+import { formatDuration } from './player/timing';
 import { inputUrl, puzzleUrl } from './puzzles/links';
 import { highlight } from './puzzles/pseudocode';
 import { Frame, Part } from './puzzles/puzzle';
@@ -19,6 +20,7 @@ export class App {
   protected readonly player = inject(Player);
 
   protected readonly speeds = [1, 4, 16, 100, 1000, 10_000, 100_000];
+  protected readonly timeLeft = computed(() => formatDuration(this.player.secondsLeft()));
   protected readonly years = [...new Set(puzzles.map((puzzle) => puzzle.year))];
   protected readonly year = signal(puzzles[0].year);
   protected readonly day = signal(puzzles[0].day);

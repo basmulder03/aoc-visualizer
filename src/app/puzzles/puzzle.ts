@@ -7,6 +7,8 @@ export type Answer = number | null;
 export interface Step<View = unknown> {
   /** Name of a line in the part's `pseudocode`. */
   line: string;
+  /** Relative playing time at automatic or slow speeds, 1 if absent. */
+  weight?: number;
   vars: Record<string, number | string>;
   /** What the animation needs to draw this moment. Never a copy of the input. */
   view: View;
