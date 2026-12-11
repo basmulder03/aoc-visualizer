@@ -108,6 +108,7 @@ pre {
   }
   /* Tall enough for a good picture, which is a square that fits below its label. */
   .split:has(canvas) .algorithm { min-height: 32rem; }
+  .split:has(canvas) .vars { flex: 1; }
   .stage canvas { width: min(100cqi, 100cqh - 3rem); }
   .stage p { margin-top: 0; }
   .stage pre {
