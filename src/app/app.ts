@@ -6,7 +6,9 @@ import {
   effect,
   ElementRef,
   inject,
+  InjectionToken,
   linkedSignal,
+  PendingTasks,
   signal,
   viewChild,
 } from '@angular/core';
@@ -16,12 +18,34 @@ import { Player } from './player/player';
 import { formatDuration } from './player/timing';
 import { inputUrl, puzzleUrl } from './puzzles/links';
 import { highlight } from './puzzles/pseudocode';
-import { Frame, Part } from './puzzles/puzzle';
-import { findPuzzle, puzzles } from './puzzles/registry';
+import { Frame, Part, Puzzle } from './puzzles/puzzle';
+import { loadPuzzle, puzzleIds } from './puzzles/registry';
 import { loadTheme, saveTheme, Theme, themes } from './theme-store';
 
 /** Pasted text longer than this is used at once, without putting it in the textarea. */
 const LONG_PASTE = 10_000;
+
+export const LOAD_PUZZLE = new InjectionToken('LOAD_PUZZLE', {
+  providedIn: 'root',
+  factory: () => loadPuzzle,
+});
+
+export const RELOAD = new InjectionToken('RELOAD', {
+  providedIn: 'root',
+  factory: () => () => location.reload(),
+});
+
+const REOPEN = 'aoc-reopen';
+
+/** The day to start with: the one being retried, else the first. */
+function firstPick(): { year: number; day: number } {
+  let reopen: string | null = null;
+  try {
+    reopen = sessionStorage.getItem(REOPEN);
+    sessionStorage.removeItem(REOPEN);
+  } catch {} // Storage is disabled.
+  return puzzleIds.find(({ year, day }) => `${year}/${day}` === reopen) ?? puzzleIds[0];
+}
 
 @Component({
   selector: 'app-root',
@@ -32,6 +56,9 @@ const LONG_PASTE = 10_000;
 })
 export class App {
   protected readonly player = inject(Player);
+  private readonly loadPuzzle = inject(LOAD_PUZZLE);
+  private readonly pendingTasks = inject(PendingTasks);
+  private readonly reload = inject(RELOAD);
 
   protected readonly themes = themes;
   /** SVG paths: a screen, a sun and a moon. */
@@ -47,14 +74,20 @@ export class App {
   protected readonly theme = signal(loadTheme());
   protected readonly speeds = [1, 4, 16, 100, 1000, 10_000, 100_000];
   protected readonly timeLeft = computed(() => formatDuration(this.player.secondsLeft()));
-  protected readonly year = signal(puzzles[0].year);
-  protected readonly day = signal(puzzles[0].day);
+  /** The day asked for in the calendar. It is on show once its code has loaded. */
+  protected readonly picked = signal(firstPick());
+  protected readonly loading = signal(false);
+  protected readonly loadFailed = signal(false);
+  /** The day on show, whose input is read and saved. */
+  protected readonly year = signal(this.picked().year);
+  protected readonly day = signal(this.picked().day);
   protected readonly part = signal<Part>(1);
-  protected readonly puzzle = computed(() => findPuzzle(this.year(), this.day())!);
+  /** `undefined` until the first one has loaded. */
+  protected readonly puzzle = signal<Puzzle | undefined>(undefined);
   protected readonly puzzleUrl = computed(() => puzzleUrl(this.year(), this.day()));
   protected readonly inputUrl = computed(() => inputUrl(this.year(), this.day()));
   protected readonly pseudocode = computed(() =>
-    this.puzzle().parts[this.part()].pseudocode.map((line) => ({
+    this.puzzle()?.parts[this.part()].pseudocode.map((line) => ({
       ...line,
       segments: highlight(line.text),
     })),
@@ -63,7 +96,7 @@ export class App {
   /** `null` means the example is in use. */
   protected readonly ownInput = signal<string | null>(null);
   protected readonly unsaved = signal(false);
-  private readonly input = computed(() => this.ownInput() ?? this.puzzle().example);
+  private readonly input = computed(() => this.ownInput() ?? this.puzzle()?.example ?? '');
 
   protected readonly frame = linkedSignal({
     source: () => ({
@@ -75,7 +108,7 @@ export class App {
     computation: (
       { puzzle, view, input, rate },
       previous?: { source: unknown; value: Frame },
-    ): Frame => puzzle.draw(view, input, previous?.value, rate),
+    ): Frame => puzzle?.draw(view, input, previous?.value, rate) ?? { panels: [] },
   });
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
@@ -96,7 +129,7 @@ export class App {
       if (!canvas || !image) return;
       canvas.getContext('2d')?.putImageData(new ImageData(image.pixels, image.width, image.height), 0, 0);
     });
-    this.open();
+    void this.open(this.picked());
   }
 
   protected selectTheme(theme: Theme): void {
@@ -105,16 +138,26 @@ export class App {
   }
 
   protected selectPuzzle(year: number, day: number): void {
-    // Picking the puzzle on show must not restart it.
-    if (year === this.year() && day === this.day()) return;
-    this.year.set(year);
-    this.day.set(day);
-    this.open();
+    const picked = this.picked();
+    // Picking the same day again only matters if it failed to load.
+    if (year === picked.year && day === picked.day && !this.loadFailed()) return;
+    void this.open({ year, day });
   }
 
   protected selectPart(part: Part): void {
     this.part.set(part);
     this.load();
+  }
+
+  /** Reloads on the picked day, as Chromium remembers a failed `import()` until then. */
+  protected retry(): void {
+    const { year, day } = this.picked();
+    try {
+      sessionStorage.setItem(REOPEN, `${year}/${day}`);
+    } catch {
+      // Storage is disabled: the reload starts on the first day.
+    }
+    this.reload();
   }
 
   /** Saves `input` for this day (`null` goes back to the example) and runs it. */
@@ -136,18 +179,42 @@ export class App {
 
   protected paste(event: ClipboardEvent): void {
     const text = event.clipboardData?.getData('text') ?? '';
-    if (text.length <= LONG_PASTE) return;
+    if (this.loading() || !this.puzzle() || text.length <= LONG_PASTE) return;
     event.preventDefault();
     this.useInput(text);
   }
 
-  private open(): void {
-    this.ownInput.set(loadInput(this.year(), this.day()));
-    this.unsaved.set(false);
-    this.load();
+  private load(): void {
+    if (!this.puzzle()) return;
+    this.player.load(this.year(), this.day(), this.part(), this.input());
   }
 
-  private load(): void {
-    this.player.load(this.year(), this.day(), this.part(), this.input());
+  /** Loads the picked day and then shows it, unless another has been picked meanwhile. */
+  private async open(picked: { year: number; day: number }): Promise<void> {
+    const { year, day } = picked;
+    this.picked.set(picked);
+    this.loadFailed.set(false);
+    // Going back to the puzzle on show must not restart it.
+    const shown = !!this.puzzle() && year === this.year() && day === this.day();
+    this.loading.set(!shown);
+    if (shown) return;
+    const done = this.pendingTasks.add();
+    try {
+      const puzzle = await this.loadPuzzle(year, day);
+      if (this.picked() !== picked) return;
+      this.loading.set(false);
+      this.year.set(year);
+      this.day.set(day);
+      this.puzzle.set(puzzle);
+      this.ownInput.set(loadInput(year, day));
+      this.unsaved.set(false);
+      this.load();
+    } catch {
+      if (this.picked() !== picked) return;
+      this.loading.set(false);
+      this.loadFailed.set(true);
+    } finally {
+      done();
+    }
   }
 }

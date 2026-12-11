@@ -1,5 +1,5 @@
 import { Answer, Part, Step } from '../puzzles/puzzle';
-import { findPuzzle } from '../puzzles/registry';
+import { loadPuzzle } from '../puzzles/registry';
 import { BLOCK_SIZE, Session } from './session';
 
 /** `id` is chosen by the sender and echoed in the response. */
@@ -14,23 +14,30 @@ export type PlayerResponse =
   | { type: 'error'; id: number; message: string };
 
 /** The worker's message handling, usable without a `Worker`. Holds one session at a time. */
-export function createPlayerHandler(): (request: PlayerRequest) => PlayerResponse {
-  let session: Session | undefined;
+export function createPlayerHandler(
+  load = loadPuzzle,
+): (request: PlayerRequest) => Promise<PlayerResponse> {
+  /** Of the latest load, set as soon as it is asked for, so that later requests wait for it. */
+  let session: Promise<Session> | undefined;
 
-  return (request) => {
+  return async (request) => {
     const { id } = request;
     try {
       if (request.type === 'load') {
-        session = undefined;
         const { year, day, part, input } = request;
-        const puzzle = findPuzzle(year, day);
-        if (!puzzle) throw new Error(`No puzzle for ${year} day ${day}`);
-        session = new Session(() => puzzle.parts[part].solve(input));
-        return { type: 'loaded', id, total: session.total, answer: session.answer };
+        const next: Promise<Session> = load(year, day).then((puzzle) => {
+          // A newer load may have arrived meanwhile: don't spend time running this one.
+          if (session !== next) throw new Error('Replaced by a newer load');
+          return new Session(() => puzzle.parts[part].solve(input));
+        });
+        session = next;
+        const { total, answer } = await next;
+        return { type: 'loaded', id, total, answer };
       }
       if (!session) throw new Error('No puzzle loaded');
       const { from, count } = request;
-      return { type: 'steps', id, from, steps: session.steps(from, Math.min(count, BLOCK_SIZE)) };
+      const steps = (await session).steps(from, Math.min(count, BLOCK_SIZE));
+      return { type: 'steps', id, from, steps };
     } catch (error) {
       return { type: 'error', id, message: error instanceof Error ? error.message : String(error) };
     }

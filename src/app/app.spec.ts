@@ -1,18 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { App, LOAD_PUZZLE, RELOAD } from './app';
 import { fakeWorker } from './player/fake-worker';
 import { PLAYER_WORKER } from './player/player';
+import { loadPuzzle } from './puzzles/registry';
 
 describe('App', () => {
-  async function render() {
+  const reload = vi.fn();
+
+  async function render(load = loadPuzzle) {
     TestBed.resetTestingModule();
     const worker = fakeWorker();
     TestBed.configureTestingModule({
-      providers: [{ provide: PLAYER_WORKER, useValue: worker.worker }],
+      providers: [
+        { provide: PLAYER_WORKER, useValue: worker.worker },
+        { provide: LOAD_PUZZLE, useValue: load },
+        { provide: RELOAD, useValue: reload },
+      ],
     });
     const fixture = TestBed.createComponent(App);
     const page = fixture.nativeElement as HTMLElement;
-    const settle = () => (worker.flush(), fixture.whenStable());
+    // Waits for the puzzle to load, answers the worker's requests and renders the result.
+    const settle = async () => {
+      await fixture.whenStable();
+      await worker.flush();
+      await fixture.whenStable();
+    };
     await settle();
     const text = (selector: string) => page.querySelector(selector)?.textContent?.trim();
     const paste = async (value: string) => {
@@ -26,9 +38,27 @@ describe('App', () => {
     return { page, text, paste, settle };
   }
 
+  /** Renders with day 1 loaded; other days arrive only when the test says so. */
+  async function renderSlow() {
+    const requests: { arrive: () => Promise<unknown>; fail: () => void }[] = [];
+    const app = await render((year, day) => {
+      if (day === 1) return loadPuzzle(year, day);
+      const { promise, resolve, reject } = Promise.withResolvers<void>();
+      const loaded = promise.then(() => loadPuzzle(year, day));
+      requests.push({ arrive: () => (resolve(), loaded), fail: () => reject(new Error('offline')) });
+      return loaded;
+    });
+    const pick = (day: number) => {
+      app.page.querySelectorAll<HTMLButtonElement>('.days button')[day - 1].click();
+      TestBed.tick();
+    };
+    return { ...app, requests, pick };
+  }
+
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('shows the example of the first puzzle', async () => {
@@ -164,5 +194,59 @@ describe('App', () => {
     await paste(')))');
     expect(text('.answer')).toBe('Answer: -3');
     expect(text('.error')).toContain('could not save');
+  });
+
+  it.each([[0, 1], [1, 0]])('shows only the last day picked, arriving %i then %i', async (...order) => {
+    localStorage.setItem('aoc-input:2015-3', '^^^');
+    const { text, requests, pick, settle } = await renderSlow();
+    pick(3);
+    pick(6);
+    expect(text('h2')).toBe('2015 day 1: Elevator instructions');
+    for (const i of order) {
+      await requests[i].arrive();
+      TestBed.tick();
+      expect(text('h2')).not.toContain('day 3');
+    }
+    await settle();
+    expect(text('h2')).toBe('2015 day 6: A grid of lights');
+    expect(text('.source')).toBe('Using our example.');
+    expect(localStorage.getItem('aoc-input:2015-6')).toBeNull();
+  });
+
+  it('takes no input while a day is loading, and can go back without restarting', async () => {
+    const { page, text, requests, pick, settle } = await renderSlow();
+    page.querySelector<HTMLButtonElement>('[aria-label="Step forward"]')!.click();
+    TestBed.tick();
+    const line = text('.current');
+    pick(3);
+    const draft = page.querySelector('textarea')!;
+    draft.value = '^^^';
+    draft.dispatchEvent(new Event('input'));
+    TestBed.tick();
+    expect(page.querySelector<HTMLButtonElement>('.use')!.disabled).toBe(true);
+
+    pick(1);
+    await requests[0].arrive();
+    await settle();
+    expect(text('h2')).toBe('2015 day 1: Elevator instructions');
+    expect(text('.current')).toBe(line);
+  });
+
+  it('after a failed load, can pick the day again or retry by reloading on it', async () => {
+    const { page, text, requests, pick, settle } = await renderSlow();
+    pick(3);
+    requests[0].fail();
+    await settle();
+    expect(text('.error')).toContain('Could not load 2015 day 3.');
+    expect(text('h2')).toBe('2015 day 1: Elevator instructions');
+    page.querySelector<HTMLButtonElement>('.retry')!.click();
+    expect(reload).toHaveBeenCalled();
+    pick(3);
+    await requests[1].arrive();
+    await settle();
+    expect(text('h2')).toBe('2015 day 3: Deliveries on a grid');
+    // The reloaded page opens the retried day, and the one after that the first again.
+    expect((await render()).text('h2')).toBe('2015 day 3: Deliveries on a grid');
+    expect((await render()).text('h2')).toBe('2015 day 1: Elevator instructions');
   });
 });

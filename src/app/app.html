@@ -1,7 +1,8 @@
 <main>
   <h1>AoC Visualizer</h1>
-  <app-calendar [year]="year()" [day]="day()" (picked)="selectPuzzle($event.year, $event.day)" />
-  <h2>{{ year() }} day {{ day() }}: {{ puzzle().title }}</h2>
+  <app-calendar [year]="picked().year" [day]="picked().day"
+    (picked)="selectPuzzle($event.year, $event.day)" />
+  <h2>{{ year() }} day {{ day() }}@if (puzzle(); as p) {: {{ p.title }}}</h2>
   <nav>
     <fieldset class="segmented part">
       <legend class="hidden">Part</legend>
@@ -25,8 +26,16 @@
       }
     </fieldset>
   </nav>
-  @if (player.error()) {
-    <p class="error" role="alert">Error: {{ player.error() }}</p>
+  @if (loadFailed()) {
+    <p class="error" role="alert">Could not load {{ picked().year }} day {{ picked().day }}.
+      <button type="button" class="retry" (click)="retry()">Retry</button>
+    </p>
+  } @else if (loading()) {
+    <p role="status">Loading the puzzle…</p>
+  } @else if (player.error()) {
+    <p class="error" role="alert">Error: {{ player.error() }}
+      <button type="button" class="retry" (click)="retry()">Retry</button>
+    </p>
   } @else if (!player.total()) {
     <p role="status">Running the solver…</p>
   }
@@ -119,7 +128,7 @@
     }
     <textarea #draft rows="4" aria-label="Your own input" placeholder="Paste your own input here"
       (paste)="paste($event)" (input)="(0)"></textarea>
-    <button type="button" class="use" [disabled]="!draft.value.trim()"
+    <button type="button" class="use" [disabled]="loading() || !puzzle() || !draft.value.trim()"
       (click)="useInput(draft.value); draft.value = ''">Use this input</button>
   </section>
 

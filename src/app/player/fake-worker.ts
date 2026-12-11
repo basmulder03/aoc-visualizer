@@ -10,8 +10,10 @@ export function fakeWorker() {
     terminate: () => {},
   } as unknown as PlayerWorker;
   /** Answers the oldest unanswered request. */
-  const reply = () =>
-    worker.onmessage?.call(null!, { data: handle(queue.shift()!) } as MessageEvent);
-  const flush = () => { while (queue.length) reply(); };
+  const reply = async () => {
+    const data = await handle(queue.shift()!);
+    worker.onmessage?.call(null!, { data } as MessageEvent);
+  };
+  const flush = async () => { while (queue.length) await reply(); };
   return { worker, reply, flush };
 }
