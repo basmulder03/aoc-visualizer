@@ -4,9 +4,19 @@ Step through the ideas behind Advent of Code puzzles: pseudocode with a debugger
 
 Unofficial fan project, not affiliated with Advent of Code.
 
+## Planned
+
+Not built yet:
+
+- A playback speed chosen from the size of your input (slow at first, then faster), with the time left. You can override it.
+- Light, dark or system theme, remembered.
+- A code-editor look with the ASCII animation as the centrepiece, on phone and desktop.
+- An advent-calendar picker: a tab per year and a grid of days, with the days not built yet dimmed.
+- Day 1's lift showing an up or down arrow while it moves.
+
 ## Development
 
-Needs Node 24.
+Needs Node 26.
 
 ```bash
 npm ci          # install
@@ -17,9 +27,16 @@ npm run build   # production build in dist/
 
 ## Adding a day
 
-1. Create `src/app/puzzles/<year>/dayNN/index.ts` exporting a `Puzzle`: title, our own example input, and
-   pseudocode plus a solver for both parts. A solver is a generator that yields a `Step` (0-based pseudocode
-   line, key variables, what to draw) and returns the answer. It must be deterministic and free of Angular.
-2. Add it to `puzzles` in `src/app/puzzles/registry.ts`. The picker and links follow from that.
-3. Draw it: `app.ts` only handles day 1's `FloorView` so far, so give your view its own `kind`.
-4. Test the answers in a `.spec.ts` next to the solver. Never commit puzzle text or real inputs.
+Each day is a folder, `src/app/puzzles/<year>/dayNN/`:
+
+| File             | Contents |
+| ---------------- | -------- |
+| `solver.ts`      | The algorithm only, without Angular: a deterministic generator that yields a `Step` (pseudocode line name, key variables, what to draw) and returns the answer. It drives the animation, so there is no second copy. Runs in the web worker. |
+| `pseudocode.ts`  | The pseudocode lines, each with a name. Steps refer to these names, and the compiler checks them. |
+| `view.ts`        | `draw`, which turns a step into the animation's `Frame`. Plain TypeScript, runs on the main thread. |
+| `example.ts`     | Our own example input. |
+| `solver.spec.ts` | Tests of the answers and steps. |
+
+Then add the puzzle to `puzzles` in `src/app/puzzles/registry.ts`. The picker and links follow from that.
+Code moves to `shared/algorithms` or `shared/renderers` only once a second day needs it.
+Never commit puzzle text or real inputs.

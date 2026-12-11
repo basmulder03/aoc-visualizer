@@ -11,7 +11,7 @@ describe('player protocol', () => {
       type: 'steps',
       id: 2,
       from: 12,
-      steps: [{ line: 6 }, { line: 7 }],
+      steps: [{ line: 'ifBasement' }, { line: 'returnPosition' }],
     });
   });
 

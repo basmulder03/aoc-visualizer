@@ -1,10 +1,8 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { loadInput, saveInput } from './player/input-store';
-import { drawContext, drawLift, LIFT_ROWS } from './player/lift';
 import { Player } from './player/player';
-import { FloorView } from './puzzles/2015/day01';
 import { inputUrl, puzzleUrl } from './puzzles/links';
-import { Part } from './puzzles/puzzle';
+import { Frame, Part } from './puzzles/puzzle';
 import { findPuzzle, puzzles } from './puzzles/registry';
 
 /** Pasted text longer than this is used at once, without putting it in the textarea. */
@@ -35,18 +33,15 @@ export class App {
   protected readonly unsaved = signal(false);
   private readonly input = computed(() => this.ownInput() ?? this.puzzle().example);
 
-  // Day 1 is the only visualisation so far.
-  private readonly view = computed(() => this.player.shown()?.step.view as FloorView | undefined);
-  /** Lowest floor drawn. It only moves when the lift would leave the window. */
-  private readonly bottom = linkedSignal<number, number>({
-    source: () => this.view()?.floor ?? 0,
-    computation: (floor, previous) => {
-      const old = previous?.value ?? floor - Math.floor(LIFT_ROWS / 2);
-      return Math.max(floor - LIFT_ROWS + 2, Math.min(old, floor - 1));
-    },
+  protected readonly frame = linkedSignal({
+    source: () => ({
+      puzzle: this.puzzle(),
+      view: this.player.shown()?.step.view,
+      input: this.input(),
+    }),
+    computation: ({ puzzle, view, input }, previous?: { source: unknown; value: Frame }): Frame =>
+      puzzle.draw(view, input, previous?.value),
   });
-  protected readonly lift = computed(() => drawLift(this.view()?.floor ?? 0, this.bottom()));
-  protected readonly context = computed(() => drawContext(this.input(), this.view()?.index ?? -1));
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
 
   constructor() {

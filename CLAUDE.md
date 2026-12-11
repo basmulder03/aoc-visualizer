@@ -14,6 +14,26 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
   (per year and day) and used by default from then on. Link to the puzzle's input page.
 - No session cookie: adventofcode.com sends no CORS headers, and we run no proxy.
 
+## Code layout
+- Each day is `src/app/puzzles/<year>/dayNN/`: `solver.ts` (the algorithm only, readable, close to the
+  pseudocode), `pseudocode.ts`, `view.ts` (its animation), `example.ts`, `solver.spec.ts`.
+- Steps refer to pseudocode lines by name, not number. There is one solver, which drives the animation.
+- Move code to `shared/algorithms` or `shared/renderers` only once a second day needs it.
+
+## UI
+- Pseudocode is academic style, so readers can use it as a reference for the algorithm: assignment `←`,
+  equality `=`, `for each … do`, `if … then`, indentation for blocks.
+- Default speed follows the input size: slow enough to follow the first loop iterations, then faster, so a
+  real input (about 7000 characters) finishes in about 45 seconds. Kinds of step may take different time.
+  Show an ETA that follows the speed control; the user can override the speed.
+- Theme: system (default), light or dark, remembered in the browser.
+- Code-editor look (monospace, line gutter, clear current line), the ASCII animation as the centrepiece,
+  good on phone and desktop.
+- Puzzle picker is an advent calendar: year tabs above a grid of days, unbuilt days dimmed. 2015-2024 have
+  25 days, 2025 onwards 12.
+- 2015 day 1 lift: up and down arrows, each shown only while the lift moves that way; at high speed they
+  follow the overall direction so they do not flicker.
+
 ## Rules (public repository)
 - Never commit puzzle text or real puzzle inputs. Write our own examples and our own descriptions.
 
