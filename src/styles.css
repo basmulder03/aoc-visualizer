@@ -17,9 +17,22 @@
 :root[data-theme='dark'] { color-scheme: dark; }
 body {
   font-family: system-ui, sans-serif;
-  margin: clamp(0.75rem, 3vw, 2rem);
+  /* At least the viewport tall, so the footer sits at its bottom on a short page. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
   background: var(--background);
   color: var(--text);
+}
+footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 button, select, textarea {
   border: 1px solid var(--border);

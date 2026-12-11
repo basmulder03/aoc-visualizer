@@ -2,7 +2,23 @@
   <h1>AoC Visualizer</h1>
   <app-calendar [year]="picked().year" [day]="picked().day"
     (picked)="selectPuzzle($event.year, $event.day)" />
-  <h2>{{ year() }} day {{ day() }}@if (puzzle(); as p) {: {{ p.title }}}</h2>
+  <div class="heading">
+    <h2>{{ year() }} day {{ day() }}@if (puzzle(); as p) {: {{ p.title }}}</h2>
+    <div class="links">
+      <a [href]="puzzleUrl()" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h9l5 5v13H5zM8 11h8v1.5H8zM8 14h8v1.5H8zM8 17h5v1.5H8z" /></svg>
+        Puzzle
+      </a>
+      <a [href]="inputUrl()" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17zM4 15h2v4h12v-4h2v6H4z" /></svg>
+        Your input
+      </a>
+      <a [href]="solutionUrl()" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.4L3.8 13l5.6 5.6 1.4-1.4L6.6 13l4.2-4.2zM14.6 7.4L20.2 13l-5.6 5.6-1.4-1.4 4.2-4.2-4.2-4.2zM13.6 5l1.6.4-4.8 13.6-1.6-.4z" /></svg>
+        TypeScript solution
+      </a>
+    </div>
+  </div>
   <nav>
     <fieldset class="segmented part">
       <legend class="hidden">Part</legend>
@@ -13,8 +29,6 @@
         </label>
       }
     </fieldset>
-    <a [href]="puzzleUrl()" target="_blank" rel="noopener">Puzzle</a>
-    <a [href]="inputUrl()" target="_blank" rel="noopener">Your input</a>
     <fieldset class="segmented theme">
       <legend class="hidden">Theme</legend>
       @for (o of themes; track o) {
@@ -131,6 +145,8 @@
     <button type="button" class="use" [disabled]="loading() || !puzzle() || !draft.value.trim()"
       (click)="useInput(draft.value); draft.value = ''">Use this input</button>
   </section>
-
-  <p>Unofficial fan project, not affiliated with Advent of Code.</p>
 </main>
+<footer>
+  Unofficial fan project, not affiliated with Advent of Code.
+  Source on <a href="https://github.com/basmulder03/aoc-visualizer" target="_blank" rel="noopener">GitHub</a>.
+</footer>
