@@ -18,6 +18,7 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
 - Never commit puzzle text or real puzzle inputs. Write our own examples and our own descriptions.
 
 ## Stack
+- Node 26 (LTS), pinned in `.nvmrc`.
 - Latest stable Angular (22.x) via Angular CLI: standalone components, signals, zoneless. Vitest for tests.
 - TypeScript 6.0 (Angular does not support 7 yet).
 - Newest ECMAScript the toolchain supports: ES2026 where stable, else ES2025. Currently ES2025, because
