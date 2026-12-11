@@ -5,7 +5,6 @@ import { letter, SeatingView } from './solver';
 const RING_WIDTH = 21;
 const RING_HEIGHT = 7;
 const NAME = 10;
-const WIDTH = 45;
 
 const clip = (name: string) => (name.length > NAME ? `${name.slice(0, NAME - 1)}…` : name);
 
@@ -45,11 +44,12 @@ export function draw(view: SeatingView | undefined): Frame {
   const marked = trying && !answer ? [trying.p, trying.c] : [];
   const table = ring(n, sitting, marked);
 
+  // Six lines under the table, so the panel keeps its height.
   // None of these may be empty: a `<pre>` drops an empty last line.
-  let info = ['A keeps seat 1', 'nothing to extend yet', ' ', ' ', ' ', ' ', ' '];
+  let info = ['A keeps seat 1', 'nothing to extend yet', ' ', ' ', ' ', ' '];
   const below = `best total  ${answer ? answer.total : '?'}`;
   if (answer) {
-    info = ['best seating:', word(answer.seats), `total ${answer.total}`, ' ', ' ', ' ', ' '];
+    info = ['best seating:', word(answer.seats), `total ${answer.total}`, ' ', ' ', ' '];
   } else if (trying) {
     const { c, p, seats, length, forward, back, before, kept } = trying;
     const total = length + forward + back;
@@ -67,13 +67,13 @@ export function draw(view: SeatingView | undefined): Frame {
       `pair   ${signed(forward + back)}`,
       `${length} + ${forward + back} = ${total}`,
       verdict,
-      ' ',
     ];
   }
-  const rows = table.map((row, i) => `${row.padEnd(RING_WIDTH + 1)}${info[i]}`.slice(0, WIDTH));
   const text = [
     set ? `set ${number} of ${sets}` : `${n} guests, ${sets} sets`,
-    ...rows,
+    ...table,
+    ' ',
+    ...info,
     ' ',
     `table entries known  ${known}`,
     `routes tried  ${tried}`,

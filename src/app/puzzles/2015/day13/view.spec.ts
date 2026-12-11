@@ -39,9 +39,9 @@ describe('2015 day 13 view', () => {
     for (const input of [example, small, wide]) {
       const rows = play(part, input).map(({ frame }) => text(frame).split('\n'));
       expect(new Set(rows.map((r) => r.length)).size).toBe(1);
-      expect(rows[0].length).toBeLessThanOrEqual(14);
+      expect(rows[0].length).toBeLessThanOrEqual(20);
       expect(rows.every((r) => r.at(-1))).toBe(true);
-      expect(rows.flat().reduce((most, r) => Math.max(most, r.length), 0)).toBeLessThanOrEqual(45);
+      expect(rows.flat().reduce((most, r) => Math.max(most, r.length), 0)).toBeLessThanOrEqual(30);
     }
   });
 
