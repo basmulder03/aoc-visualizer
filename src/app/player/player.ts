@@ -34,6 +34,10 @@ export class Player {
   readonly playing = signal(false);
   /** Steps per second, or `'auto'` to follow the size of the run. */
   readonly speed = signal<Speed>('auto');
+  /** Steps per second being played right now, 0 when paused. */
+  readonly rate = computed(() =>
+    this.playing() ? speedAt(this.speed(), this.index(), Math.max(0, this.total() - 1)) : 0,
+  );
   /** Time left at the current speed. */
   readonly secondsLeft = computed(() =>
     secondsLeft(this.speed(), this.index(), Math.max(0, this.total() - 1)),

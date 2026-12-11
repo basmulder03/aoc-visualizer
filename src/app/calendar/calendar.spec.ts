@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Calendar } from './calendar';
+import { Calendar, TODAY } from './calendar';
 
 describe('Calendar', () => {
-  async function render() {
+  async function render(today = new Date(2026, 10, 30)) {
+    TestBed.configureTestingModule({ providers: [{ provide: TODAY, useValue: today }] });
     const fixture = TestBed.createComponent(Calendar);
     fixture.componentRef.setInput('year', 2015);
     fixture.componentRef.setInput('day', 1);
@@ -28,6 +29,18 @@ describe('Calendar', () => {
     expect(years().map((b) => +b.textContent!)).toEqual(
       [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
     );
+  });
+
+  it.each([
+    [new Date(2025, 0, 1), 2025],
+    [new Date(2026, 11, 1), 2026],
+    [new Date(2027, 10, 30), 2026],
+    [new Date(2027, 11, 1), 2027],
+  ])('on %s has tabs up to %i, the last with 12 days', async (today, last) => {
+    const { years, days, openYear } = await render(today);
+    expect(years().at(-1)!.textContent).toBe(`${last}`);
+    await openYear(last);
+    expect(days().length).toBe(12);
   });
 
   it('shows 25 days up to 2024 and 12 from 2025', async () => {
