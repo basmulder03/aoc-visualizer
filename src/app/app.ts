@@ -16,7 +16,7 @@ import { Calendar } from './calendar/calendar';
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
 import { formatDuration } from './player/timing';
-import { inputUrl, puzzleUrl } from './puzzles/links';
+import { inputUrl, puzzleUrl, solutionUrl } from './puzzles/links';
 import { highlight } from './puzzles/pseudocode';
 import { Frame, Part, Puzzle } from './puzzles/puzzle';
 import { loadPuzzle, puzzleIds } from './puzzles/registry';
@@ -86,6 +86,7 @@ export class App {
   protected readonly puzzle = signal<Puzzle | undefined>(undefined);
   protected readonly puzzleUrl = computed(() => puzzleUrl(this.year(), this.day()));
   protected readonly inputUrl = computed(() => inputUrl(this.year(), this.day()));
+  protected readonly solutionUrl = computed(() => solutionUrl(this.year(), this.day()));
   protected readonly pseudocode = computed(() =>
     this.puzzle()?.parts[this.part()].pseudocode.map((line) => ({
       ...line,

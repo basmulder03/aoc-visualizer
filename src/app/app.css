@@ -1,3 +1,5 @@
+/* The page is a column: the footer follows the content, at the bottom of short pages. */
+:host { display: flex; flex: 1; flex-direction: column; }
 nav {
   display: flex;
   flex-wrap: wrap;
@@ -5,7 +7,32 @@ nav {
   gap: 0.5rem 1rem;
   margin-bottom: 1rem;
 }
-h2 { font-size: 1.1rem; }
+main { flex: 1; }
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+h2 { margin: 0; font-size: 1.1rem; }
+/* Small buttons with an icon each; they wrap under the title on a narrow screen. */
+.links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.links a:hover { border-color: var(--accent); }
+.links svg { width: 1rem; height: 1rem; }
 .segmented {
   display: flex;
   margin: 0;
