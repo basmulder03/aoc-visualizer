@@ -129,6 +129,39 @@ describe('App', () => {
     expect(theme()).toBe('light');
   });
 
+  it('shows the input being read in its own panel, apart from the animation', async () => {
+    const { page, text } = await render();
+    expect(text('.input h3')).toBe('Input');
+    expect(text('.input pre')).toBeTruthy();
+    expect(page.querySelector('.input textarea')).not.toBeNull();
+    expect(page.querySelector('.input .source')).not.toBeNull();
+    expect(page.querySelectorAll('.stage pre')).toHaveLength(1);
+  });
+
+  it('copies the answer and says so for a moment', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    try {
+      const { text, paste, page, settle } = await render();
+      await paste(')))');
+      expect(text('.answer pre')).toBe('-3');
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      page.querySelector<HTMLButtonElement>('.copy')!.click();
+      await Promise.resolve();
+      expect(writeText).toHaveBeenCalledWith('-3');
+      TestBed.tick();
+      expect(text('.copy')).toBe('Copied');
+      vi.advanceTimersByTime(2000);
+      TestBed.tick();
+      expect(text('.copy')).toBe('Copy');
+      vi.useRealTimers();
+      await settle();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('still uses pasted input when storage fails', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');

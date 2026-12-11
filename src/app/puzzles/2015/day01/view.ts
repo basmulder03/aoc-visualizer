@@ -45,10 +45,8 @@ export function draw(
   const arrow = fast ? heading : (view?.moving ?? 0);
 
   return {
-    panels: [
-      { text: drawLift(floor, bottom, arrow) },
-      { label: 'Instructions', text: drawContext(input, index) },
-    ],
+    panels: [{ text: drawLift(floor, bottom, arrow) }],
+    input: drawContext(input, index),
     memo: { bottom, heading, extreme } satisfies Memo,
   };
 }
