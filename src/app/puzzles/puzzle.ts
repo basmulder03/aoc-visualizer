@@ -28,6 +28,8 @@ export interface PseudocodeLine {
 /** What the animation shows at one moment: blocks of ASCII art, top to bottom. */
 export interface Frame {
   panels: readonly { label?: string; text: string }[];
+  /** The part of the input being read, shown with the input, apart from the animation. */
+  input?: string;
   /** Anything the view wants back when drawing the next frame. */
   memo?: unknown;
 }

@@ -37,7 +37,7 @@
     <span>Time left {{ timeLeft() }}</span>
   </div>
   <div class="split">
-    <section aria-label="Algorithm">
+    <section class="algorithm" aria-label="Algorithm">
       <ol class="code">
         @for (line of pseudocode(); track $index) {
           <li [class.current]="line.name && line.name === player.shown()?.step?.line">
@@ -48,9 +48,6 @@
       <ul class="code vars">
         @for (v of vars(); track v[0]) { <li><span class="name">{{ v[0] }}</span> = {{ v[1] }}</li> }
       </ul>
-      @if (player.answer() !== undefined) {
-        <p class="answer">Answer: {{ player.answer() ?? 'none, it never happens' }}</p>
-      }
     </section>
     <section class="stage" aria-label="Animation">
       @for (panel of frame().panels; track $index) {
@@ -59,20 +56,37 @@
       }
     </section>
   </div>
-  @if (ownInput() !== null) {
-    <p class="source">Using your input ({{ ownInput()!.length }} characters).
-      <button type="button" (click)="useInput(null)">Back to example</button>
-    </p>
-  } @else {
-    <p class="source">Using our example.</p>
+  @if (player.answer() !== undefined) {
+    <section class="box result" aria-label="Result">
+      <div class="answer">
+        <span>Answer: </span>
+        <pre>{{ player.answer() ?? 'none, it never happens' }}</pre>
+      </div>
+      @if (player.answer() !== null) {
+        <button type="button" class="copy" (click)="copyAnswer()">
+          {{ copied() ? 'Copied' : 'Copy' }}
+        </button>
+      }
+    </section>
   }
-  @if (unsaved()) {
-    <p class="error" role="alert">The browser could not save this, so a reload will lose it.</p>
-  }
-  <textarea #draft rows="4" aria-label="Your own input" placeholder="Paste your own input here"
-    (paste)="paste($event)" (input)="(0)"></textarea>
-  <button type="button" class="use" [disabled]="!draft.value.trim()"
-    (click)="useInput(draft.value); draft.value = ''">Use this input</button>
+  <section class="box input" aria-labelledby="input-title">
+    <h3 id="input-title">Input</h3>
+    @if (frame().input; as reading) { <pre>{{ reading }}</pre> }
+    @if (ownInput() !== null) {
+      <p class="source">Using your input ({{ ownInput()!.length }} characters).
+        <button type="button" (click)="useInput(null)">Back to example</button>
+      </p>
+    } @else {
+      <p class="source">Using our example.</p>
+    }
+    @if (unsaved()) {
+      <p class="error" role="alert">The browser could not save this, so a reload will lose it.</p>
+    }
+    <textarea #draft rows="4" aria-label="Your own input" placeholder="Paste your own input here"
+      (paste)="paste($event)" (input)="(0)"></textarea>
+    <button type="button" class="use" [disabled]="!draft.value.trim()"
+      (click)="useInput(draft.value); draft.value = ''">Use this input</button>
+  </section>
 
   <p>Unofficial fan project, not affiliated with Advent of Code.</p>
 </main>

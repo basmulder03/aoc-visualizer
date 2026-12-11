@@ -57,6 +57,11 @@ export class App {
     ): Frame => puzzle.draw(view, input, previous?.value, rate),
   });
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
+  /** Whether the answer on show has just been copied. */
+  protected readonly copied = linkedSignal({
+    source: () => this.player.answer(),
+    computation: () => false,
+  });
 
   constructor() {
     const root = inject(DOCUMENT).documentElement;
@@ -88,6 +93,16 @@ export class App {
     this.unsaved.set(!saveInput(this.year(), this.day(), input));
     this.ownInput.set(input);
     this.load();
+  }
+
+  protected async copyAnswer(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(String(this.player.answer()));
+    } catch {
+      return; // Blocked or unavailable: the answer can still be selected by hand.
+    }
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2000);
   }
 
   protected paste(event: ClipboardEvent): void {
