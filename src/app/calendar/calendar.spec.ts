@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { days as built } from '../puzzles/2015/index';
 import { Calendar, TODAY } from './calendar';
+
+const builtDays = Object.keys(built);
+/** The first day of 2015 that is not built yet, as an index into the calendar's days. */
+const unbuilt = Array.from({ length: 25 }, (_, i) => i + 1).find((day) => !(day in built))! - 1;
 
 describe('Calendar', () => {
   async function render(today = new Date(2026, 10, 30)) {
@@ -54,7 +59,7 @@ describe('Calendar', () => {
 
   it('disables the days that are not built', async () => {
     const { days, openYear } = await render();
-    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17']);
+    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(builtDays);
     await openYear(2016);
     expect(days().every((b) => b.disabled)).toBe(true);
   });
@@ -74,14 +79,14 @@ describe('Calendar', () => {
     const { days, openYear } = await render();
     expect(days()[2].title).toBe('Day 3: Deliveries on a grid');
     expect(days()[2].getAttribute('aria-label')).toBe('Day 3: Deliveries on a grid');
-    expect(days()[17].title).toBe('Day 18: not built yet');
+    expect(days()[unbuilt].title).toBe(`Day ${unbuilt + 1}: not built yet`);
     await openYear(2016);
     expect(days()[0].title).toBe('Day 1: not built yet');
   });
 
   it('reports a click on a built day only', async () => {
     const { days, picked } = await render();
-    days()[17].click();
+    days()[unbuilt].click();
     expect(picked).toEqual([]);
     days()[0].click();
     expect(picked).toEqual([{ year: 2015, day: 1 }]);
