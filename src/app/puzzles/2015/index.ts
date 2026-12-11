@@ -5,5 +5,6 @@ export const days: Days = {
   1: { title: 'Elevator instructions', load: () => import('./day01') },
   2: { title: 'Wrapping presents', load: () => import('./day02') },
   3: { title: 'Deliveries on a grid', load: () => import('./day03') },
+  4: { title: 'Mining with MD5', load: () => import('./day04') },
   6: { title: 'A grid of lights', load: () => import('./day06') },
 };
