@@ -87,12 +87,18 @@ export class App {
   protected readonly puzzleUrl = computed(() => puzzleUrl(this.year(), this.day()));
   protected readonly inputUrl = computed(() => inputUrl(this.year(), this.day()));
   protected readonly solutionUrl = computed(() => solutionUrl(this.year(), this.day()));
-  protected readonly pseudocode = computed(() =>
-    this.puzzle()?.parts[this.part()].pseudocode.map((line) => ({
-      ...line,
-      segments: highlight(line.text),
-    })),
-  );
+  /** The pseudocode of both parts; only the selected one is visible. */
+  protected readonly listings = computed(() => {
+    const puzzle = this.puzzle();
+    if (!puzzle) return [];
+    return this.parts.map((part) => ({
+      part,
+      lines: puzzle.parts[part].pseudocode.map((line) => ({
+        ...line,
+        segments: highlight(line.text),
+      })),
+    }));
+  });
 
   /** `null` means the example is in use. */
   protected readonly ownInput = signal<string | null>(null);

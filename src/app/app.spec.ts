@@ -90,7 +90,8 @@ describe('App', () => {
 
   it('shows the pseudocode of both parts with its indentation and keywords', async () => {
     const { page, settle } = await render();
-    const lines = () => [...page.querySelectorAll('ol.code li')].map((li) => li.textContent);
+    const lines = () =>
+      [...page.querySelectorAll('ol.code:not([aria-hidden]) li')].map((li) => li.textContent);
     expect(lines()[3]).toBe('        floor ← floor + 1');
     expect(lines()[4]).toBe('    else');
     expect(page.querySelector('.keyword')?.textContent).toBe('for each');
@@ -98,6 +99,20 @@ describe('App', () => {
     page.querySelector<HTMLInputElement>('.part input[value="2"]')!.click();
     await settle();
     expect(lines().at(-1)).toBe('return never');
+  });
+
+  it('keeps the other part in the page, hidden, to hold the height of the longer one', async () => {
+    const { page, settle } = await render();
+    const listings = () => [...page.querySelectorAll('ol.code')];
+    const hidden = () => listings().map((ol) => ol.getAttribute('aria-hidden'));
+    expect(hidden()).toEqual([null, 'true']);
+    expect(listings()[1].querySelector('.current')).toBeNull();
+
+    page.querySelector<HTMLInputElement>('.part input[value="2"]')!.click();
+    await settle();
+    expect(hidden()).toEqual(['true', null]);
+    expect(listings()[0].querySelector('.current')).toBeNull();
+    expect(listings()[1].querySelector('.current')).not.toBeNull();
   });
 
   it('keeps pasted input across a reload, for both parts, until reset', async () => {
