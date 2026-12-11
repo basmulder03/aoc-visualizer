@@ -40,6 +40,13 @@ describe('2015 day 7', () => {
     expect(run(2, 'NOT b -> a\nc -> b\n1 -> c').answer).toBe(1);
   });
 
+  it('does not show the old signal of b beside its new gate', () => {
+    const { steps } = run(2, 'NOT b -> a\n1 -> b');
+    const { view } = steps.find(({ line }) => line === 'override')!;
+    expect(view.gate).toMatchObject({ text: '65534 -> b', signal: undefined });
+    expect(view.solved).toBe(2);
+  });
+
   it('handles a chain far deeper than recursion could', () => {
     // Wires za, zb, …, named by number in letters.
     const name = (i: number) => `z${[...String(i)].map((d) => 'abcdefghij'[+d]).join('')}`;

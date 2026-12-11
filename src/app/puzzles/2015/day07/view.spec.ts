@@ -23,6 +23,11 @@ describe('2015 day 7 view', () => {
     expect(text).toContain('stack, 2 deep, top first:\nb  a');
   });
 
+  it('clips a long wire name used as a shift distance', () => {
+    const { text } = play(1, '1 LSHIFT abcdefghi -> a\n1 -> abcdefghi').at(-1)!;
+    expect(text).toContain('      LSHIFT abcdefg… \n');
+  });
+
   it.each([1, 2] as const)('keeps part %i the same height and narrow', (part) => {
     const chain = 'abcdefghij';
     const long = [...chain.slice(1)].map((wire, i) => `NOT ${wire} -> ${chain[i]}`);

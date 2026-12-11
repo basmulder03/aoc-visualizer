@@ -26,7 +26,7 @@ export function draw(view: CircuitView | undefined): Frame {
   const { part, run, solved, wires, gate, depth, stack } = view;
   const [x, y] = gate?.inputs ?? [];
   const shift = gate?.op.endsWith('SHIFT');
-  const operation = !gate || gate.op === 'SET' ? '' : shift ? `${gate.op} ${y.name}` : gate.op;
+  const operation = !gate || gate.op === 'SET' ? '' : shift ? `${gate.op} ${clip(String(y.name), 8)}` : gate.op;
   // Few lines, so that it all fits beside the pseudocode without scrolling.
   const text = [
     `${part === 2 ? `run ${run}: ` : ''}${solved} of ${wires} wires solved`,

@@ -154,7 +154,10 @@ export function circuit(part: Part): Solver<CircuitView> {
     if (part === 2) {
       const a = signals.get('a')!;
       gates.set('b', { op: 'SET', inputs: [a], text: `${a} -> b` });
-      yield at('override', 'b');
+      const override = at('override', 'b');
+      // The new gate has not run yet: b still holds its signal from run 1.
+      override.view.gate!.signal = undefined;
+      yield override;
       run = 2;
       yield* evaluate();
     }
