@@ -16,7 +16,7 @@ export function pseudocode({ raw }: TemplateStringsArray): PseudocodeLine[] {
 /** Splits a line into keywords and the text between them. String literals are never keywords. */
 export function highlight(text: string): { text: string; keyword: boolean }[] {
   return text
-    .split(/("[^"]*"|\b(?:for each|do|if|then|else|return)\b)/)
+    .split(/("[^"]*"|\b(?:for each|while|do|if|then|else|return)\b)/)
     .map((part, i) => ({ text: part, keyword: i % 2 === 1 && !part.startsWith('"') }))
     .filter((segment) => segment.text);
 }
