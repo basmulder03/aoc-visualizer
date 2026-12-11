@@ -70,6 +70,15 @@ describe('Calendar', () => {
     expect(current()).toEqual(['1']);
   });
 
+  it('titles a built day with its puzzle title, and an unbuilt one as not built yet', async () => {
+    const { days, openYear } = await render();
+    expect(days()[2].title).toBe('Day 3: Deliveries on a grid');
+    expect(days()[2].getAttribute('aria-label')).toBe('Day 3: Deliveries on a grid');
+    expect(days()[1].title).toBe('Day 2: not built yet');
+    await openYear(2016);
+    expect(days()[0].title).toBe('Day 1: not built yet');
+  });
+
   it('reports a click on a built day only', async () => {
     const { days, picked } = await render();
     days()[1].click();

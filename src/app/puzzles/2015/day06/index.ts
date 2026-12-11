@@ -4,10 +4,9 @@ import { part1, part2 } from './pseudocode';
 import { lights } from './solver';
 import { draw } from './view';
 
-export const puzzle: Puzzle = {
+export const puzzle: Omit<Puzzle, 'title'> = {
   year: 2015,
   day: 6,
-  title: 'A grid of lights',
   example,
   parts: {
     1: { pseudocode: part1, solve: lights(1) },

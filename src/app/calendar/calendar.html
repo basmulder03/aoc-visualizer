@@ -5,7 +5,7 @@
 </div>
 <div class="days" role="group" [attr.aria-label]="'Days of ' + tab()">
   @for (d of days(); track d.day) {
-    @let label = 'Day ' + d.day + (d.built ? '' : ': not built yet');
+    @let label = 'Day ' + d.day + (d.built ? ': ' + d.title : ': not built yet');
     <button type="button" [disabled]="!d.built" [title]="label" [attr.aria-label]="label"
       [attr.aria-current]="tab() === year() && d.day === day() ? 'true' : null"
       (click)="picked.emit({ year: tab(), day: d.day })">{{ d.day }}</button>

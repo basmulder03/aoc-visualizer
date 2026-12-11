@@ -14,8 +14,14 @@ export function hasPuzzle(year: number, day: number): boolean {
   return !!years[year]?.[day];
 }
 
+/** The title of a built puzzle, known without loading it. */
+export function puzzleTitle(year: number, day: number): string | undefined {
+  return years[year]?.[day]?.title;
+}
+
 export async function loadPuzzle(year: number, day: number): Promise<Puzzle> {
-  const load = years[year]?.[day];
-  if (!load) throw new Error(`No puzzle for ${year} day ${day}`);
-  return (await load()).puzzle;
+  const entry = years[year]?.[day];
+  if (!entry) throw new Error(`No puzzle for ${year} day ${day}`);
+  const { puzzle } = await entry.load();
+  return { ...puzzle, title: entry.title };
 }
