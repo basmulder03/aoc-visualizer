@@ -51,31 +51,36 @@
       <button type="button" class="retry" (click)="retry()">Retry</button>
     </p>
   } @else if (!player.total()) {
-    <p role="status">Running the solver…</p>
+    <p role="status" class="running">Running the solver…</p>
   }
   <div class="controls" role="group" aria-label="Playback">
     <input #scrub type="range" aria-label="Step" min="0" [max]="player.total() - 1"
       [value]="player.index()" (input)="player.step(+scrub.value - player.index())" />
+    <!-- Icons like those of the VS Code debugger. -->
     <div class="transport">
       <button type="button" aria-label="Restart" title="Restart"
         (click)="player.step(-player.total())">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 4M4 3v6h6" /></svg>
       </button>
       <button type="button" aria-label="Step back" title="Step back" (click)="player.step(-1)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12A8.5 8.5 0 0 0 5 9M4 3v6h6" /><circle cx="12" cy="18" r="2" />
+        </svg>
       </button>
       @let playLabel = player.playing() ? 'Pause' : 'Play';
       <button type="button" class="play" [attr.aria-label]="playLabel" [title]="playLabel"
         (click)="player.playing() ? player.pause() : player.play()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path [attr.d]="player.playing() ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z'" />
+          <path [attr.d]="player.playing() ? 'M8 5v14M16 5v14' : 'M5 5v14M10 5l10 7-10 7z'" />
         </svg>
       </button>
       <button type="button" aria-label="Step forward" title="Step forward" (click)="player.step(1)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12a8.5 8.5 0 0 1 15-3M20 3v6h-6" /><circle cx="12" cy="18" r="2" />
+        </svg>
       </button>
       <button type="button" aria-label="End" title="End" (click)="player.step(player.total())">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13M11 6l6 6-6 6M21 5v14" /></svg>
       </button>
     </div>
     <div class="progress">
@@ -91,13 +96,19 @@
   </div>
   <div class="split">
     <section class="algorithm" aria-label="Algorithm">
-      <ol class="code">
-        @for (line of pseudocode(); track $index) {
-          <li [class.current]="line.name && line.name === player.shown()?.step?.line">
-            @for (s of line.segments; track $index) {<span [class.keyword]="s.keyword">{{ s.text }}</span>}
-          </li>
+      <!-- Both parts share one grid cell, so switching never changes the height. -->
+      <div class="listings">
+        @for (listing of listings(); track listing.part) {
+          @let active = listing.part === part();
+          <ol class="code" [attr.aria-hidden]="active ? null : true">
+            @for (line of listing.lines; track line) {
+              <li [class.current]="active && line.name && line.name === player.shown()?.step?.line">
+                @for (s of line.segments; track $index) {<span [class.keyword]="s.keyword">{{ s.text }}</span>}
+              </li>
+            }
+          </ol>
         }
-      </ol>
+      </div>
       <ul class="code vars">
         @for (v of vars(); track v[0]) { <li><span class="name">{{ v[0] }}</span> = {{ v[1] }}</li> }
       </ul>

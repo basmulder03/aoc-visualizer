@@ -33,28 +33,7 @@ h2 { margin: 0; font-size: 1.1rem; }
 }
 .links a:hover { border-color: var(--accent); }
 .links svg { width: 1rem; height: 1rem; }
-.segmented {
-  display: flex;
-  margin: 0;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--panel);
-}
 .theme { margin-left: auto; }
-.segmented label { position: relative; display: flex; }
-/* The radio stays clickable and focusable, but its label is what shows. */
-.segmented input { position: absolute; z-index: 1; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.segmented span {
-  display: grid;
-  place-items: center;
-  min-width: 2.25rem;
-  min-height: 2rem;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-}
-.segmented :checked + span { background: var(--accent); color: var(--background); }
-.segmented :focus-visible + span { outline: 2px solid var(--text); outline-offset: 1px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 .controls {
@@ -79,6 +58,14 @@ svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
   padding: 0;
   border-radius: 50%;
 }
+.transport svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.transport circle { fill: currentColor; stroke: none; }
 .transport .play { border-color: var(--accent); background: var(--accent); color: var(--background); }
 .progress {
   display: flex;
@@ -108,6 +95,10 @@ a { color: var(--accent); }
   border-radius: 0.5rem;
   background: var(--panel);
   padding: 0.75rem;
+}
+/* Stacked, the animation is above the code: a label that wraps in one part only must not move it. */
+@media (width < 50rem) {
+  .stage p { min-height: 2lh; }
 }
 @media (min-width: 50rem) {
   .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
@@ -155,7 +146,13 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-ol.code { counter-reset: line; }
+.listings { display: grid; }
+ol.code { grid-area: 1 / 1; counter-reset: line; }
+ol.code[aria-hidden] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  ol.code:not([aria-hidden]) li { animation: fade-in 0.3s; }
+}
+@keyframes fade-in { from { opacity: 0; } }
 ol.code li {
   counter-increment: line;
   position: relative;
@@ -174,8 +171,8 @@ ol.code li::before {
 ol.code li.current { background: var(--current); border-left-color: var(--accent); }
 ol.code li.current::before { color: var(--text); font-weight: bold; }
 .keyword { color: var(--keyword); font-weight: bold; }
-.vars { padding-inline: 0.75rem; }
-.vars:empty { display: none; }
+/* Room for the most variables any day has (four) with one wrapped, so playing moves nothing. */
+.vars { min-height: 8em; padding-inline: 0.75rem; }
 .name { color: var(--variable); }
 .box {
   margin-top: 1rem;
@@ -203,3 +200,5 @@ textarea {
   resize: vertical;
 }
 .error { color: var(--error); }
+/* Shown for a moment on every switch of part, so it sits in the gap above without taking room. */
+.running { height: 0; margin: 0; font-size: 0.75rem; translate: 0 -1rem; }
