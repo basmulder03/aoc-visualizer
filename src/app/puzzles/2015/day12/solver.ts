@@ -3,7 +3,7 @@ import { Part, Solver, Step } from '../../puzzle';
 /** Nodes that get steps; after that the walk runs on and one step sums it up. */
 export const DETAIL_STEPS = 40;
 /** Visited nodes the outline shows. */
-export const OUTLINE_ROWS = 9;
+export const OUTLINE_ROWS = 8;
 
 export interface OutlineRow {
   depth: number;
@@ -11,7 +11,7 @@ export interface OutlineRow {
   label: string;
   /** How the node reads: a number, a quoted string, or `[n]` / `{n}` for a container. */
   text: string;
-  /** What was done with it: `+n` added, `skipped`, `open` for a container whose children are queued, else empty. */
+  /** What was done with it: `+n` or `-n` added, `skipped`, `open` for a container whose children are queued, else empty. */
   note: string;
 }
 
@@ -75,7 +75,7 @@ export function walk(part: Part): Solver<WalkView> {
       const row = outline.at(-1)!;
       if (typeof node === 'number') {
         total += node;
-        row.note = `+${node}`;
+        row.note = `${node < 0 ? '' : '+'}${node}`;
         if (shown) yield step('add');
       } else if (part === 2 && isObject(node) && Object.values(node).includes('red')) {
         skipped++;

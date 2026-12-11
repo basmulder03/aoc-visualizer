@@ -13,6 +13,12 @@ describe('2015 day 12 view', () => {
     expect(steps.find(({ line }) => line === 'skip')!.text).toContain('skipped');
   });
 
+  it('shows negative numbers with a minus sign', () => {
+    const steps = play(1, '[3,-1]');
+    expect(steps.some(({ text }) => text.includes('+3'))).toBe(true);
+    expect(steps.some(({ text }) => text.includes('-1') && !text.includes('+-'))).toBe(true);
+  });
+
   it('ends on the total', () => {
     const last = play(1, example).at(-1)!;
     expect(last.line).toBe('done');

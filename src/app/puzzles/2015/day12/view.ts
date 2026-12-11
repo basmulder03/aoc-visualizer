@@ -1,5 +1,5 @@
 import { Frame } from '../../puzzle';
-import { WalkView } from './solver';
+import { OUTLINE_ROWS, WalkView } from './solver';
 
 const WIDTH = 44;
 
@@ -13,11 +13,11 @@ export function draw(view: WalkView | undefined): Frame {
   });
   const text = [
     ...rows,
-    ...Array<string>(Math.max(0, 9 - rows.length)).fill(' '),
+    ...Array<string>(Math.max(0, OUTLINE_ROWS - rows.length)).fill(' '),
     ' ',
     summary ? `${visited} nodes, most not shown` : `nodes visited  ${visited}`,
     part === 2 ? `objects skipped  ${skipped}` : ' ',
     `total  ${total}`,
   ];
-  return { panels: [{ label: 'walking the document', text: text.join('\n') }] };
+  return { panels: [{ label: 'walking the document', text: text.join('\n'), fit: text.length }] };
 }
