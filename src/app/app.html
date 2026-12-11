@@ -3,38 +3,68 @@
   <app-calendar [year]="year()" [day]="day()" (picked)="selectPuzzle($event.year, $event.day)" />
   <h2>{{ year() }} day {{ day() }}: {{ puzzle().title }}</h2>
   <nav>
-    <label class="part">Part <select #n (change)="selectPart(n.value === '2' ? 2 : 1)">
-      @for (o of [1, 2]; track o) { <option [value]="o" [selected]="o === part()">{{ o }}</option> }
-    </select></label>
+    <fieldset class="segmented part">
+      <legend class="hidden">Part</legend>
+      @for (o of parts; track o) {
+        <label>
+          <input type="radio" name="part" [value]="o" [checked]="o === part()" (change)="selectPart(o)" />
+          <span>Part {{ o }}</span>
+        </label>
+      }
+    </fieldset>
     <a [href]="puzzleUrl()" target="_blank" rel="noopener">Puzzle</a>
     <a [href]="inputUrl()" target="_blank" rel="noopener">Your input</a>
-    <label class="theme">Theme <select #t (change)="selectTheme($any(t.value))">
-      @for (o of themes; track o) { <option [value]="o" [selected]="o === theme()">{{ o }}</option> }
-    </select></label>
+    <fieldset class="segmented theme">
+      <legend class="hidden">Theme</legend>
+      @for (o of themes; track o) {
+        <label [title]="o + ' theme'">
+          <input type="radio" name="theme" [value]="o" [attr.aria-label]="o + ' theme'"
+            [checked]="o === theme()" (change)="selectTheme(o)" />
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="themeIcons[o]" /></svg></span>
+        </label>
+      }
+    </fieldset>
   </nav>
   @if (player.error()) {
     <p class="error" role="alert">Error: {{ player.error() }}</p>
   } @else if (!player.total()) {
     <p role="status">Running the solver…</p>
   }
-  <div class="controls">
-    <button type="button" (click)="player.step(-player.total())">Restart</button>
-    <button type="button" (click)="player.step(-1)">Step back</button>
-    <button type="button" (click)="player.playing() ? player.pause() : player.play()">
-      {{ player.playing() ? 'Pause' : 'Play' }}
-    </button>
-    <button type="button" (click)="player.step(1)">Step forward</button>
-    <button type="button" (click)="player.step(player.total())">End</button>
-    <label>Speed <select #s (change)="player.speed.set(s.value === 'auto' ? 'auto' : +s.value)">
+  <div class="controls" role="group" aria-label="Playback">
+    <input #scrub type="range" aria-label="Step" min="0" [max]="player.total() - 1"
+      [value]="player.index()" (input)="player.step(+scrub.value - player.index())" />
+    <div class="transport">
+      <button type="button" aria-label="Restart" title="Restart"
+        (click)="player.step(-player.total())">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z" /></svg>
+      </button>
+      <button type="button" aria-label="Step back" title="Step back" (click)="player.step(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z" /></svg>
+      </button>
+      @let playLabel = player.playing() ? 'Pause' : 'Play';
+      <button type="button" class="play" [attr.aria-label]="playLabel" [title]="playLabel"
+        (click)="player.playing() ? player.pause() : player.play()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="player.playing() ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z'" />
+        </svg>
+      </button>
+      <button type="button" aria-label="Step forward" title="Step forward" (click)="player.step(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" /></svg>
+      </button>
+      <button type="button" aria-label="End" title="End" (click)="player.step(player.total())">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z" /></svg>
+      </button>
+    </div>
+    <div class="progress">
+      <span>Step {{ player.index() + 1 }} of {{ player.total() }}</span>
+      <span>Time left {{ timeLeft() }}</span>
+    </div>
+    <label class="speed">Speed <select #s (change)="player.speed.set(s.value === 'auto' ? 'auto' : +s.value)">
       <option value="auto" [selected]="player.speed() === 'auto'">Auto</option>
       @for (o of speeds; track o) {
         <option [value]="o" [selected]="o === player.speed()">{{ o }} steps/s</option>
       }
     </select></label>
-    <input #scrub type="range" aria-label="Step" min="0" [max]="player.total() - 1"
-      [value]="player.index()" (input)="player.step(+scrub.value - player.index())" />
-    <span>Step {{ player.index() + 1 }} of {{ player.total() }}</span>
-    <span>Time left {{ timeLeft() }}</span>
   </div>
   <div class="split">
     <section class="algorithm" aria-label="Algorithm">
