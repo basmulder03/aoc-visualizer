@@ -43,7 +43,7 @@ describe('App', () => {
     const { page, text, settle } = await render();
     const click = async (selector: string, label: string) => {
       [...page.querySelectorAll<HTMLButtonElement>(selector)]
-        .find((b) => b.textContent?.trim() === label)!
+        .find((b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label)!
         .click();
       await settle();
     };
@@ -65,9 +65,7 @@ describe('App', () => {
     expect(lines()[4]).toBe('    else');
     expect(page.querySelector('.keyword')?.textContent).toBe('for each');
 
-    const part = page.querySelector<HTMLSelectElement>('.part select')!;
-    part.value = '2';
-    part.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLInputElement>('.part input[value="2"]')!.click();
     await settle();
     expect(lines().at(-1)).toBe('return never');
   });
@@ -77,9 +75,7 @@ describe('App', () => {
 
     const reloaded = await render();
     expect(reloaded.text('.answer')).toBe('Answer: -3');
-    const part = reloaded.page.querySelector<HTMLSelectElement>('.part select')!;
-    part.value = '2';
-    part.dispatchEvent(new Event('change'));
+    reloaded.page.querySelector<HTMLInputElement>('.part input[value="2"]')!.click();
     await reloaded.settle();
     expect(reloaded.text('.answer')).toBe('Answer: 1');
 
@@ -90,9 +86,7 @@ describe('App', () => {
   });
 
   async function chooseTheme({ page, settle }: Awaited<ReturnType<typeof render>>, value: string) {
-    const select = page.querySelector<HTMLSelectElement>('.theme select')!;
-    select.value = value;
-    select.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLInputElement>(`.theme input[aria-label="${value} theme"]`)!.click();
     await settle();
   }
   const theme = () => document.documentElement.dataset['theme'];
@@ -105,7 +99,7 @@ describe('App', () => {
 
     const reloaded = await render();
     expect(theme()).toBe('dark');
-    expect(reloaded.page.querySelector<HTMLSelectElement>('.theme select')!.value).toBe('dark');
+    expect(reloaded.page.querySelector<HTMLInputElement>('.theme input:checked')!.value).toBe('dark');
     await chooseTheme(reloaded, 'system');
     await render();
     expect(theme()).toBe('system');

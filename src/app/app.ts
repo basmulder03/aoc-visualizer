@@ -23,6 +23,16 @@ export class App {
   protected readonly player = inject(Player);
 
   protected readonly themes = themes;
+  /** SVG paths: a screen, a sun and a moon. */
+  protected readonly themeIcons: Record<Theme, string> = {
+    system: 'M3 4h18v13H3zM5 6v9h14V6zM8 19h8v2H8z',
+    light:
+      'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4z' +
+      'M3.5 5L5 3.5l3 3L6.5 8zM16 17.5l1.5-1.5 3 3-1.5 1.5zM3.5 19l3-3L8 17.5l-3 3z' +
+      'M16 6.5l3-3L20.5 5l-3 3z',
+    dark: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
+  };
+  protected readonly parts: readonly Part[] = [1, 2];
   protected readonly theme = signal(loadTheme());
   protected readonly speeds = [1, 4, 16, 100, 1000, 10_000, 100_000];
   protected readonly timeLeft = computed(() => formatDuration(this.player.secondsLeft()));

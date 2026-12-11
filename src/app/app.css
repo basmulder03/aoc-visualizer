@@ -1,5 +1,4 @@
-nav,
-.controls {
+nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7,9 +6,62 @@ nav,
   margin-bottom: 1rem;
 }
 h2 { font-size: 1.1rem; }
+.segmented {
+  display: flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
 .theme { margin-left: auto; }
-select { max-width: 100%; }
-.controls input { flex: 1 1 12rem; accent-color: var(--accent); }
+.segmented label { position: relative; display: flex; }
+/* The radio stays clickable and focusable, but its label is what shows. */
+.segmented input { position: absolute; z-index: 1; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.segmented span {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+}
+.segmented :checked + span { background: var(--accent); color: var(--background); }
+.segmented :focus-visible + span { outline: 2px solid var(--text); outline-offset: 1px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+.controls input { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.transport { display: flex; gap: 0.25rem; }
+.transport button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.transport .play { border-color: var(--accent); background: var(--accent); color: var(--background); }
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-right: auto;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
 a { color: var(--accent); }
 /* Stacked with the animation on top; side by side, the animation wider, when there is room. */
 .split {
@@ -108,8 +160,7 @@ textarea {
   box-sizing: border-box;
   width: 100%;
   margin-bottom: 0.5rem;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
+  padding: 0.5rem;
+  resize: vertical;
 }
 .error { color: var(--error); }
