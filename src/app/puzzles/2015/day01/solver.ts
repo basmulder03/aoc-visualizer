@@ -7,6 +7,9 @@ export interface FloorView {
   index: number;
 }
 
+/** Relative playing time of a line, 1 if not listed. A loop iteration should average about 1. */
+const WEIGHTS: Record<string, number> = { ifUp: 0.5, up: 1.5, down: 1.5 };
+
 /**
  * `(` goes up a floor and `)` goes down one. Every other character (such as a trailing newline)
  * is skipped and does not count towards the position.
@@ -19,6 +22,7 @@ export function ride(stopAtBasement: boolean): Solver<FloorView> {
     let instruction = '';
     const at = (line: string): Step<FloorView> => ({
       line,
+      weight: WEIGHTS[line],
       vars: position ? { floor, position, instruction } : { floor },
       view: { kind: 'floor', floor, index },
     });

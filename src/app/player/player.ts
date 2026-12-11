@@ -1,7 +1,8 @@
-import { DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { Answer, Part, Step } from '../puzzles/puzzle';
 import { PlayerRequest, PlayerResponse } from './protocol';
 import { BLOCK_SIZE } from './session';
+import { secondsLeft, Speed, speedAt } from './timing';
 
 export type PlayerWorker = Pick<Worker, 'postMessage' | 'onmessage' | 'onerror' | 'terminate'>;
 
@@ -31,8 +32,12 @@ export class Player {
   /** The latest step received; lags behind `index` while a block is on its way. */
   readonly shown = signal<{ index: number; step: Step } | undefined>(undefined);
   readonly playing = signal(false);
-  /** Steps per second. */
-  readonly speed = signal(4);
+  /** Steps per second, or `'auto'` to follow the size of the run. */
+  readonly speed = signal<Speed>('auto');
+  /** Time left at the current speed. */
+  readonly secondsLeft = computed(() =>
+    secondsLeft(this.speed(), this.index(), Math.max(0, this.total() - 1)),
+  );
   readonly error = signal('');
 
   constructor() {
@@ -82,10 +87,14 @@ export class Player {
   }
 
   private tick(): void {
-    if (this.shown()?.index !== this.index()) return; // still waiting for the worker
-    this.carry += (this.speed() * TICK_MS) / 1000;
-    const steps = Math.floor(this.carry);
-    this.carry -= steps;
+    const shown = this.shown();
+    if (shown?.index !== this.index()) return; // still waiting for the worker
+    const due = (speedAt(this.speed(), this.index(), this.total() - 1) * TICK_MS) / 1000;
+    this.carry += due;
+    // A step's weight only counts while steps are slow enough to be seen one by one.
+    const cost = due < 1 ? (shown.step.weight ?? 1) : 1;
+    const steps = Math.floor(this.carry / cost);
+    this.carry -= steps * cost;
     if (steps) this.seek(this.index() + steps);
     if (this.index() === this.total() - 1) this.pause();
   }

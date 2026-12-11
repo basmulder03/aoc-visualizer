@@ -30,6 +30,46 @@ describe('Player', () => {
     expect(floor()).toBe(3);
   });
 
+  it('by default plays a 7000-character input in 40 to 50 seconds', () => {
+    player.load(2015, 1, 1, '('.repeat(7000));
+    worker.flush();
+    player.play();
+    let ms = 0;
+    for (; player.playing() && ms < 60_000; ms += 40) {
+      vi.advanceTimersByTime(40);
+      worker.flush();
+    }
+    expect(player.index()).toBe(player.total() - 1);
+    expect(ms).toBeGreaterThan(40_000);
+    expect(ms).toBeLessThan(50_000);
+  });
+
+  it('updates the time left when the speed or position changes', () => {
+    player.load(2015, 1, 1, '('.repeat(1000));
+    worker.flush();
+    const auto = player.secondsLeft();
+    player.speed.set(10);
+    expect(player.secondsLeft()).toBe((player.total() - 1) / 10);
+    player.step(100);
+    expect(player.secondsLeft()).toBe((player.total() - 101) / 10);
+    player.speed.set('auto');
+    expect(player.secondsLeft()).toBeLessThan(auto);
+  });
+
+  it('holds a heavier step longer', () => {
+    player.load(2015, 1, 1, '(((');
+    worker.flush();
+    player.speed.set(1);
+    player.step(2); // the check, which has weight 0.5
+    player.play();
+    vi.advanceTimersByTime(520);
+    expect(player.index()).toBe(3); // going up, which has weight 1.5
+    vi.advanceTimersByTime(1200);
+    expect(player.index()).toBe(3);
+    vi.advanceTimersByTime(400);
+    expect(player.index()).toBe(4);
+  });
+
   it('steps forward and back across a block boundary', () => {
     player.load(2015, 1, 1, '('.repeat(1000));
     worker.flush();

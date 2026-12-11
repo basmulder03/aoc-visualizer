@@ -28,7 +28,8 @@
     </button>
     <button type="button" (click)="player.step(1)">Step forward</button>
     <button type="button" (click)="player.step(player.total())">End</button>
-    <label>Speed <select #s (change)="player.speed.set(+s.value)">
+    <label>Speed <select #s (change)="player.speed.set(s.value === 'auto' ? 'auto' : +s.value)">
+      <option value="auto" [selected]="player.speed() === 'auto'">Auto</option>
       @for (o of speeds; track o) {
         <option [value]="o" [selected]="o === player.speed()">{{ o }} steps/s</option>
       }
@@ -36,6 +37,7 @@
     <input #scrub type="range" aria-label="Step" min="0" [max]="player.total() - 1"
       [value]="player.index()" (input)="player.step(+scrub.value - player.index())" />
     <span>Step {{ player.index() + 1 }} of {{ player.total() }}</span>
+    <span>Time left {{ timeLeft() }}</span>
   </div>
   <div class="split">
     <section aria-label="Algorithm">
