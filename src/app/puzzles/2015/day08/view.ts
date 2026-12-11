@@ -16,7 +16,7 @@ export function draw(view: LiteralView | undefined, input: string): Frame {
   const current = index >= 0 && index < count;
   const length = end - start;
   // The window follows the cursor along a long line, and shows its end when closing it.
-  const centre = at >= 0 ? at - WIDTH / 2 : view.lineOther && part === 2 ? length : 0;
+  const centre = at >= 0 ? at - WIDTH / 2 : view.lineOther > 1 && part === 2 ? length : 0;
   const from = Math.max(0, Math.min(centre, length - WIDTH));
   const to = Math.min(length, from + WIDTH);
   const shown = `${from > 0 ? '…' : ' '}${input.slice(start + from, start + to)}${to < length ? '…' : ''}`;

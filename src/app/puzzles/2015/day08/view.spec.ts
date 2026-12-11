@@ -26,6 +26,14 @@ describe('2015 day 8 view', () => {
     expect(text).toContain('\\x07  is  ·');
   });
 
+  it('shows the start of a long line when opening it, and its end when closing', () => {
+    const steps = play(2, `"${'a'.repeat(40)}"`);
+    const open = steps.find((s) => s.line === 'open')!;
+    expect(open.text).toContain(` "${'a'.repeat(23)}…`);
+    const close = steps.find((s) => s.line === 'close')!;
+    expect(close.text).toContain(`…${'a'.repeat(23)}"`);
+  });
+
   it.each([1, 2] as const)('ends part %i with the answer and no current line', (part) => {
     const { text } = play(part, '"abc"').at(-1)!;
     expect(text).toContain(part === 1 ? 'code − memory = 2' : 'encoded − code = 4');
