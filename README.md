@@ -4,6 +4,12 @@ Step through the ideas behind Advent of Code puzzles: pseudocode with a debugger
 
 Unofficial fan project, not affiliated with Advent of Code.
 
+## Picking a puzzle
+
+The picker is an advent calendar: a tab per year (2015 to 2025) above a grid of its days, 25 up to 2024
+and 12 from 2025. Days not built yet are dimmed. Looking at another year keeps the current puzzle open
+until you pick a day.
+
 ## Playback speed
 
 By default (Auto) the speed follows the size of the run: the first steps play at 3 per second, then it
@@ -20,7 +26,6 @@ system by default; you can pick light or dark instead, and the browser remembers
 
 Not built yet:
 
-- An advent-calendar picker: a tab per year and a grid of days, with the days not built yet dimmed.
 - Day 1's lift showing an up or down arrow while it moves.
 
 ## Development

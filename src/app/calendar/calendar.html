@@ -1,0 +1,13 @@
+<div class="years" role="group" aria-label="Year">
+  @for (y of years; track y) {
+    <button type="button" [attr.aria-pressed]="y === tab()" (click)="tab.set(y)">{{ y }}</button>
+  }
+</div>
+<div class="days" role="group" [attr.aria-label]="'Days of ' + tab()">
+  @for (d of days(); track d.day) {
+    @let label = 'Day ' + d.day + ': ' + (d.puzzle?.title ?? 'not built yet');
+    <button type="button" [disabled]="!d.puzzle" [title]="label" [attr.aria-label]="label"
+      [attr.aria-current]="tab() === year() && d.day === day() ? 'true' : null"
+      (click)="picked.emit({ year: tab(), day: d.day })">{{ d.day }}</button>
+  }
+</div>
