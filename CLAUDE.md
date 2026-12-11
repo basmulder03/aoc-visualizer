@@ -16,3 +16,12 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
 
 ## Rules (public repository)
 - Never commit puzzle text or real puzzle inputs. Write our own examples and our own descriptions.
+
+## Later slices (not yet implemented)
+- Every day/part view links to its puzzle (https://adventofcode.com/<year>/day/<day>) and input page (https://adventofcode.com/<year>/day/<day>/input), built from the selected year and day, with a test over every registered puzzle.
+
+## Commands
+- `npm ci` installs the locked dependencies.
+- `npm run dev` starts the dev server; `npm run preview` serves the build.
+- `npm test` runs Vitest once; `npm run build` runs `tsc --noEmit` then `vite build`.
+- No Node on the host: run them in Docker, e.g. `docker run --rm -v "$PWD":/app -w /app node:22 sh -c 'npm ci && npm test && npm run build'`.
