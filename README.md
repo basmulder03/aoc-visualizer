@@ -77,7 +77,7 @@ step's `line` refers to it. It is optional, but must be unique within a part. `r
 this and that every step's name exists; if a day's example misses a branch, add an input there.
 
 Then add one line to the year's map, `src/app/puzzles/<year>/index.ts`, e.g.
-`7: () => import('./day07'),`. The picker and links follow from that. Don't import a day from shared
+`7: { title: 'Wires and gates', load: () => import('./day07') },`. The picker and links follow from that. Don't import a day from shared
 code, or it joins the initial download. A new year's map also goes in `src/app/puzzles/registry.ts`.
 Code moves to `shared/algorithms` or `shared/renderers` only once a second day needs it.
 Never commit puzzle text or real inputs.
