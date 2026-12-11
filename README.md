@@ -49,7 +49,14 @@ Each day is a folder, `src/app/puzzles/<year>/dayNN/`:
 | `view.ts`        | `draw`, which turns a step into the animation's `Frame`: ASCII panels, or an image shown on a canvas for big grids. Plain TypeScript, runs on the main thread. |
 | `example.ts`     | Our own example input. |
 | `solver.spec.ts` | Tests of the answers and steps. |
-| `index.ts`       | Exports the day's `puzzle`: year, day, title, and the above put together. |
+| `index.ts`       | Exports the day's `puzzle` (typed `Omit<Puzzle, 'title'>`): year, day, and the above put together. |
+
+The title is not in the day's folder. Add it to the year's map in `src/app/puzzles/<year>/index.ts`, next to
+the lazy import, so the calendar can show it without loading the day:
+
+```ts
+  3: { title: 'Deliveries on a grid', load: () => import('./day03') },
+```
 
 Pseudocode reads as it appears on screen, with each line's step name in the margin:
 
