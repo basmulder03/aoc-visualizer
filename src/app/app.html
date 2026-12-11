@@ -40,8 +40,8 @@
   <div class="split">
     <section aria-label="Algorithm">
       <ol class="code">
-        @for (line of pseudocode(); track $index) {
-          <li [class.current]="$index === player.shown()?.step?.line">{{ line }}</li>
+        @for (line of pseudocode(); track line.name) {
+          <li [class.current]="line.name === player.shown()?.step?.line">{{ line.text }}</li>
         }
       </ol>
       <ul class="code">
@@ -52,9 +52,10 @@
       }
     </section>
     <section aria-label="Animation">
-      <pre>{{ lift() }}</pre>
-      <p>Instructions</p>
-      <pre>{{ context() }}</pre>
+      @for (panel of frame().panels; track $index) {
+        @if (panel.label) { <p>{{ panel.label }}</p> }
+        <pre>{{ panel.text }}</pre>
+      }
     </section>
   </div>
   @if (ownInput() !== null) {

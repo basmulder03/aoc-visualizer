@@ -1,8 +1,9 @@
 import { Part } from '../../puzzle';
-import { day201501 } from '.';
+import { part1, part2 } from './pseudocode';
+import { ride } from './solver';
 
 function run(part: Part, input: string) {
-  const solver = day201501.parts[part].solve(input);
+  const solver = ride(part === 2)(input);
   const steps = [];
   let next = solver.next();
   for (; !next.done; next = solver.next()) steps.push(next.value);
@@ -32,15 +33,15 @@ describe('2015 day 1', () => {
   });
 
   it.each([1, 2] as const)('part %i only points at existing pseudocode lines', (part) => {
-    const { pseudocode } = day201501.parts[part];
+    const names: string[] = (part === 1 ? part1 : part2).map(({ name }) => name);
     for (const input of ['())', '((']) {
-      for (const { line } of run(part, input).steps) expect(pseudocode[line]).toBeDefined();
+      for (const { line } of run(part, input).steps) expect(names).toContain(line);
     }
   });
 
   it('reports the state after each line', () => {
     expect(run(1, '\n)').steps.at(-1)).toEqual({
-      line: 6,
+      line: 'returnFloor',
       vars: { floor: -1, position: 1, instruction: ')' },
       view: { kind: 'floor', floor: -1, index: 1 },
     });

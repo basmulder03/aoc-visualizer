@@ -1,7 +1,7 @@
-import { day201501 } from '../puzzles/2015/day01';
+import { ride } from '../puzzles/2015/day01/solver';
 import { BLOCK_SIZE, Session } from './session';
 
-const { solve } = day201501.parts[1];
+const solve = ride(false);
 
 describe('Session', () => {
   const input = '(()'.repeat(2000);

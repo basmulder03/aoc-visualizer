@@ -1,4 +1,5 @@
-import { Puzzle, Solver, Step } from '../../puzzle';
+import { Solver, Step } from '../../puzzle';
+import { Line } from './pseudocode';
 
 export interface FloorView {
   kind: 'floor';
@@ -11,65 +12,42 @@ export interface FloorView {
  * `(` goes up a floor and `)` goes down one. Every other character (such as a trailing newline)
  * is skipped and does not count towards the position.
  */
-function ride(stopAtBasement: boolean): Solver<FloorView> {
+export function ride(stopAtBasement: boolean): Solver<FloorView, Line> {
   return function* (input) {
     let floor = 0;
     let position = 0;
     let index = -1;
     let instruction = '';
-    const at = (line: number): Step<FloorView> => ({
+    const at = (line: Line): Step<FloorView, Line> => ({
       line,
       vars: position ? { floor, position, instruction } : { floor },
       view: { kind: 'floor', floor, index },
     });
 
-    yield at(0);
+    yield at('start');
     for (let i = 0; i < input.length; i++) {
       if (input[i] !== '(' && input[i] !== ')') continue;
       instruction = input[i];
       index = i;
       position++;
-      yield at(1);
-      yield at(2);
+      yield at('forEach');
+      yield at('ifUp');
       if (instruction === '(') {
         floor++;
-        yield at(3);
+        yield at('up');
       } else {
         floor--;
-        yield at(5);
+        yield at('down');
       }
       if (stopAtBasement) {
-        yield at(6);
+        yield at('ifBasement');
         if (floor === -1) {
-          yield at(7);
+          yield at('returnPosition');
           return position;
         }
       }
     }
-    yield at(stopAtBasement ? 8 : 6);
+    yield at(stopAtBasement ? 'returnNever' : 'returnFloor');
     return stopAtBasement ? null : floor;
   };
 }
-
-const move = [
-  'floor ← 0',
-  'for each instruction, counting position from 1',
-  '  if instruction is "("',
-  '    floor ← floor + 1',
-  '  else',
-  '    floor ← floor − 1',
-];
-
-export const day201501: Puzzle<FloorView> = {
-  year: 2015,
-  day: 1,
-  title: 'Elevator instructions',
-  example: '(()(()))))(((',
-  parts: {
-    1: { pseudocode: [...move, 'return floor'], solve: ride(false) },
-    2: {
-      pseudocode: [...move, '  if floor = −1', '    return position', 'return never'],
-      solve: ride(true),
-    },
-  },
-};

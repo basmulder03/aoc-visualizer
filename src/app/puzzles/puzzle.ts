@@ -4,19 +4,33 @@ export type Part = 1 | 2;
 export type Answer = number | null;
 
 /** One moment of a running solver. Keep it small: a long input yields millions of these. */
-export interface Step<View = unknown> {
-  /** Index into the part's `pseudocode`. */
-  line: number;
+export interface Step<View = unknown, Line extends string = string> {
+  /** Name of a line in the part's `pseudocode`. */
+  line: Line;
   vars: Record<string, number | string>;
   /** What the animation needs to draw this moment. Never a copy of the input. */
   view: View;
 }
 
 /** Must be deterministic (it is replayed to seek backwards) and yield a new object every time. */
-export type Solver<View = unknown> = (input: string) => Generator<Step<View>, Answer, void>;
+export type Solver<View = unknown, Line extends string = string> = (
+  input: string,
+) => Generator<Step<View, Line>, Answer, void>;
+
+export interface PseudocodeLine {
+  name: string;
+  text: string;
+}
+
+/** What the animation shows at one moment: blocks of ASCII art, top to bottom. */
+export interface Frame {
+  panels: readonly { label?: string; text: string }[];
+  /** Anything the view wants back when drawing the next frame. */
+  memo?: unknown;
+}
 
 export interface PuzzlePart<View = unknown> {
-  pseudocode: readonly string[];
+  pseudocode: readonly PseudocodeLine[];
   solve: Solver<View>;
 }
 
@@ -27,4 +41,6 @@ export interface Puzzle<View = unknown> {
   /** Made up by us, never a real puzzle input. */
   example: string;
   parts: Record<Part, PuzzlePart<View>>;
+  /** Runs on the main thread. `view` is undefined until the first step arrives. */
+  draw(view: View | undefined, input: string, previous?: Frame): Frame;
 }
