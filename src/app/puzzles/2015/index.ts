@@ -24,4 +24,5 @@ export const days: Days = {
   20: { title: 'Presents for houses', load: () => import('./day20') },
   21: { title: 'RPG shop', load: () => import('./day21') },
   22: { title: 'Wizard duel', load: () => import('./day22') },
+  23: { title: 'Turing lock', load: () => import('./day23') },
 };
