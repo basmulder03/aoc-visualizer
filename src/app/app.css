@@ -133,6 +133,8 @@ pre {
     margin: 0;
     font-size: clamp(0.8rem, min(5.5cqi, 8cqh), 1.75rem);
   }
+  /* The 3rem is for the label; 1.35 is the line height. */
+  .stage pre.fit { font-size: min(5.5cqi, (100cqh - 3rem) / var(--lines) / 1.35, 1.75rem); }
 }
 .code {
   margin: 0;

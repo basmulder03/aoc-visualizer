@@ -116,7 +116,7 @@
     <section class="stage" aria-label="Animation">
       @for (panel of frame().panels; track $index) {
         @if (panel.label) { <p>{{ panel.label }}</p> }
-        <pre>{{ panel.text }}</pre>
+        <pre [class.fit]="panel.fit" [style.--lines]="panel.fit">{{ panel.text }}</pre>
       }
       @if (frame().image; as image) {
         @if (image.label) { <p>{{ image.label }}</p> }
