@@ -11,4 +11,5 @@ export const days: Days = {
   7: { title: 'Wires and gates', load: () => import('./day07') },
   8: { title: 'String literals', load: () => import('./day08') },
   9: { title: 'Routes between cities', load: () => import('./day09') },
+  10: { title: 'Look and say', load: () => import('./day10') },
 };
