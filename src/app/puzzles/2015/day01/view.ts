@@ -1,8 +1,8 @@
+import { drawContext } from '../../../shared/renderers/input-context';
 import { Frame } from '../../puzzle';
 import { FloorView } from './solver';
 
 const LIFT_ROWS = 9;
-const CONTEXT = 12;
 /** Above this many steps per second, one arrow per move would only flicker. */
 const FOLLOW_RATE = 5;
 
@@ -63,11 +63,4 @@ function drawLift(floor: number, bottom: number, arrow: Direction): string {
     const note = level === 0 ? ' ground' : level === -1 ? ' basement' : '';
     return `${String(level).padStart(7)} | ${car} |${note.padEnd(' basement'.length)}`;
   }).join('\n');
-}
-
-/** The instructions around `index` with a marker under the current one (none if `index` is -1). */
-function drawContext(input: string, index: number): string {
-  const start = Math.max(0, index - CONTEXT);
-  const text = input.slice(start, Math.max(0, index) + CONTEXT + 1).replace(/\s/g, ' ');
-  return index < 0 ? text : `${text}\n${' '.repeat(index - start)}^`;
 }
