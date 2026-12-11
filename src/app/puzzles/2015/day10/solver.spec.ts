@@ -33,7 +33,7 @@ describe('2015 day 10', () => {
 
   it('solves the example', () => {
     expect(run(1, example).answer).toBeGreaterThan(0);
-    expect(run(2, example).answer).toBeGreaterThan(run(1, example).answer!);
+    expect(run(2, example).answer).toBeGreaterThan(run(1, example).answer as number);
   });
 
   it('records a bounded number of steps', () => {

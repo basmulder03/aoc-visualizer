@@ -1,7 +1,7 @@
 export type Part = 1 | 2;
 
 /** `null` means the input has no answer, e.g. the thing searched for never happens. */
-export type Answer = number | null;
+export type Answer = number | string | null;
 
 /** One moment of a running solver. Keep it small: a long input yields millions of these. */
 export interface Step<View = unknown> {
