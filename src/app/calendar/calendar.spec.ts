@@ -54,7 +54,7 @@ describe('Calendar', () => {
 
   it('disables the days that are not built', async () => {
     const { days, openYear } = await render();
-    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(['1', '2', '3', '4', '6']);
+    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(['1', '2', '3', '4', '5', '6']);
     await openYear(2016);
     expect(days().every((b) => b.disabled)).toBe(true);
   });
@@ -74,14 +74,14 @@ describe('Calendar', () => {
     const { days, openYear } = await render();
     expect(days()[2].title).toBe('Day 3: Deliveries on a grid');
     expect(days()[2].getAttribute('aria-label')).toBe('Day 3: Deliveries on a grid');
-    expect(days()[4].title).toBe('Day 5: not built yet');
+    expect(days()[6].title).toBe('Day 7: not built yet');
     await openYear(2016);
     expect(days()[0].title).toBe('Day 1: not built yet');
   });
 
   it('reports a click on a built day only', async () => {
     const { days, picked } = await render();
-    days()[4].click();
+    days()[6].click();
     expect(picked).toEqual([]);
     days()[0].click();
     expect(picked).toEqual([{ year: 2015, day: 1 }]);
