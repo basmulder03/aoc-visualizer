@@ -65,6 +65,17 @@ describe('2015 day 4', () => {
     expect(digest(`${example}96585`)).toMatch(/^000000/);
   });
 
+  it('accepts a key of 64 bytes, not counting surrounding whitespace', () => {
+    expect(mine(1)(`  ${'k'.repeat(64)}\n`).next().value).toMatchObject({ line: 'start' });
+  });
+
+  it.each([
+    ['k'.repeat(65), 65],
+    ['é'.repeat(33), 66],
+  ])('rejects a longer key before the first step: %j', (key, bytes) => {
+    expect(() => mine(1)(key).next()).toThrow(`${bytes} bytes long, but at most 64`);
+  });
+
   it('shows every stage of the first attempts', () => {
     expect(one.steps.slice(0, 4).map(({ line }) => line)).toEqual(['start', 'next', 'hash', 'count']);
     expect(one.steps[1].view).toMatchObject({ n: 1, digest: undefined });

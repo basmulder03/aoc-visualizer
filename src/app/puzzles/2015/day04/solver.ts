@@ -26,6 +26,9 @@ const SHOWN = 3;
  */
 export const isCheckpoint = (n: number) => n % (n <= 50_000 ? 100 : 5000) === 0;
 
+/** In bytes. Real keys are about 8; a pasted wall of text would keep the worker busy for minutes. */
+const MAX_KEY = 64;
+
 /** The secret key: the input without surrounding whitespace. */
 export const parse = (input: string) => input.trim();
 
@@ -33,6 +36,12 @@ export function mine(part: Part): Solver<HashView> {
   const target = part === 1 ? 5 : 6;
   return function* (input) {
     const key = new TextEncoder().encode(parse(input));
+    if (key.length > MAX_KEY) {
+      throw new Error(
+        `The secret key is ${key.length} bytes long, but at most ${MAX_KEY} are allowed. ` +
+          "Check that you pasted this day's input.",
+      );
+    }
     // The key followed by n in ASCII digits, which are counted up in place.
     const message = new Uint8Array(key.length + 20);
     message.set(key);
