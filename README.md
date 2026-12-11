@@ -6,7 +6,7 @@ Unofficial fan project, not affiliated with Advent of Code.
 
 ## Picking a puzzle
 
-The picker is an advent calendar: a tab per year (2015 to 2025) above a grid of its days, 25 up to 2024
+The picker is an advent calendar: a tab per year (from 2015; the current year appears in December) above a grid of its days, 25 up to 2024
 and 12 from 2025. Days not built yet are dimmed. Looking at another year keeps the current puzzle open
 until you pick a day.
 
@@ -16,17 +16,16 @@ By default (Auto) the speed follows the size of the run: the first steps play at
 speeds up so that even a long input finishes in about 45 seconds. Short runs stay slow. The time left is
 shown next to the controls. You can pick a fixed speed instead, and go back to Auto at any time.
 
+## Lift arrows
+
+In 2015 day 1 an arrow above or below the lift shows which way it is moving. At higher speeds it shows
+the overall direction, turning only once the lift has clearly changed course.
+
 ## Look and theme
 
 The pseudocode looks like a code editor, with line numbers and the current line highlighted, next to a
 large ASCII animation. On a narrow screen the animation moves above the code. The theme follows your
 system by default; you can pick light or dark instead, and the browser remembers it.
-
-## Planned
-
-Not built yet:
-
-- Day 1's lift showing an up or down arrow while it moves.
 
 ## Development
 

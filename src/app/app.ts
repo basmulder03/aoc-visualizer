@@ -49,9 +49,12 @@ export class App {
       puzzle: this.puzzle(),
       view: this.player.shown()?.step.view,
       input: this.input(),
+      rate: this.player.rate(),
     }),
-    computation: ({ puzzle, view, input }, previous?: { source: unknown; value: Frame }): Frame =>
-      puzzle.draw(view, input, previous?.value),
+    computation: (
+      { puzzle, view, input, rate },
+      previous?: { source: unknown; value: Frame },
+    ): Frame => puzzle.draw(view, input, previous?.value, rate),
   });
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
 

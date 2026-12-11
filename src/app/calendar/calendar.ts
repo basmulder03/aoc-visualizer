@@ -1,8 +1,26 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  InjectionToken,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { puzzles } from '../puzzles/registry';
 
 const FIRST_YEAR = 2015;
-const LAST_YEAR = 2025;
+
+export const TODAY = new InjectionToken<Date>('TODAY', {
+  providedIn: 'root',
+  factory: () => new Date(),
+});
+
+/** The newest year with puzzles: this year from December, else last year. At least 2025. */
+function lastYear(today: Date): number {
+  const december = today.getMonth() === 11;
+  return Math.max(2025, today.getFullYear() - (december ? 0 : 1));
+}
 
 /** Advent of Code has had 12 days a year since 2025, and 25 before. */
 function daysIn(year: number): number {
@@ -22,7 +40,7 @@ export class Calendar {
   readonly picked = output<{ year: number; day: number }>();
 
   protected readonly years = Array.from(
-    { length: LAST_YEAR - FIRST_YEAR + 1 },
+    { length: lastYear(inject(TODAY)) - FIRST_YEAR + 1 },
     (_, i) => FIRST_YEAR + i,
   );
   /** The open tab. Browsing it does not change the puzzle on show. */

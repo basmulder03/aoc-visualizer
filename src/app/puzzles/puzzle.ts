@@ -44,6 +44,9 @@ export interface Puzzle<View = unknown> {
   /** Made up by us, never a real puzzle input. */
   example: string;
   parts: Record<Part, PuzzlePart<View>>;
-  /** Runs on the main thread. `view` is undefined until the first step arrives. */
-  draw(view: View | undefined, input: string, previous?: Frame): Frame;
+  /**
+   * Runs on the main thread. `view` is undefined until the first step arrives. `rate` is the
+   * steps per second being played, 0 when paused or stepping.
+   */
+  draw(view: View | undefined, input: string, previous?: Frame, rate?: number): Frame;
 }
