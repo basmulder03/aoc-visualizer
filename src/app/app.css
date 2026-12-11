@@ -1,0 +1,21 @@
+nav,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+select { max-width: 100%; }
+.controls input { flex: 1 1 12rem; }
+/* Two halves side by side, stacked when there is no room for both. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.split section { min-width: 0; }
+.code { font-family: ui-monospace, monospace; white-space: pre-wrap; }
+.current { background: #ffe58a; }
+pre { overflow-x: auto; }
+textarea { display: block; box-sizing: border-box; width: 100%; }
+.error { color: #b00020; }
