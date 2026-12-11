@@ -15,4 +15,5 @@ export const days: Days = {
   11: { title: 'Password rotation', load: () => import('./day11') },
   12: { title: 'Sum the numbers', load: () => import('./day12') },
   13: { title: 'Seating arrangement', load: () => import('./day13') },
+  14: { title: 'Reindeer race', load: () => import('./day14') },
 };
