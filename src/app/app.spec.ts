@@ -39,6 +39,20 @@ describe('App', () => {
     expect(page.querySelector('a')?.href).toBe('https://adventofcode.com/2015/day/1');
   });
 
+  it('shows the pseudocode of both parts with its indentation and keywords', async () => {
+    const { page, settle } = await render();
+    const lines = () => [...page.querySelectorAll('ol.code li')].map((li) => li.textContent);
+    expect(lines()[3]).toBe('        floor ← floor + 1');
+    expect(lines()[4]).toBe('    else');
+    expect(page.querySelector('.keyword')?.textContent).toBe('for each');
+
+    const part = page.querySelectorAll('select')[2];
+    part.value = '2';
+    part.dispatchEvent(new Event('change'));
+    await settle();
+    expect(lines().at(-1)).toBe('return never');
+  });
+
   it('keeps pasted input across a reload, for both parts, until reset', async () => {
     await (await render()).paste(')))');
 

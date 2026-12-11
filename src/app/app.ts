@@ -2,6 +2,7 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { loadInput, saveInput } from './player/input-store';
 import { Player } from './player/player';
 import { inputUrl, puzzleUrl } from './puzzles/links';
+import { highlight } from './puzzles/pseudocode';
 import { Frame, Part } from './puzzles/puzzle';
 import { findPuzzle, puzzles } from './puzzles/registry';
 
@@ -26,7 +27,12 @@ export class App {
   protected readonly puzzle = computed(() => findPuzzle(this.year(), this.day())!);
   protected readonly puzzleUrl = computed(() => puzzleUrl(this.year(), this.day()));
   protected readonly inputUrl = computed(() => inputUrl(this.year(), this.day()));
-  protected readonly pseudocode = computed(() => this.puzzle().parts[this.part()].pseudocode);
+  protected readonly pseudocode = computed(() =>
+    this.puzzle().parts[this.part()].pseudocode.map((line) => ({
+      ...line,
+      segments: highlight(line.text),
+    })),
+  );
 
   /** `null` means the example is in use. */
   protected readonly ownInput = signal<string | null>(null);

@@ -1,5 +1,4 @@
 import { Solver, Step } from '../../puzzle';
-import { Line } from './pseudocode';
 
 export interface FloorView {
   kind: 'floor';
@@ -12,13 +11,13 @@ export interface FloorView {
  * `(` goes up a floor and `)` goes down one. Every other character (such as a trailing newline)
  * is skipped and does not count towards the position.
  */
-export function ride(stopAtBasement: boolean): Solver<FloorView, Line> {
+export function ride(stopAtBasement: boolean): Solver<FloorView> {
   return function* (input) {
     let floor = 0;
     let position = 0;
     let index = -1;
     let instruction = '';
-    const at = (line: Line): Step<FloorView, Line> => ({
+    const at = (line: string): Step<FloorView> => ({
       line,
       vars: position ? { floor, position, instruction } : { floor },
       view: { kind: 'floor', floor, index },
