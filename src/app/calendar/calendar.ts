@@ -7,7 +7,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
-import { puzzles } from '../puzzles/registry';
+import { hasPuzzle } from '../puzzles/registry';
 
 const FIRST_YEAR = 2015;
 
@@ -48,7 +48,7 @@ export class Calendar {
   protected readonly days = computed(() =>
     Array.from({ length: daysIn(this.tab()) }, (_, i) => ({
       day: i + 1,
-      puzzle: puzzles.find((p) => p.year === this.tab() && p.day === i + 1),
+      built: hasPuzzle(this.tab(), i + 1),
     })),
   );
 }

@@ -1,9 +1,15 @@
-import { puzzles } from './registry';
+import { loadPuzzle, puzzleIds } from './registry';
+
+const puzzles = await Promise.all(puzzleIds.map(({ year, day }) => loadPuzzle(year, day)));
 
 /** Inputs besides the example, to reach the branches it misses. */
 const extraInputs: Record<string, string[]> = {
   '2015/1': ['((', ''],
 };
+
+it('registers each puzzle under its own year and day', () => {
+  expect(puzzles.map(({ year, day }) => ({ year, day }))).toEqual(puzzleIds);
+});
 
 describe.each(puzzles)('pseudocode of $year day $day', ({ year, day, example, parts }) => {
   it.each([1, 2] as const)('part %i defines each step name exactly once', (part) => {

@@ -3,6 +3,6 @@ import { createPlayerHandler, PlayerRequest } from './protocol';
 
 const handle = createPlayerHandler();
 
-addEventListener('message', ({ data }: MessageEvent<PlayerRequest>) => {
-  postMessage(handle(data));
+addEventListener('message', async ({ data }: MessageEvent<PlayerRequest>) => {
+  postMessage(await handle(data));
 });

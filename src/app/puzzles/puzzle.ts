@@ -62,3 +62,6 @@ export interface Puzzle<View = unknown> {
    */
   draw(view: View | undefined, input: string, previous?: Frame, rate?: number): Frame;
 }
+
+/** The days of one year: day number to a function that loads its folder. */
+export type Days = Record<number, () => Promise<{ puzzle: Puzzle }>>;

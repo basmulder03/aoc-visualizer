@@ -8,7 +8,7 @@ Unofficial fan project, not affiliated with Advent of Code.
 
 The picker is an advent calendar: a tab per year (from 2015; the current year appears in December) above a grid of its days, 25 up to 2024
 and 12 from 2025. Days not built yet are dimmed. Looking at another year keeps the current puzzle open
-until you pick a day.
+until you pick a day. A day is downloaded when first picked; if that fails, Retry reloads the page.
 
 ## Playback speed
 
@@ -49,6 +49,7 @@ Each day is a folder, `src/app/puzzles/<year>/dayNN/`:
 | `view.ts`        | `draw`, which turns a step into the animation's `Frame`: ASCII panels, or an image shown on a canvas for big grids. Plain TypeScript, runs on the main thread. |
 | `example.ts`     | Our own example input. |
 | `solver.spec.ts` | Tests of the answers and steps. |
+| `index.ts`       | Exports the day's `puzzle`: year, day, title, and the above put together. |
 
 Pseudocode reads as it appears on screen, with each line's step name in the margin:
 
@@ -68,6 +69,8 @@ export const part1 = pseudocode`
 step's `line` refers to it. It is optional, but must be unique within a part. `registry.spec.ts` checks
 this and that every step's name exists; if a day's example misses a branch, add an input there.
 
-Then add the puzzle to `puzzles` in `src/app/puzzles/registry.ts`. The picker and links follow from that.
+Then add one line to the year's map, `src/app/puzzles/<year>/index.ts`, e.g.
+`7: () => import('./day07'),`. The picker and links follow from that. Don't import a day from shared
+code, or it joins the initial download. A new year's map also goes in `src/app/puzzles/registry.ts`.
 Code moves to `shared/algorithms` or `shared/renderers` only once a second day needs it.
 Never commit puzzle text or real inputs.
