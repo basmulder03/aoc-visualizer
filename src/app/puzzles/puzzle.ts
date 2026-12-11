@@ -25,9 +25,19 @@ export interface PseudocodeLine {
   text: string;
 }
 
-/** What the animation shows at one moment: blocks of ASCII art, top to bottom. */
+/** A picture for grids too big for ASCII art, shown on a canvas. */
+export interface Image {
+  label?: string;
+  width: number;
+  height: number;
+  /** RGBA, row by row from the top. */
+  pixels: Uint8ClampedArray<ArrayBuffer>;
+}
+
+/** What the animation shows at one moment: blocks of ASCII art, top to bottom, then any image. */
 export interface Frame {
   panels: readonly { label?: string; text: string }[];
+  image?: Image;
   /** The part of the input being read, shown with the input, apart from the animation. */
   input?: string;
   /** Anything the view wants back when drawing the next frame. */

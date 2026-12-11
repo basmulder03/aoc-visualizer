@@ -54,7 +54,7 @@ describe('Calendar', () => {
 
   it('disables the days that are not built', async () => {
     const { days, openYear } = await render();
-    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(['1', '3']);
+    expect(days().filter((b) => !b.disabled).map((b) => b.textContent)).toEqual(['1', '3', '6']);
     await openYear(2016);
     expect(days().every((b) => b.disabled)).toBe(true);
   });

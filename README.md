@@ -46,7 +46,7 @@ Each day is a folder, `src/app/puzzles/<year>/dayNN/`:
 | ---------------- | -------- |
 | `solver.ts`      | The algorithm only, without Angular: a deterministic generator that yields a `Step` (pseudocode line name, key variables, what to draw) and returns the answer. It drives the animation, so there is no second copy. Runs in the web worker. |
 | `pseudocode.ts`  | The pseudocode of each part, written with the `pseudocode` template (below). |
-| `view.ts`        | `draw`, which turns a step into the animation's `Frame`. Plain TypeScript, runs on the main thread. |
+| `view.ts`        | `draw`, which turns a step into the animation's `Frame`: ASCII panels, or an image shown on a canvas for big grids. Plain TypeScript, runs on the main thread. |
 | `example.ts`     | Our own example input. |
 | `solver.spec.ts` | Tests of the answers and steps. |
 

@@ -6,6 +6,10 @@ import { example as example3 } from './2015/day03/example';
 import { part1 as day3part1, part2 as day3part2 } from './2015/day03/pseudocode';
 import { deliver } from './2015/day03/solver';
 import { draw as draw3 } from './2015/day03/view';
+import { example as example6 } from './2015/day06/example';
+import { part1 as day6part1, part2 as day6part2 } from './2015/day06/pseudocode';
+import { lights } from './2015/day06/solver';
+import { draw as draw6 } from './2015/day06/view';
 import { Puzzle } from './puzzle';
 
 export const puzzles: readonly Puzzle[] = [
@@ -30,6 +34,17 @@ export const puzzles: readonly Puzzle[] = [
       2: { pseudocode: day3part2, solve: deliver(2) },
     },
     draw: draw3,
+  },
+  {
+    year: 2015,
+    day: 6,
+    title: 'A grid of lights',
+    example: example6,
+    parts: {
+      1: { pseudocode: day6part1, solve: lights(1) },
+      2: { pseudocode: day6part2, solve: lights(2) },
+    },
+    draw: draw6,
   },
 ];
 

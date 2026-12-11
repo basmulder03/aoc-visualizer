@@ -84,6 +84,11 @@
         @if (panel.label) { <p>{{ panel.label }}</p> }
         <pre>{{ panel.text }}</pre>
       }
+      @if (frame().image; as image) {
+        @if (image.label) { <p>{{ image.label }}</p> }
+        <canvas #canvas [width]="image.width" [height]="image.height" role="img"
+          [attr.aria-label]="image.label"></canvas>
+      }
     </section>
   </div>
   @if (player.answer() !== undefined) {
