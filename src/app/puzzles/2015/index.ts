@@ -26,4 +26,5 @@ export const days: Days = {
   22: { title: 'Wizard duel', load: () => import('./day22') },
   23: { title: 'Turing lock', load: () => import('./day23') },
   24: { title: 'Balanced sleigh', load: () => import('./day24') },
+  25: { title: 'Code grid', load: () => import('./day25') },
 };
