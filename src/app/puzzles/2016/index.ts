@@ -3,4 +3,5 @@ import { Days } from '../puzzle';
 /** The days of 2016 we have built. Each is downloaded only when first needed. */
 export const days: Days = {
   1: { title: 'Walking the city blocks', load: () => import('./day01') },
+  2: { title: 'Fingers on a keypad', load: () => import('./day02') },
 };
