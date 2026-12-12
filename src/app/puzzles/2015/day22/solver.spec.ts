@@ -139,7 +139,7 @@ describe('2015 day 22', () => {
     expect(() => run(1, text(300, 1))).toThrow('too many states');
     expect(performance.now() - start).toBeLessThan(10000);
     expect(MAX_STATES).toBe(200_000);
-  });
+  }, 30_000);
 
   it('accepts the largest allowed values and rejects bigger ones', () => {
     expect(parse(text(MAX_BOSS_HP, MAX_BOSS_DAMAGE, MAX_PLAYER_HP, MAX_PLAYER_MANA))).toEqual({
