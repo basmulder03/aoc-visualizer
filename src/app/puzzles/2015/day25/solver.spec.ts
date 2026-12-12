@@ -1,6 +1,6 @@
 import { Part } from '../../puzzle';
 import { example } from './example';
-import { MAX_COORDINATE, NO_PART_2, SHOWN_CELLS, codeGrid, parse } from './solver';
+import { MAX_COORDINATE, SHOWN_CELLS, codeGrid, parse } from './solver';
 
 function run(part: Part, input: string) {
   const solver = codeGrid(part)(input);
@@ -61,7 +61,7 @@ describe('2015 day 25', () => {
   it('has no part 2', () => {
     const { steps, answer } = run(2, example);
     expect(steps.map((s) => s.line)).toEqual(['end']);
-    expect(answer).toBe(NO_PART_2);
+    expect(answer).toBe('no part 2');
   });
 
   it('reads row and column from a sentence', () => {

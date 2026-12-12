@@ -6,7 +6,7 @@ export const MODULUS = 33554393;
 export const MAX_COORDINATE = 100_000;
 /** The cells filled one by one to show the order: the first four diagonals. */
 export const SHOWN_CELLS = 10;
-export const NO_PART_2 = 'no part 2: the story just ends';
+export const NO_PART_2 = 'no part 2';
 
 export interface FillView {
   part: 1;
