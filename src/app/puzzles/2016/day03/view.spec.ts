@@ -17,10 +17,10 @@ describe('2016 day 3 view', () => {
     ]);
   });
 
-  it('shows the comparison, a picture and the running count', () => {
+  it('shows the comparison, the verdict and the running count', () => {
     const frame = frames(1, input).at(-1)!;
     expect(frame.panels[0].label).toBe('lines 1-3 of 3');
-    expect(frame.panels[1].label).toBe('2 of 3 checked can be');
+    expect(frame.panels[1].label).toBe('2 of 3 checked can be triangles');
     expect(frame.panels[1].text).toContain('6 + 6 = 12 > 6\ncan be a triangle');
     expect(frames(1, '1 2 9')[1].panels[1].text).toContain('1 + 2 = 3 <= 9\ncannot');
   });
