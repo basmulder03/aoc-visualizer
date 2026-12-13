@@ -5,4 +5,5 @@ export const days: Days = {
   1: { title: 'Walking the city blocks', load: () => import('./day01') },
   2: { title: 'Fingers on a keypad', load: () => import('./day02') },
   3: { title: 'Sides that close up', load: () => import('./day03') },
+  4: { title: 'Rooms behind a checksum', load: () => import('./day04') },
 };
