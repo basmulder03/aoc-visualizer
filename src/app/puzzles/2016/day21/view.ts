@@ -33,10 +33,8 @@ export function draw(view: ScrambleView | undefined): Frame {
   const key = KEYS[part];
   const changed = [...word].map((c, i) => (c === before[i] ? ' ' : '^'));
   const lines = [
-    `${key}: ${start}`,
-    given ? '(set by your input)' : '(our own word)',
-    'set it with an input line',
-    `"${key}: <word>"`,
+    `${key}: ${start} (${given ? 'yours' : 'our own'})`,
+    `set by line "${key}: <word>"`,
     '',
     number
       ? `${part === 1 ? 'instruction' : 'undoing'} ${number} of ${total}`
@@ -47,12 +45,10 @@ export function draw(view: ScrambleView | undefined): Frame {
     row('before', before),
     row('w', word),
     `${' '.repeat(LABEL)}${spaced(changed)}`,
-    '',
     trial ? `try k = ${trial.k}: i = ${trial.i}, r = ${trial.r}` : '',
     trial ? row('v', trial.v) : '',
     trial ? row('u', trial.result) : '',
     trial ? (trial.result === before ? 'u = w: v it is' : 'u ≠ w') : '',
-    '',
     done ? `result: ${word}` : '',
   ].map((line) => line.trimEnd());
   return {
