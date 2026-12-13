@@ -138,6 +138,7 @@ function findWalls({ width, size, used }: Grid): { empty: number; wall: boolean[
   let largest = 0;
   let stuck = Infinity;
   let least = Infinity;
+  let lightest = Infinity;
   for (let i = 0; i < size.length; i++) {
     if (i !== empty) {
       least = Math.min(least, used[i]);
@@ -147,6 +148,7 @@ function findWalls({ width, size, used }: Grid): { empty: number; wall: boolean[
       stuck = Math.min(stuck, used[i]);
     } else {
       data = Math.max(data, used[i]);
+      if (used[i]) lightest = Math.min(lightest, used[i]);
       smallest = Math.min(smallest, size[i]);
       largest = Math.max(largest, size[i]);
     }
@@ -155,6 +157,7 @@ function findWalls({ width, size, used }: Grid): { empty: number; wall: boolean[
   if (data > smallest) throw new Error(`Some data fits ${name} but not every node like it: cannot solve`);
   if (stuck <= largest) throw new Error(`Some data too big for ${name} fits another node: cannot solve`);
   if (least <= room) throw new Error('Some node has room for data besides the empty one: cannot solve');
+  if (2 * lightest <= largest) throw new Error('Two pieces of data could share a node: cannot solve');
   return { empty, wall };
 }
 

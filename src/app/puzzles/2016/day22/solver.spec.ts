@@ -71,17 +71,38 @@ describe('2016 day 22', () => {
     const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
     let solved = 0;
     let stuck = 0;
+    let shared = 0;
     for (let round = 0; round < 250; round++) {
       const [width, height] = [2 + random(4), 1 + random(4)];
       const cells = Array.from({ length: width * height }, () => (random(4) ? '.' : '#') as string);
       let hole = random(width * height);
       if (hole === width - 1) hole = 0;
       cells[hole] = '_';
-      const input = grid(
+      let input = grid(
         ...Array.from({ length: height }, (_, y) => cells.slice(y * width, (y + 1) * width).join('')),
       );
+      // Only small grids vary their sizes: with data all different, brute force has far more states.
+      if (width * height <= 8) {
+        const room = [45, 80][random(2)];
+        input = input
+          .replace(/45T 30T 15T/g, () => {
+            const [size, used] = [45 + 5 * random(2), 26 + random(20)];
+            return `${size}T ${used}T ${size - used}T`;
+          })
+          .replace('45T 0T 45T', `${room}T 0T ${room}T`);
+      }
       expect(run(1, input).answer).toBe(brutePairs(input));
       const moves = brute(input);
+      let refusal = '';
+      try {
+        run(2, input);
+      } catch (error) {
+        refusal = (error as Error).message;
+      }
+      if (refusal.includes('could share')) {
+        shared++;
+        continue;
+      }
       if (moves === undefined) {
         stuck++;
         expect(() => run(2, input)).toThrow('cannot reach');
@@ -90,7 +111,7 @@ describe('2016 day 22', () => {
         expect([input, run(2, input).answer]).toEqual([input, moves]);
       }
     }
-    expect(Math.min(solved, stuck)).toBeGreaterThan(20);
+    expect(Math.min(solved, stuck, shared)).toBeGreaterThan(20);
   });
 
   it('replays the way it found, one move at a time', () => {
@@ -143,6 +164,12 @@ describe('2016 day 22', () => {
     [`${node(0, 0, 45, 0)}\n${node(1, 0, 40)}\n${node(2, 0, 50, 42)}`, 'not every node'],
     [`${node(0, 0, 45, 0)}\n${node(1, 0, 60, 50)}\n${node(2, 0, 55)}`, 'fits another node'],
     [`${node(0, 0, 45, 0)}\n${node(1, 0, 70)}`, 'room for data'],
+    [
+      [[60, 40], [50, 39], [50, 46], [50, 30], [50, 34], [80, 0]]
+        .map(([size, used], i) => node(i % 3, Math.floor(i / 3), size, used))
+        .join('\n'),
+      'could share a node',
+    ],
   ])('refuses in part 2 a grid it cannot solve %#', (input, message) => {
     expect(() => run(2, input)).toThrow(message);
   });
