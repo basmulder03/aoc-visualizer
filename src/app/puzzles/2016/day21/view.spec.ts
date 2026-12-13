@@ -17,7 +17,7 @@ describe('2016 day 21 view', () => {
       'set by line "scramble: <word>"',
     ]);
     expect(frames(2, `unscramble: qrstuvwx\n${still}`)[0].text.slice(0, 2)).toEqual([
-      'unscramble: qrstuvwx (yours)',
+      'unscramble: qrstuvwx (input)',
       'set by line "unscramble: <word>"',
     ]);
   });
