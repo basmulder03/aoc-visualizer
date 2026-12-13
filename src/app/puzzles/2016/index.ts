@@ -10,4 +10,5 @@ export const days: Days = {
   6: { title: 'A message read column by column', load: () => import('./day06') },
   7: { title: 'Patterns inside and outside brackets', load: () => import('./day07') },
   8: { title: 'Letters on a tiny screen', load: () => import('./day08') },
+  9: { title: 'Lengths without unpacking', load: () => import('./day09') },
 };
