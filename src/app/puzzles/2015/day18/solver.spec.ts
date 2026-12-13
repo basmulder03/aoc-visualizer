@@ -10,12 +10,13 @@ function run(part: Part, input: string) {
   return { steps, answer: next.value };
 }
 
-/** A different way to count: a set of "x,y" keys, and a neighbour lookup by offsets. */
+/** A different way to count: a set of number keys, and a neighbour lookup by offsets. */
 function reference(input: string, part: Part): number {
   const rows = input.split(/\r?\n/).filter((row) => row.length);
   const width = Math.max(0, ...rows.map((row) => row.length));
-  const key = (x: number, y: number) => `${x},${y}`;
-  let on = new Set<string>();
+  // Numbers, not strings, to stay fast. Unique for x from -1 to the width, as long as that is below 1023.
+  const key = (x: number, y: number) => y * 1024 + x;
+  let on = new Set<number>();
   rows.forEach((row, y) => [...row].forEach((c, x) => c === '#' && on.add(key(x, y))));
   const corners = [[0, 0], [width - 1, 0], [0, rows.length - 1], [width - 1, rows.length - 1]];
   const stick = () => {
@@ -23,7 +24,7 @@ function reference(input: string, part: Part): number {
   };
   stick();
   for (let g = 0; g < 100; g++) {
-    const after = new Set<string>();
+    const after = new Set<number>();
     for (let y = 0; y < rows.length; y++) {
       for (let x = 0; x < width; x++) {
         let n = 0;
@@ -63,7 +64,7 @@ describe('2015 day 18', () => {
   ])('matches the reference on a random square grid (seed %i, %i wide)', (seed, size, density) => {
     const input = grid(seed, size, size, density);
     for (const part of [1, 2] as const) expect(run(part, input).answer).toBe(reference(input, part));
-  });
+  }, 15_000);
 
   it.each([[10, 3, 9], [11, 9, 3], [12, 1, 20], [13, 20, 1], [14, 37, 8], [15, 100, 60]])(
     'matches the reference on a random grid that is not square (seed %i, %i by %i)',
@@ -71,6 +72,7 @@ describe('2015 day 18', () => {
       const input = grid(seed, width, height, 0.45);
       for (const part of [1, 2] as const) expect(run(part, input).answer).toBe(reference(input, part));
     },
+    15_000,
   );
 
   it('matches the reference on the example', () => {

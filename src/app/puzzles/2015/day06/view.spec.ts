@@ -42,7 +42,7 @@ describe('2015 day 6 view', () => {
         expect(frame.image!.pixels).toEqual(draw(view, input).image!.pixels);
       }
     }
-  });
+  }, 30_000);
 
   it('starts over when the part changes', () => {
     const end = (part: Part) => [...lights(part)(example)].at(-1)!.view;

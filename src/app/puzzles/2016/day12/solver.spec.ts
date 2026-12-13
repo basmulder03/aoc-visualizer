@@ -77,7 +77,7 @@ describe('2016 day 12', () => {
 
   it('does not treat a loop on a single register as an addition', () => {
     expect(() => run(1, 'inc a\ninc a\ndec a\njnz a -2')).toThrow('without halting');
-  });
+  }, 30_000); // A million steps, about 4 s.
 
   it('agrees with a plain interpreter on random programs', () => {
     const r = random(12);

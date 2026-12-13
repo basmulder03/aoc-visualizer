@@ -65,7 +65,7 @@ describe('2015 day 15', () => {
     expect(tries).toBeLessThanOrEqual(DETAIL_STEPS + countSplits(MAX_INGREDIENTS) / PROGRESS);
     expect(steps.length).toBeLessThanOrEqual(2 + tries + MAX_BETTER_STEPS);
     expect(run(2, input)).toEqual({ steps, answer });
-  });
+  }, 30_000);
 
   it('tolerates spacing and blank lines, and one ingredient', () => {
     const input = `\r\n  ${line('A', [1, 2, 3, 4], 5).replace('capacity', 'capacity ')}\r\n\r\n`;

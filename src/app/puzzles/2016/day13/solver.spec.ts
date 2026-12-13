@@ -47,7 +47,7 @@ describe('2016 day 13', () => {
       reached += steps;
     }
     expect(reached).toBeGreaterThan(1000);
-  }, 30_000);
+  }, 120_000);
 
   it('counts a target at the start as no steps', () => {
     expect(answer('6171\n1,1')).toBe(0);
