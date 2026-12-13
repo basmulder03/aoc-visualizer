@@ -23,6 +23,16 @@ describe('2016 day 7 view', () => {
     expect(all.at(-3)!.panels[0].text).toContain(']zq');
   });
 
+  it.each([1, 2] as const)('keeps every row within 30 characters for part %i on a long address', (part) => {
+    const input = (part === 1 ? 'abba[cddc]' : 'aba[bab]').repeat(part === 1 ? 20 : 25);
+    expect(input).toHaveLength(200);
+    for (const { panels } of frames(part, input)) {
+      for (const row of panels[0].text.split('\n')) {
+        expect(row.length).toBeLessThanOrEqual(30);
+      }
+    }
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });

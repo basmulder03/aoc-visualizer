@@ -3,7 +3,7 @@ import { Frame } from '../../puzzle';
 import { AddressView } from './solver';
 
 /** Characters of an address on one row, few enough for a phone. */
-const WIDTH = 36;
+const WIDTH = 28;
 /** Rows of an address shown at once, each with a row of marks; longer ones scroll. */
 const ROWS = 4;
 

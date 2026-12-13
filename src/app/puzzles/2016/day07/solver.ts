@@ -5,7 +5,7 @@ const MAX_CHARACTERS = 1_000_000;
 /** Addresses whose every window gets a step; the later ones get one step each. */
 const SHOWN = 8;
 /** Three-letter patterns of each side kept for showing. */
-const LATEST = 6;
+const LATEST = 4;
 
 export interface Address {
   /** Where the address is in the input, and its length. */
