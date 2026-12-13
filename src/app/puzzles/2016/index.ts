@@ -19,4 +19,5 @@ export const days: Days = {
   15: { title: 'A capsule through turning discs', load: () => import('./day15') },
   16: { title: 'A disk filled by a dragon curve', load: () => import('./day16') },
   17: { title: 'Doors that lock themselves', load: () => import('./day17') },
+  18: { title: 'Traps spreading row by row', load: () => import('./day18') },
 };
