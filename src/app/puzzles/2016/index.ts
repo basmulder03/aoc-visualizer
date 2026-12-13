@@ -9,4 +9,5 @@ export const days: Days = {
   5: { title: 'A password from hashes', load: () => import('./day05') },
   6: { title: 'A message read column by column', load: () => import('./day06') },
   7: { title: 'Patterns inside and outside brackets', load: () => import('./day07') },
+  8: { title: 'Letters on a tiny screen', load: () => import('./day08') },
 };

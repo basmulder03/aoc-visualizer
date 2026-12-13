@@ -36,8 +36,11 @@ export interface Image {
 
 /** What the animation shows at one moment: blocks of ASCII art, top to bottom, then any image. */
 export interface Frame {
-  /** `fit`: a number of lines that the text shrinks to fit beside the pseudocode. */
-  panels: readonly { label?: string; text: string; fit?: number }[];
+  /**
+   * `fit`: a number of lines that the text shrinks to fit beside the pseudocode. `columns`: a number of
+   * characters that the text shrinks to fit across.
+   */
+  panels: readonly { label?: string; text: string; fit?: number; columns?: number }[];
   image?: Image;
   /** The part of the input being read, shown with the input, apart from the animation. */
   input?: string;
