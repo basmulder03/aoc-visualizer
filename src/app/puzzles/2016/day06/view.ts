@@ -2,8 +2,28 @@ import { drawContext } from '../../../shared/renderers/input-context';
 import { Frame } from '../../puzzle';
 import { ALPHABET, TallyView } from './solver';
 
-/** Characters of the table beside its letters, few enough for a phone. */
-const WIDTH = 32;
+/** Rows of rankings shown at once; more columns scroll past. */
+const ROWS = 8;
+/** Leading letters shown in a ranking, before the least frequent one. */
+const LEADERS = 3;
+
+/** A column's leaders and its least frequent letter, the picked one in brackets. */
+function ranking(column: number[], picked: string | undefined, digits: number): string {
+  // The sort is stable, so ties stay alphabetical, as the solver picks them.
+  const ranked = [...ALPHABET]
+    .map((letter, i) => ({ letter, n: column[i] }))
+    .filter(({ n }) => n)
+    .sort((a, b) => b.n - a.n);
+  const cell = ({ letter, n }: (typeof ranked)[number]) => {
+    const text = `${letter}${n}`;
+    return (letter === picked ? `[${text}]` : ` ${text} `).padEnd(digits + 3);
+  };
+  const cells = ranked.slice(0, LEADERS).map(cell);
+  const least = ranked.findIndex(({ n }) => n === ranked.at(-1)!.n);
+  if (ranked.length > LEADERS + (least < LEADERS ? 0 : 1)) cells.push('…');
+  if (least >= LEADERS) cells.push(cell(ranked[least]));
+  return cells.join('');
+}
 
 export function draw(view: TallyView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
@@ -15,24 +35,16 @@ export function draw(view: TallyView | undefined, input: string): Frame {
     return j < 0 ? '' : `${i === 2 ? '>' : ' '} ${recent[j]}`;
   });
 
-  // A cell holds a count and the brackets that mark a picked letter.
-  const cell = String(Math.max(...counts.flat())).length + 2;
-  const perBlock = Math.floor(WIDTH / cell);
-  const table: string[] = [];
-  for (let from = 0; from < counts.length; from += perBlock) {
-    const block = counts.slice(from, from + perBlock);
-    const heading = block.map((_, i) => `${from + i + 1} `.padStart(cell)).join('');
-    table.push('', `  ${heading}`);
-    [...ALPHABET].forEach((c, letter) => {
-      const cells = block.map((column, i) => {
-        const n = String(column[letter] || '.').padStart(cell - 2);
-        return message[from + i] === c ? `[${n}]` : ` ${n} `;
-      });
-      table.push(`${c} ${cells.join('')}`);
-    });
-  }
+  // With many columns, the rows follow the one picked last.
+  const current = Math.max(0, message.length - 1);
+  const from = Math.max(0, Math.min(current - ROWS / 2, counts.length - ROWS));
+  const digits = String(Math.max(...counts.flat())).length;
+  const table = counts.slice(from, from + ROWS).map((column, i) => {
+    const row = ranking(column, message[from + i], digits);
+    return `${String(from + i + 1).padStart(2)} ${row}`.trimEnd();
+  });
 
-  const text = [...read, ...table, '', 'message', `  ${message.padEnd(counts.length, '_')}`];
+  const text = [...read, '', ...table, '', 'message', `  ${message.padEnd(counts.length, '_')}`];
   return {
     panels: [{ label: `line ${number} of ${lines}`, text: text.join('\n'), fit: text.length }],
     input: drawContext(input, index),
