@@ -13,4 +13,5 @@ export const days: Days = {
   9: { title: 'Lengths without unpacking', load: () => import('./day09') },
   10: { title: 'Bots passing numbered chips', load: () => import('./day10') },
   11: { title: 'A lift full of fragile chips', load: () => import('./day11') },
+  12: { title: 'A tiny computer with four registers', load: () => import('./day12') },
 };
