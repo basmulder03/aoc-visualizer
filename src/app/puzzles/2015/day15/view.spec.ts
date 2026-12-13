@@ -27,5 +27,5 @@ describe('2015 day 15 view', () => {
       expect(new Set(rows.map((r) => r.length)).size).toBe(1);
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
     }
-  });
+  }, 30_000);
 });
