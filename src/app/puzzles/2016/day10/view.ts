@@ -42,7 +42,7 @@ export function draw(view: BotsView | undefined): Frame {
     'outputs 0, 1 and 2:',
     outputs.map(slot).join(' '),
     '',
-    `${compared} of ${bots} bots have compared`,
+    `${compared} of ${bots} bots compared`,
   ];
   return {
     panels: [{ label: 'chips changing hands', text: lines.join('\n'), fit: lines.length }],

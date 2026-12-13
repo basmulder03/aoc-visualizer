@@ -4,9 +4,9 @@ import { Part, Solver, Step } from '../../puzzle';
 export const SHOWN = 3;
 /** Limit on pasted input, so that the playback stays a sensible size. */
 const MAX_CHARACTERS = 100_000;
-// Three digits for a chip, so that the product of part 2 stays exact and the chips fit their slots.
-const VALUE = /^value (\d{1,3}) goes to bot (\d{1,5})$/;
-const RULE = /^bot (\d{1,5}) gives low to (bot|output) (\d{1,5}) and high to (bot|output) (\d{1,5})$/;
+// Three digits for chips, bots and outputs, so that the chips fit their slots and the lines stay within a phone width.
+const VALUE = /^value (\d{1,3}) goes to bot (\d{1,3})$/;
+const RULE = /^bot (\d{1,3}) gives low to (bot|output) (\d{1,3}) and high to (bot|output) (\d{1,3})$/;
 
 export interface Target {
   kind: 'bot' | 'output';

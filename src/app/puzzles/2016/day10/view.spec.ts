@@ -56,6 +56,23 @@ describe('2016 day 10 view', () => {
     }
   });
 
+  it('fits a phone with 100 or more bot rules', () => {
+    // Made-up: bot i takes chips i and 500 + i, and gives them to output i and output 120 + i.
+    const many = Array.from({ length: 120 }, (_, i) => [
+      `value ${i} goes to bot ${i}`,
+      `value ${500 + i} goes to bot ${i}`,
+      `bot ${i} gives low to output ${i} and high to output ${120 + i}`,
+    ]).flat();
+    const steps = [...bots(2)(many.join('\n'))];
+    expect(steps.at(-1)!.view).toMatchObject({ kind: 'bots', bots: 120, compared: 120 });
+    for (const { view } of steps) {
+      for (const line of draw(view).panels[0].text.split('\n')) {
+        expect(line.length).toBeLessThanOrEqual(28);
+      }
+    }
+    expect(draw(steps.at(-1)!.view).panels[0].text).toContain('120 of 120 bots compared');
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(1);
   });
