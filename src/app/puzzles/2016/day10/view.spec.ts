@@ -26,6 +26,36 @@ describe('2016 day 10 view', () => {
     }
   });
 
+  it('fits a phone with 3-digit bots and chips, and several bots waiting', () => {
+    // Made-up: bots 100 to 105, chips 100 to 105 and 200 to 204.
+    const big = [
+      'value 100 goes to bot 100',
+      'value 200 goes to bot 100',
+      'value 101 goes to bot 101',
+      'value 201 goes to bot 101',
+      'value 102 goes to bot 102',
+      'value 202 goes to bot 102',
+      'value 103 goes to bot 103',
+      'value 203 goes to bot 103',
+      'value 104 goes to bot 104',
+      'value 204 goes to bot 104',
+      'value 105 goes to bot 105',
+      'bot 100 gives low to bot 105 and high to output 1',
+      'bot 101 gives low to output 0 and high to output 3',
+      'bot 102 gives low to output 2 and high to output 4',
+      'bot 103 gives low to output 5 and high to output 6',
+      'bot 104 gives low to output 7 and high to output 8',
+      'bot 105 gives low to output 9 and high to output 10',
+    ].join('\n');
+    const steps = [...bots(2)(big)];
+    expect(steps.some(({ view }) => view.kind === 'bots' && view.waiting >= 4)).toBe(true);
+    for (const { view } of steps) {
+      for (const line of draw(view).panels[0].text.split('\n')) {
+        expect(line.length).toBeLessThanOrEqual(28);
+      }
+    }
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(1);
   });

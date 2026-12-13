@@ -40,6 +40,7 @@ describe('2016 day 10', () => {
   it.each<[Part, string, string]>([
     [1, ' \n', 'No value'],
     [1, `${two}bot 0 sleeps`, 'Line 3 is not'],
+    [1, `${two}value 1000 goes to bot 1`, 'Line 3 is not'],
     [1, `${two}value 100000 goes to bot 1`, 'Line 3 is not'],
     [1, 'x'.repeat(100_001), 'More than 100000'],
     [1, `${two}${rule(0, 'output 0', 'output 1')}\n${rule(0, 'output 2', 'output 3')}`, 'again'],

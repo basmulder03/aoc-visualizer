@@ -1,11 +1,11 @@
 import { Part, Solver, Step } from '../../puzzle';
 
 /** Ready bots that a step shows. */
-export const SHOWN = 4;
+export const SHOWN = 3;
 /** Limit on pasted input, so that the playback stays a sensible size. */
 const MAX_CHARACTERS = 100_000;
-// Five digits at most, so that the product of part 2 stays exact.
-const VALUE = /^value (\d{1,5}) goes to bot (\d{1,5})$/;
+// Three digits for a chip, so that the product of part 2 stays exact and the chips fit their slots.
+const VALUE = /^value (\d{1,3}) goes to bot (\d{1,5})$/;
 const RULE = /^bot (\d{1,5}) gives low to (bot|output) (\d{1,5}) and high to (bot|output) (\d{1,5})$/;
 
 export interface Target {
