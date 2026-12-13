@@ -1,5 +1,5 @@
 import { Part, Solver, Step } from '../../puzzle';
-import { hex, leadingZeros, md5 } from './md5';
+import { hex, leadingZeros, md5 } from '../../../shared/algorithms/md5';
 
 export interface HashView {
   kind: 'hash';
