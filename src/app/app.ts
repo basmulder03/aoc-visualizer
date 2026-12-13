@@ -119,6 +119,8 @@ export class App {
   });
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly vars = computed(() => Object.entries(this.player.shown()?.step.vars ?? {}));
+  /** Whether the answer is a picture in characters, several lines that must not be cut off. */
+  protected readonly isPicture = computed(() => String(this.player.answer()).includes('\n'));
   /** Whether the answer on show has just been copied. */
   protected readonly copied = linkedSignal({
     source: () => this.player.answer(),

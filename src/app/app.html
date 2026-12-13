@@ -116,7 +116,8 @@
     <section class="stage" aria-label="Animation">
       @for (panel of frame().panels; track $index) {
         @if (panel.label) { <p>{{ panel.label }}</p> }
-        <pre [class.fit]="panel.fit" [style.--lines]="panel.fit">{{ panel.text }}</pre>
+        <pre [class.fit]="panel.fit" [style.--lines]="panel.fit" [class.wide]="panel.columns"
+          [style.--columns]="panel.columns">{{ panel.text }}</pre>
       }
       @if (frame().image; as image) {
         @if (image.label) { <p>{{ image.label }}</p> }
@@ -129,7 +130,7 @@
     <section class="box result" aria-label="Result">
       <div class="answer">
         <span>Answer: </span>
-        <pre>{{ player.answer() ?? 'none, it never happens' }}</pre>
+        <pre [class.lines]="isPicture()">{{ player.answer() ?? 'none, it never happens' }}</pre>
       </div>
       @if (player.answer() !== null) {
         <button type="button" class="copy" (click)="copyAnswer()">

@@ -136,6 +136,7 @@ pre {
   /* The 3rem is for the label; 1.35 is the line height. */
   .stage pre.fit { font-size: min(5.5cqi, (100cqh - 3rem) / var(--lines) / 1.35, 1.75rem); }
 }
+.stage pre.wide { font-size: min(160cqi / var(--columns), 1.75rem); }
 .code {
   margin: 0;
   padding: 0.5rem 0;
@@ -191,8 +192,10 @@ ol.code li.current::before { color: var(--text); font-weight: bold; }
   border-color: var(--accent);
   background: var(--panel);
 }
-.answer { flex: 1; min-width: 0; }
+.answer { flex: 1; min-width: 0; container-type: inline-size; }
 .answer pre { margin: 0.25rem 0 0; font-size: 1.25rem; }
+/* 50 characters across. */
+.answer pre.lines { font-size: min(3.2cqi, 1.25rem); }
 textarea {
   display: block;
   box-sizing: border-box;
