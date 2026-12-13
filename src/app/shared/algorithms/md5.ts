@@ -5,18 +5,16 @@ const SINE = Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.
 /** The 64-byte block being mixed, as little-endian words. */
 const words = new Int32Array(16);
 
-/** Hashes the first `length` bytes of `bytes` into the four words of `state`. */
-export function md5(bytes: Uint8Array, length: number, state: Int32Array): void {
-  state[0] = 0x67452301;
-  state[1] = 0xefcdab89;
-  state[2] = 0x98badcfe;
-  state[3] = 0x10325476;
+/**
+ * Hashes the first `length` bytes of `bytes` into the four words of `state`. When `state` already
+ * holds the first `done` bytes, mixed in by `md5Block`, only the rest are read.
+ */
+export function md5(bytes: Uint8Array, length: number, state: Int32Array, done = 0): void {
+  if (!done) reset(state);
   // Padding is a 1 bit, zeros, and the length in bits in the last 8 bytes of the last block.
   const end = (((length + 8) >> 6) + 1) << 6;
-  for (let start = 0; start < end; start += 64) {
-    words.fill(0);
-    const stop = Math.min(length, start + 64);
-    for (let i = start; i < stop; i++) words[(i - start) >> 2] |= bytes[i] << ((i % 4) * 8);
+  for (let start = done; start < end; start += 64) {
+    load(bytes, start, Math.min(length, start + 64));
     if (length >= start && length < start + 64) {
       words[(length - start) >> 2] |= 0x80 << ((length % 4) * 8);
     }
@@ -26,6 +24,28 @@ export function md5(bytes: Uint8Array, length: number, state: Int32Array): void 
     }
     mix(state);
   }
+}
+
+/**
+ * Mixes the full 64 bytes from `start` into `state`, which holds those before them. Messages that
+ * begin alike can then share this work.
+ */
+export function md5Block(bytes: Uint8Array, start: number, state: Int32Array): void {
+  if (!start) reset(state);
+  load(bytes, start, start + 64);
+  mix(state);
+}
+
+function reset(state: Int32Array): void {
+  state[0] = 0x67452301;
+  state[1] = 0xefcdab89;
+  state[2] = 0x98badcfe;
+  state[3] = 0x10325476;
+}
+
+function load(bytes: Uint8Array, start: number, stop: number): void {
+  words.fill(0);
+  for (let i = start; i < stop; i++) words[(i - start) >> 2] |= bytes[i] << ((i % 4) * 8);
 }
 
 function mix(state: Int32Array): void {

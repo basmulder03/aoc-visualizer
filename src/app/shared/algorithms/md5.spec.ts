@@ -1,4 +1,4 @@
-import { hex, leadingZeros, md5, md5FirstWord } from './md5';
+import { hex, leadingZeros, md5, md5Block, md5FirstWord } from './md5';
 
 function digest(text: string) {
   const bytes = new TextEncoder().encode(text);
@@ -31,6 +31,18 @@ describe('MD5', () => {
     [64, '014842d480b571495a4a0363793f7367'],
   ])('hashes %i bytes', (length, expected) => {
     expect(digest('a'.repeat(length))).toBe(expected);
+  });
+
+  it('carries on from the blocks already mixed in', () => {
+    const bytes = new TextEncoder().encode('abcdefg'.repeat(30));
+    const mixed = new Int32Array(4);
+    md5Block(bytes, 0, mixed);
+    md5Block(bytes, 64, mixed);
+    for (const length of [128, 150, 184, 192, 210]) {
+      const state = mixed.slice();
+      md5(bytes, length, state, 128);
+      expect(hex(state)).toBe(digest('abcdefg'.repeat(30).slice(0, length)));
+    }
   });
 
   it.each([
