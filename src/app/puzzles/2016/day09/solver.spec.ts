@@ -59,4 +59,10 @@ describe('2016 day 9', () => {
     expect(lines(1)).toEqual(['start', 'plain', 'repeat', 'done']);
     expect(lines(2)).toEqual(['start', 'plain', 'open', 'open', 'plain', 'done']);
   });
+
+  it('gives an open step the multiplier of the marker it is inside', () => {
+    // The nested (4x5) is inside the (6x2) marker's data, so its t is that marker's r, not 2 * 5.
+    const opens = run(2, '(6x2)(4x5)abc').steps.filter(({ line }) => line === 'open');
+    expect(opens.map(({ vars }) => vars['t'])).toEqual([1, 2]);
+  });
 });

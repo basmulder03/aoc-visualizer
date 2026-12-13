@@ -85,7 +85,7 @@ export function decompress(part: Part): Solver<FileView> {
         i = end;
       } else {
         sections.push({ end, times: times * r });
-        yield at('open', { i, n, r, t: times * r }, { at: i, marker, end, times: times * r });
+        yield at('open', { i, n, r, t: times }, { at: i, marker, end, times: times * r });
         i = data;
       }
     }
