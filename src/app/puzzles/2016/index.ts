@@ -8,4 +8,5 @@ export const days: Days = {
   4: { title: 'Rooms behind a checksum', load: () => import('./day04') },
   5: { title: 'A password from hashes', load: () => import('./day05') },
   6: { title: 'A message read column by column', load: () => import('./day06') },
+  7: { title: 'Patterns inside and outside brackets', load: () => import('./day07') },
 };
