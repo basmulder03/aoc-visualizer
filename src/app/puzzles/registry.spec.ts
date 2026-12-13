@@ -20,5 +20,5 @@ describe.each(puzzles)('pseudocode of $year day $day', ({ year, day, example, pa
     for (const input of [example, ...(extraInputs[`${year}/${day}`] ?? [])]) {
       for (const { line } of solve(input)) expect(names).toContain(line);
     }
-  });
+  }, 120_000); // The slowest example, 2016 day 14 part 2, is over 30 million hashes.
 });
