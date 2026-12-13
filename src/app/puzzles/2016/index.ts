@@ -7,4 +7,5 @@ export const days: Days = {
   3: { title: 'Sides that close up', load: () => import('./day03') },
   4: { title: 'Rooms behind a checksum', load: () => import('./day04') },
   5: { title: 'A password from hashes', load: () => import('./day05') },
+  6: { title: 'A message read column by column', load: () => import('./day06') },
 };
