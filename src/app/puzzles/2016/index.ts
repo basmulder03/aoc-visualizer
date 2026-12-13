@@ -21,4 +21,5 @@ export const days: Days = {
   17: { title: 'Doors that lock themselves', load: () => import('./day17') },
   18: { title: 'Traps spreading row by row', load: () => import('./day18') },
   19: { title: 'Presents around a circle', load: () => import('./day19') },
+  20: { title: 'Gaps in a list of blocked ranges', load: () => import('./day20') },
 };
