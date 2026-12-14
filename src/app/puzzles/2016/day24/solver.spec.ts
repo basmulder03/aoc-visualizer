@@ -114,7 +114,7 @@ describe('2016 day 24', () => {
     });
     const { steps } = run(2, rows.map((row) => row.join('')).join('\n'));
     expect(steps.length).toBeGreaterThan(500);
-    expect(steps.length).toBeLessThan(2000);
+    expect(steps.length).toBeLessThan(1500);
   });
 
   it.each([
