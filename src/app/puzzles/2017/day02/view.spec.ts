@@ -1,0 +1,26 @@
+import { Part } from '../../puzzle';
+import { example } from './example';
+import { checksum, MAX_VALUE } from './solver';
+import { draw } from './view';
+
+const play = (part: Part, input: string) =>
+  [...checksum(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
+
+/** The widest numbers allowed, in a row longer than one page: only the last two divide. */
+const wide = [...Array.from({ length: 18 }, (_, i) => MAX_VALUE - 2 - i), 499_999, 999_998].join(' ');
+
+describe('2017 day 2 view', () => {
+  it('marks the numbers and says what was found', () => {
+    expect(play(1, '5 30 12').at(-3)).toContain('     5<    30>    12*\n');
+    expect(play(1, '5 30 12').at(-2)).toContain('low 5  high 30\ndifference 25\ntotal 25');
+    expect(play(2, '30 7 5').at(-2)).toContain('30 / 7: no\npair 30 / 5 = 6\ntotal 6');
+  });
+
+  it.each([1, 2] as const)('keeps part %i the same height and at most 30 columns', (part) => {
+    for (const input of [example, wide]) {
+      const rows = play(part, input).map((text) => text.split('\n'));
+      expect(new Set(rows.map((r) => r.length)).size).toBe(1);
+      expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
+    }
+  });
+});
