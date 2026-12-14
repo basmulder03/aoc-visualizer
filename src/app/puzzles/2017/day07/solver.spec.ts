@@ -59,7 +59,7 @@ describe('2017 day 7', () => {
   });
 
   it('rejects when a program and the one it alone holds would give different weights', () => {
-    // a would weigh 7 and d 5 after the change: no single answer.
+    // a would weigh 5 and d 7 after the change: no single answer.
     expect(() => run(2, 'r (1) -> a, b, c\na (3) -> d\nd (5)\nb (10)\nc (10)')).toThrow(
       'Two answers',
     );
