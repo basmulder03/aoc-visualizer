@@ -5,4 +5,5 @@ export const days: Days = {
   1: { title: 'Digits that match around a ring', load: () => import('./day01') },
   2: { title: 'A checksum for each row of numbers', load: () => import('./day02') },
   3: { title: 'Numbers on a square spiral', load: () => import('./day03') },
+  4: { title: 'Passphrases without repeats', load: () => import('./day04') },
 };
