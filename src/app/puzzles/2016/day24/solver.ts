@@ -18,6 +18,8 @@ export interface DuctView extends Grid {
   part: Part;
   /** Walking distance from point to point, -1 while not known. A change makes a new table. */
   distances: readonly (readonly number[])[];
+  /** The longest of those distances once all are known, there from the first step on. */
+  longest: number;
   /**
    * The breadth-first search running. `order` holds the cells in the order they were reached and only
    * grows: the first `seen` are visited, and those from `edge` up to `seen` are the frontier.
@@ -53,6 +55,32 @@ export function parse(input: string): Grid {
   return { width, height: rows.length, walls: rows.join('').replace(/\d/g, '.'), points };
 }
 
+/** The cells next to `cell`, -1 or past the ends of the grid for those outside it. */
+function neighbours(cell: number, width: number): number[] {
+  const x = cell % width;
+  // Off the top or bottom is past the string's ends; off a side would wrap to another row.
+  return [cell - width, x + 1 < width ? cell + 1 : -1, cell + width, x ? cell - 1 : -1];
+}
+
+/** The longest walk between two points, found ahead of the searches that are shown. */
+function longestDistance({ width, walls, points }: Grid): number {
+  let longest = 0;
+  for (const { cell: start } of points) {
+    const steps = new Int32Array(walls.length).fill(-1);
+    steps[start] = 0;
+    const order = [start];
+    for (const cell of order) {
+      for (const next of neighbours(cell, width)) {
+        if (walls[next] !== '.' || steps[next] >= 0) continue;
+        steps[next] = steps[cell] + 1;
+        order.push(next);
+      }
+    }
+    longest = Math.max(longest, ...points.map((p) => steps[p.cell]));
+  }
+  return longest;
+}
+
 /**
  * A breadth-first search from every point gives the distances between them. A dynamic program over the
  * sets of points visited then finds the shortest tour from 0 through all of them, in part 2 back to 0.
@@ -63,11 +91,12 @@ export function ducts(part: Part): Solver<DuctView> {
     const { width, walls, points } = grid;
     const n = points.length;
     let distances: DuctView['distances'] = points.map((_, i) => points.map((_, j) => (i === j ? 0 : -1) as number));
+    const longest = longestDistance(grid);
     let best: DuctView['best'];
     const step = (line: string, vars: Step['vars'], more: Partial<DuctView> = {}): Step<DuctView> => ({
       line,
       vars,
-      view: { part, ...grid, distances, best, ...more },
+      view: { part, ...grid, distances, longest, best, ...more },
     });
     const pointAt = new Map(points.map((p, i) => [p.cell, i]));
     const name = (i: number) => points[i].digit;
@@ -95,9 +124,7 @@ export function ducts(part: Part): Solver<DuctView> {
         depth++;
         for (; edge < end; edge++) {
           const cell = order[edge];
-          const x = cell % width;
-          // Off the top or bottom is past the string's ends; off a side would wrap to another row.
-          for (const next of [cell - width, x + 1 < width ? cell + 1 : -1, cell + width, x ? cell - 1 : -1]) {
+          for (const next of neighbours(cell, width)) {
             if (walls[next] !== '.' || parent[next] >= 0) continue;
             parent[next] = cell;
             order.push(next);

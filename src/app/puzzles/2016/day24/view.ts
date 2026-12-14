@@ -63,9 +63,9 @@ function picture({ width, height, points }: DuctView, at: string[]): Image {
 }
 
 /** The distances known, with `>` at the row being searched from. Too wide a table is cut in blocks. */
-function table({ walls, points, distances, search }: DuctView): string[] {
-  // No distance is as long as the number of open cells, so the columns never widen during a run.
-  const wide = Math.max(3, String(walls.split('.').length - 2).length) + 1;
+function table({ points, distances, longest, search }: DuctView): string[] {
+  // Sized for the longest distance from the start, so the columns never widen during a run.
+  const wide = Math.max(3, String(longest).length) + 1;
   const n = points.length;
   const block = Math.ceil(n / Math.ceil((n * wide) / (WIDE - 3)));
   const lines: string[] = [];

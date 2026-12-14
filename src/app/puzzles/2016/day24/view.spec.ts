@@ -1,6 +1,6 @@
 import { Part } from '../../puzzle';
 import { example } from './example';
-import { ducts } from './solver';
+import { DuctView, ducts } from './solver';
 import { CELL, COLOURS, draw } from './view';
 
 const frames = (part: Part, input: string) =>
@@ -36,6 +36,13 @@ describe('2016 day 24 view', () => {
     expect(new Set(all.map((lines) => lines.length)).size).toBe(1);
     expect(Math.max(...all.flatMap((lines) => lines.map((line) => line.length)))).toBeLessThanOrEqual(36);
     expect(all.at(-1)!.join('\n')).toContain('1007');
+  });
+
+  it('keeps one table on a big grid with short distances', () => {
+    const rows = ['01234567'.padEnd(181, '.'), ...Array<string>(40).fill('.'.repeat(181))];
+    const first = ducts(1)(rows.join('\n')).next().value as { view: DuctView };
+    const lines = draw(first.view).panels[0].text.split('\n');
+    expect(lines.filter((line) => line.includes('|'))).toHaveLength(8);
   });
 
   it('draws a big grid as a picture', () => {
