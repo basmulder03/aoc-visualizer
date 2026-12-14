@@ -28,6 +28,15 @@ function generated(seed: number, length: number): number[] {
   });
 }
 
+/** A list of 200 offsets, mostly negative, with a seeded generator, so that a run reaches sampled steps. */
+function sawtooth(): number[] {
+  let seed = 1;
+  return Array.from({ length: 200 }, (_, i) => {
+    seed = (seed * 48271) % 2147483647;
+    return i % 7 ? -(seed % (i + 1)) : seed % 3;
+  });
+}
+
 describe('2017 day 5', () => {
   it('follows the jumps and changes each offset used', () => {
     // 1 -> index 1 (now 2), -1 -> index 0, 2 -> out.
@@ -53,14 +62,18 @@ describe('2017 day 5', () => {
   });
 
   it.each([1, 2] as const)('agrees with a plain loop in part %i, sampled or not', (part) => {
-    for (const [seed, length] of [[1, 5], [2, 12], [3, 40], [4, 200]]) {
-      const list = generated(seed, length);
+    const lists = [
+      ...[[1, 5], [2, 12], [3, 40], [4, 200]].map(([seed, length]) => generated(seed, length)),
+      sawtooth(),
+    ];
+    for (const list of lists) {
       const input = list.join('\n');
       const { steps, answer } = run(part, input);
       const jumps = naive(part, list);
       expect(answer).toBe(jumps);
+      // Three steps for each of the first jumps, one for each sample taken before the pointer leaves, start and done.
       const sampled = Math.max(0, Math.floor((jumps - 1) / SAMPLE[part]));
-      expect(steps.length).toBeLessThanOrEqual(3 * DETAIL_JUMPS + sampled + 2);
+      expect(steps.length).toBe(3 * Math.min(jumps, DETAIL_JUMPS) + sampled + 2);
     }
     expect(run(part, example).answer).toBeGreaterThan(0);
   });

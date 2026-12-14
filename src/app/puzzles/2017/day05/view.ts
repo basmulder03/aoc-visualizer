@@ -27,7 +27,7 @@ export function draw(view: JumpView | undefined, input: string): Frame {
     note(view),
     `jumps ${jumps}`,
   ];
-  const label = part === 1 ? '> pointer  used: +1' : '> pointer  used: -1 if >= 3';
+  const label = part === 1 ? '> pointer, used offset: +1' : '> pointer, used: -1 if >= 3, else +1';
   return {
     panels: [{ label, text: text.join('\n'), fit: text.length }],
     input: drawContext(input, index),
