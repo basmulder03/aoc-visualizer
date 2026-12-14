@@ -41,5 +41,5 @@ export function draw(view: SheetView | undefined, input: string): Frame {
     `total ${total}`,
   ];
   const label = part === 1 ? '* read  < low  > high' : '/ divisor  ? tried';
-  return { panels: [{ label, text: text.join('\n') }], input: drawContext(input, index) };
+  return { panels: [{ label, text: text.join('\n'), fit: text.length }], input: drawContext(input, index) };
 }

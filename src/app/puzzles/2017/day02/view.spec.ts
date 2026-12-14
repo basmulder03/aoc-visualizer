@@ -16,6 +16,13 @@ describe('2017 day 2 view', () => {
     expect(play(2, '30 7 5').at(-2)).toContain('30 / 7: no\npair 30 / 5 = 6\ntotal 6');
   });
 
+  it.each([1, 2] as const)('fits every line of part %i in the panel', (part) => {
+    for (const { view } of checksum(part)(example)) {
+      const panel = draw(view, example).panels[0];
+      expect(panel.fit).toBe(panel.text.split('\n').length);
+    }
+  });
+
   it.each([1, 2] as const)('keeps part %i the same height and at most 30 columns', (part) => {
     for (const input of [example, wide]) {
       const rows = play(part, input).map((text) => text.split('\n'));
