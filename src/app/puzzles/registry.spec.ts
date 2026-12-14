@@ -5,6 +5,8 @@ const puzzles = await Promise.all(puzzleIds.map(({ year, day }) => loadPuzzle(ye
 /** Inputs besides the example, to reach the branches it misses. */
 const extraInputs: Record<string, string[]> = {
   '2015/1': ['((', ''],
+  // One unlike two others.
+  '2017/7': ['a (1) -> b, c, d\nb (1)\nc (1)\nd (2)'],
 };
 
 it('registers each puzzle under its own year and day', () => {
