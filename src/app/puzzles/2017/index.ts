@@ -10,4 +10,5 @@ export const days: Days = {
   6: { title: 'Sharing out blocks until it loops', load: () => import('./day06') },
   7: { title: 'A tower with one wrong weight', load: () => import('./day07') },
   8: { title: 'Registers that change on a condition', load: () => import('./day08') },
+  9: { title: 'Groups in a stream full of garbage', load: () => import('./day09') },
 };
