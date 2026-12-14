@@ -1,10 +1,12 @@
 import { days as days2015 } from './2015';
 import { days as days2016 } from './2016';
+import { days as days2017 } from './2017';
 import { Days, Puzzle } from './puzzle';
 
 const years: Record<number, Days> = {
   2015: days2015,
   2016: days2016,
+  2017: days2017,
 };
 
 /** Every puzzle we have built, known without loading any. */
