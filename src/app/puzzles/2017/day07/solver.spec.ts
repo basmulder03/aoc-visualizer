@@ -51,12 +51,18 @@ describe('2017 day 7', () => {
     expect(run(2, 'a (1) -> b, c\nb (1) -> d, e\nd (4)\ne (4)\nc (2)').answer).toBe(9);
   });
 
-  it('rejects when a program and the one it alone holds could both be wrong', () => {
-    expect(() => run(2, 'r (1) -> a, b, c\na (3) -> d\nd (3)\nb (5)\nc (5)')).toThrow(
-      'Two answers',
-    );
+  it('accepts a program and the one it alone holds when both give the same weight', () => {
+    // a or d is wrong; either way it should weigh 2.
+    expect(run(2, 'r (1) -> a, b, c\na (3) -> d\nd (3)\nb (5)\nc (5)').answer).toBe(2);
     // a cannot lose 4, d can.
     expect(run(2, 'r (1) -> a, b, c\na (1) -> d\nd (8)\nb (5)\nc (5)').answer).toBe(4);
+  });
+
+  it('rejects when a program and the one it alone holds would give different weights', () => {
+    // a would weigh 7 and d 5 after the change: no single answer.
+    expect(() => run(2, 'r (1) -> a, b, c\na (3) -> d\nd (5)\nb (10)\nc (10)')).toThrow(
+      'Two answers',
+    );
   });
 
   it('climbs a chain thousands high without recursion', () => {

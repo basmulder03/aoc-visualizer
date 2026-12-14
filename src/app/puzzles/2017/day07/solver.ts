@@ -258,9 +258,12 @@ export function tower(part: Part): Solver<TowerView> {
       }
     }
     if (!fits.length) throw several();
-    if (fits.length > 1)
+    // Only the weight is asked for, so candidates that agree on it are one answer.
+    const value = ([p, change]: [number, number]) => weights[p] + change;
+    const other = fits.find((fit) => value(fit) !== value(fits[0]));
+    if (other)
       throw new Error(
-        `Two answers: ${short(names[fits[0][0]])} or ${short(names[fits[1][0]])} could be wrong, nothing tells which`,
+        `Two answers: ${short(names[fits[0][0]])} or ${short(names[other[0]])} could be wrong, nothing tells which`,
       );
     const [wrong, d] = fits[0];
     if (above.length === 2)
