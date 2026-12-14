@@ -10,9 +10,9 @@ const fit = (text: string) => (text.length > WIDTH ? `${text.slice(0, WIDTH - 1)
 function did({ added, multiplied, toggled, skipped, listing }: ToggleView): [string, string] {
   if (multiplied) {
     const { to, count, times } = multiplied;
-    return [`${to} += ${count} × ${times}`, `  ${times * (3 * count + 3)} instructions at once`];
+    return [`${to} += ${count} × ${times}`, `  ${times * (3 * count + 3)} instrs at once`];
   }
-  if (added) return [`${added.to} += ${added.from}, which was ${added.count}`, `  ${3 * added.count} instructions at once`];
+  if (added) return [`${added.to} += ${added.from}, which was ${added.count}`, `  ${3 * added.count} instrs at once`];
   if (toggled) return [`toggled line ${toggled.index}:`, `  ${toggled.was} → ${listing[toggled.index]}`];
   return [skipped ? 'invalid: skipped' : '', ''];
 }

@@ -28,6 +28,13 @@ describe('2016 day 23 view', () => {
     expect(text).toContain('a += 6 × 6');
   });
 
+  it('shows a count of up to 10 billion in full', () => {
+    const { view } = [...toggling(1)(example)].find(({ line }) => line === 'multiply')!;
+    const big = draw({ ...view!, multiplied: { to: 'a', count: 1, times: 10_000_000_000 } }).panels[0].text.split('\n');
+    expect(big).toContain('  60000000000 instrs at once');
+    expect(big.every((line) => line.length <= 28)).toBe(true);
+  });
+
   it('keeps the same height and at most 28 columns', () => {
     const long = 'part 1 a: 999999999999999\ncpy a b\ninc b\ndec a\njnz a -2\njnz 123456789012345 -123456789012345';
     for (const input of [example, long, 'inc a', 'tgl 1\njnz 1 1']) {
