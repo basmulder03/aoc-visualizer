@@ -72,7 +72,7 @@ export function draw(view: GridView | undefined): Frame {
         ]
       : [
           '_ empty  G goal data  # wall',
-          `S start  ${view.trail ? '* goal went' : '+ empty walks'}`,
+          `S target  ${view.trail ? '* goal went' : '+ empty walks'}`,
           '',
           ...rows,
           '',
