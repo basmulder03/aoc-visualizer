@@ -3,4 +3,5 @@ import { Days } from '../puzzle';
 /** The days of 2017 we have built. Each is downloaded only when first needed. */
 export const days: Days = {
   1: { title: 'Digits that match around a ring', load: () => import('./day01') },
+  2: { title: 'A checksum for each row of numbers', load: () => import('./day02') },
 };
