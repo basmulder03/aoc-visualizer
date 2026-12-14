@@ -1,4 +1,5 @@
 import { Part } from '../../puzzle';
+import { example } from './example';
 import { MAX_CELLS, ducts, parse } from './solver';
 
 function run(part: Part, input: string) {
@@ -57,6 +58,10 @@ describe('2016 day 24', () => {
     // Point 1 is nearer to 0 than point 2 is.
     const line = '2....0.1';
     expect([answer(line, 1), answer(line, 2)]).toEqual([2 + 7, 14]);
+  });
+
+  it('solves our example', () => {
+    expect([answer(example, 1), answer(example, 2)]).toEqual([reference(example, 1), reference(example, 2)]);
   });
 
   it('agrees with a search over cells and visited points on random grids', () => {

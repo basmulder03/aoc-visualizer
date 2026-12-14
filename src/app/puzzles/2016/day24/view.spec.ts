@@ -1,0 +1,45 @@
+import { Part } from '../../puzzle';
+import { example } from './example';
+import { ducts } from './solver';
+import { CELL, COLOURS, draw } from './view';
+
+const frames = (part: Part, input: string) =>
+  [...ducts(part)(input)].map(({ line, view }) => ({ line, frame: draw(view) }));
+const text = ({ frame }: ReturnType<typeof frames>[number]) => frame.panels[0].text;
+
+describe('2016 day 24 view', () => {
+  it('shows the search, the table filling, a tour and the route', () => {
+    const all = frames(1, '2....0.1');
+    const found = text(all.find(({ line }) => line === 'found')!);
+    expect(found).toContain('2 . . @ o 0 o 1');
+    expect(found).toContain('>0 |   0   2   ·');
+    expect(text(all.find(({ line }) => line === 'extend')!)).toContain('try 0 1\n  2 steps');
+    expect(text(all.at(-1)!)).toContain('2 * * * * 0 * 1');
+    expect(text(all.at(-1)!)).toContain('best 0 1 2\n  9 steps');
+  });
+
+  it('stays narrow and keeps the same height, even with ten points', () => {
+    for (const input of [example, '0123456789' + '.'.repeat(20)]) {
+      for (const part of [1, 2] as const) {
+        const all = frames(part, input).map((f) => text(f).split('\n'));
+        expect(new Set(all.map((lines) => lines.length)).size).toBe(1);
+        expect(Math.max(...all.flat().map((line) => line.length))).toBeLessThanOrEqual(36);
+      }
+    }
+  });
+
+  it('draws a big grid as a picture', () => {
+    const rows = ['0' + '.'.repeat(98) + '1', ...Array<string>(9).fill('#'.repeat(100))];
+    const { frame } = frames(1, rows.join('\n')).at(-1)!;
+    const { width, height, pixels } = frame.image!;
+    expect([width, height]).toEqual([100 * CELL, 10 * CELL]);
+    // The route along the top row, between the two tiles.
+    expect([...pixels.slice(50 * CELL * 4, 50 * CELL * 4 + 3)]).toEqual(COLOURS['*']);
+    expect(frame.panels[0].text).not.toContain('#');
+    expect(frames(1, example)[0].frame.image).toBeUndefined();
+  });
+
+  it('draws nothing before the first step', () => {
+    expect(draw(undefined).panels).toHaveLength(0);
+  });
+});
