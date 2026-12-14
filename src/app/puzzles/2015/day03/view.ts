@@ -74,7 +74,7 @@ export function draw(view: GridView | undefined, input: string, previous?: Frame
 
   const who = couriers === 1 ? '@ courier' : `A, B couriers (& both), following ${'AB'[active]}`;
   return {
-    panels: [{ label: `${who}   # delivered`, text: rows.join('\n') }],
+    panels: [{ label: `${who}   # delivered`, text: rows.join('\n'), fit: rows.length }],
     input: drawContext(input, view?.index ?? -1),
     memo: { route, left, bottom } satisfies Memo,
   };

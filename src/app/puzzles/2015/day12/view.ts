@@ -19,5 +19,5 @@ export function draw(view: WalkView | undefined): Frame {
     part === 2 ? `objects skipped  ${skipped}` : ' ',
     `total  ${total}`,
   ];
-  return { panels: [{ label: 'walking the document', text: text.join('\n'), fit: text.length }] };
+  return { panels: [{ label: 'walking the document', text: text.join('\n'), fit: text.length, columns: WIDTH }] };
 }

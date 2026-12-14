@@ -29,5 +29,5 @@ export function draw(view: BalanceView | undefined): Frame {
     best.length ? `      product ${bestProduct}` : '',
     `candidates ${candidates}  checks ${checks}`,
   ].map(fit);
-  return { panels: [{ label: 'the sleigh', text: lines.join('\n'), fit: lines.length }], input: `${weights.length} packages` };
+  return { panels: [{ label: 'the sleigh', text: lines.join('\n'), fit: lines.length, columns: 40 }], input: `${weights.length} packages` };
 }
