@@ -1,5 +1,5 @@
 import {
-  Instruction, MAX_STEPS, Registers, addLoop, exact, execute, parseProgram, read, text, valid,
+  Instruction, MAX_STEPS, Registers, addLoop, exact, execute, multiplyLoop, parseProgram, read, text, valid,
 } from '../../../shared/algorithms/assembunny';
 import { Part, Solver, Step } from '../../puzzle';
 
@@ -54,22 +54,6 @@ export function parse(input: string, part: Part) {
 export function toggle(i: Instruction): Instruction {
   if ('arg' in i) return { op: i.op === 'inc' ? 'dec' : 'inc', arg: i.arg };
   return { op: i.op === 'jnz' ? 'cpy' : 'jnz', from: i.from, to: i.to };
-}
-
-/**
- * A multiply loop starting at `at`: `cpy v c`, an add loop from c into a, `dec d` and `jnz d -5`, with
- * the registers all different. Run from its first line with v > 0 and d > 0 it does exactly a += v × d,
- * c = 0, d = 0.
- */
-export function multiplyLoop(program: readonly Instruction[], at: number) {
-  const [copy, , , , down, jump] = program.slice(at, at + 6);
-  if (copy?.op !== 'cpy' || down?.op !== 'dec' || jump?.op !== 'jnz') return undefined;
-  const inner = addLoop(program, at + 1);
-  const outer = down.arg;
-  if (!inner || typeof outer === 'number' || jump.from !== outer || jump.to !== -5) return undefined;
-  if (copy.to !== inner.from || outer === inner.to || outer === inner.from) return undefined;
-  if (copy.from === inner.to || copy.from === inner.from || copy.from === outer) return undefined;
-  return { to: inner.to, value: copy.from, inner: inner.from, outer };
 }
 
 /**

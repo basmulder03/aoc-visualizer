@@ -1,4 +1,4 @@
-/** The assembunny computer of 2016 days 12 and 23: its programs and how one instruction runs. */
+/** The assembunny computer of 2016 days 12, 23 and 25: its programs and how one instruction runs. */
 export const REGISTERS = ['a', 'b', 'c', 'd'] as const;
 export type Register = (typeof REGISTERS)[number];
 export type Value = Register | number;
@@ -8,7 +8,7 @@ export type Registers = Record<Register, number>;
  * which makes it invalid: it does nothing.
  */
 export type Instruction =
-  | { op: 'inc' | 'dec' | 'tgl'; arg: Value }
+  | { op: 'inc' | 'dec' | 'tgl' | 'out'; arg: Value }
   | { op: 'cpy' | 'jnz'; from: Value; to: Value };
 
 /** A program that needs this many steps without halting is taken to loop forever. */
@@ -24,9 +24,10 @@ export const exact = (value: number) => {
 
 /**
  * One instruction per line: `cpy 5 a`, `cpy a b`, `inc a`, `dec b`, `jnz b -2`. A computer that
- * `toggles` also knows `tgl c`, and takes the offset of `jnz` from a register too.
+ * `toggles` also knows `tgl c`, and takes the offset of `jnz` from a register too. One that `emits` also
+ * knows `out b`.
  */
-export function parseProgram(lines: readonly string[], toggles = false): Instruction[] {
+export function parseProgram(lines: readonly string[], toggles = false, emits = false): Instruction[] {
   const program = lines
     .map((line) => line.trim())
     .filter(Boolean)
@@ -61,6 +62,12 @@ export function parseProgram(lines: readonly string[], toggles = false): Instruc
             arity(1);
             return { op, arg: value(args[0]) };
           }
+          break;
+        case 'out':
+          if (emits) {
+            arity(1);
+            return { op, arg: value(args[0]) };
+          }
       }
       throw new Error(`Unknown instruction "${show(op)}"`);
     });
@@ -79,13 +86,14 @@ export const valid = (i: Instruction) =>
 
 /**
  * Runs one instruction on the registers and returns how far the program counter moves. An invalid one is
- * skipped. `tgl` changes the program, not the registers, so that is left to the caller.
+ * skipped. `tgl` changes the program and `out` sends a value, neither changes the registers, so both are
+ * left to the caller.
  */
 export function execute(i: Instruction, regs: Registers): number {
   if (i.op === 'jnz') return read(i.from, regs) !== 0 ? read(i.to, regs) : 1;
   if (i.op === 'cpy') {
     if (typeof i.to !== 'number') regs[i.to] = read(i.from, regs);
-  } else if ('arg' in i && i.op !== 'tgl' && typeof i.arg !== 'number') {
+  } else if ((i.op === 'inc' || i.op === 'dec') && typeof i.arg !== 'number') {
     regs[i.arg] = exact(regs[i.arg] + (i.op === 'inc' ? 1 : -1));
   }
   return 1;
@@ -102,4 +110,20 @@ export function addLoop(program: readonly Instruction[], at: number) {
   if (inc.op !== 'inc' || dec.op !== 'dec' || inc.arg === dec.arg || jump.from !== dec.arg) return undefined;
   if (typeof inc.arg === 'number' || typeof dec.arg === 'number') return undefined;
   return { to: inc.arg, from: dec.arg };
+}
+
+/**
+ * A multiply loop starting at `at`: `cpy v c`, an add loop from c into a, `dec d` and `jnz d -5`, with
+ * the registers all different. Run from its first line with v > 0 and d > 0 it does exactly a += v × d,
+ * c = 0, d = 0.
+ */
+export function multiplyLoop(program: readonly Instruction[], at: number) {
+  const [copy, , , , down, jump] = program.slice(at, at + 6);
+  if (copy?.op !== 'cpy' || down?.op !== 'dec' || jump?.op !== 'jnz') return undefined;
+  const inner = addLoop(program, at + 1);
+  const outer = down.arg;
+  if (!inner || typeof outer === 'number' || jump.from !== outer || jump.to !== -5) return undefined;
+  if (copy.to !== inner.from || outer === inner.to || outer === inner.from) return undefined;
+  if (copy.from === inner.to || copy.from === inner.from || copy.from === outer) return undefined;
+  return { to: inner.to, value: copy.from, inner: inner.from, outer };
 }
