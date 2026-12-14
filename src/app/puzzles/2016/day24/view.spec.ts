@@ -28,6 +28,16 @@ describe('2016 day 24 view', () => {
     }
   });
 
+  it('keeps the same height when a distance reaches four digits', () => {
+    const input = '0' + '.'.repeat(1000) + '1234567';
+    // Drawing every step of so long a corridor is slow, and the table only changes at these.
+    const steps = [...ducts(1)(input)].filter(({ line }) => line !== 'spread');
+    const all = steps.map(({ view }) => draw(view).panels[0].text.split('\n'));
+    expect(new Set(all.map((lines) => lines.length)).size).toBe(1);
+    expect(Math.max(...all.flatMap((lines) => lines.map((line) => line.length)))).toBeLessThanOrEqual(36);
+    expect(all.at(-1)!.join('\n')).toContain('1007');
+  });
+
   it('draws a big grid as a picture', () => {
     const rows = ['0' + '.'.repeat(98) + '1', ...Array<string>(9).fill('#'.repeat(100))];
     const { frame } = frames(1, rows.join('\n')).at(-1)!;

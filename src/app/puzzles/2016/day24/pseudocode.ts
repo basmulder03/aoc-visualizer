@@ -7,6 +7,7 @@ export const part1 = pseudocode`
       go 1 step further from p    @spread
       if a point q is there then
         dist[p, q] ← steps gone   @found
+  len[{0}, 0] ← 0
   for each set S holding 0 do
     for each q ≠ 0 in S do
       len[S, q] ← min over r of
@@ -25,6 +26,7 @@ export const part2 = pseudocode`
       go 1 step further from p    @spread
       if a point q is there then
         dist[p, q] ← steps gone   @found
+  len[{0}, 0] ← 0
   for each set S holding 0 do
     for each q ≠ 0 in S do
       len[S, q] ← min over r of
