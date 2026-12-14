@@ -8,4 +8,5 @@ export const days: Days = {
   4: { title: 'Passphrases without repeats', load: () => import('./day04') },
   5: { title: 'Jumps that change as you take them', load: () => import('./day05') },
   6: { title: 'Sharing out blocks until it loops', load: () => import('./day06') },
+  7: { title: 'A tower with one wrong weight', load: () => import('./day07') },
 };
