@@ -13,4 +13,5 @@ export const days: Days = {
   9: { title: 'Groups in a stream full of garbage', load: () => import('./day09') },
   10: { title: 'Knots tied in a circle of numbers', load: () => import('./day10') },
   11: { title: 'A walk over hexagons', load: () => import('./day11') },
+  12: { title: 'Programs that pass messages in groups', load: () => import('./day12') },
 };
