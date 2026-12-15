@@ -1,6 +1,6 @@
 import { Part } from '../../puzzle';
 import { example } from './example';
-import { scanners } from './solver';
+import { ScanView, scanners } from './solver';
 import { draw, WIDTH } from './view';
 
 const frames = (part: Part, input: string) =>
@@ -28,6 +28,22 @@ describe('2017 day 13 view', () => {
       expect(new Set(rows.map((r) => r.length)).size).toBe(1);
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(WIDTH);
     }
+  });
+
+  it('fits two seven-digit repeats on the repeat line', () => {
+    const view: ScanView = {
+      part: 2,
+      sieving: null,
+      from: 110880,
+      to: 1441440,
+      open: 1,
+      smallest: [],
+      log: [],
+      index: 0,
+    };
+    const line = draw(view, '').panels[0].text.split('\n').find((l) => l.includes('repeats'))!;
+    expect(line).toBe('repeats 110880 -> 1441440');
+    expect(line.length).toBeLessThanOrEqual(WIDTH);
   });
 
   it('draws the start before the first step', () => {

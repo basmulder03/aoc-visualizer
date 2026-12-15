@@ -44,7 +44,7 @@ function sieve(view: ScanView & { part: 2 }): string[] {
     sieving ? `period p = ${sieving.period}` : from > 1 ? 'trying delays one by one' : '',
     sieving ? 'blocked delays mod p:' : '',
     clip(blocked),
-    clip(from === to ? `pattern repeats every ${from}` : `repeats every ${from} -> ${to}`),
+    clip(from === to ? `pattern repeats every ${from}` : `repeats ${from} -> ${to}`),
     `open so far: ${open}`,
     clip(`smallest: ${smallest.length ? smallest.join(' ') : 'none'}`),
     '',
