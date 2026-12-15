@@ -8,9 +8,9 @@ const play = (part: Part, input: string) => [...shop(part)(input)].map(({ view }
 describe('2015 day 21 view', () => {
   it('shows the boss, the shop in use and the progress', () => {
     const texts = play(1, example);
-    expect(texts[0]).toContain('boss  hp 45  dmg 9  arm 2\nshop  made up (default)\nloadout 0 of 99');
-    expect(texts[1]).toContain('loadout 1 of 99');
-    expect(texts[1]).toContain('Twig');
+    expect(texts[0]).toContain('boss  hp 95  dmg 9  arm 2\nshop  the puzzle\'s\nloadout 0 of 660');
+    expect(texts[1]).toContain('loadout 1 of 660');
+    expect(texts[1]).toContain('Dagger');
     expect(texts.at(-1)).toContain('best  ');
   });
 

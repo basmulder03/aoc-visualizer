@@ -22,32 +22,38 @@ export const PLAYER_HP = 100;
 export const MAX_ITEMS = 10;
 
 /**
- * Made up by us, with the shape of the puzzle's shop (weapons, armor, rings) but not its items. It is
- * used unless the input has a shop section of its own, so a user can paste the real table.
+ * The puzzle's shop, the same for every user. It is used unless the input has a shop section of its own.
  */
-export const MADE_UP_SHOP: Shop = {
+export const SHOP: Shop = {
   weapons: [
-    { name: 'Twig', cost: 5, damage: 3, armor: 0 },
-    { name: 'Club', cost: 12, damage: 5, armor: 0 },
-    { name: 'Spear', cost: 30, damage: 7, armor: 0 },
+    { name: 'Dagger', cost: 8, damage: 4, armor: 0 },
+    { name: 'Shortsword', cost: 10, damage: 5, armor: 0 },
+    { name: 'Warhammer', cost: 25, damage: 6, armor: 0 },
+    { name: 'Longsword', cost: 40, damage: 7, armor: 0 },
+    { name: 'Greataxe', cost: 74, damage: 8, armor: 0 },
   ],
   armors: [
-    { name: 'Rags', cost: 10, damage: 0, armor: 1 },
-    { name: 'Hide', cost: 35, damage: 0, armor: 2 },
+    { name: 'Leather', cost: 13, damage: 0, armor: 1 },
+    { name: 'Chainmail', cost: 31, damage: 0, armor: 2 },
+    { name: 'Splintmail', cost: 53, damage: 0, armor: 3 },
+    { name: 'Bandedmail', cost: 75, damage: 0, armor: 4 },
+    { name: 'Platemail', cost: 102, damage: 0, armor: 5 },
   ],
   rings: [
-    { name: 'Ruby', cost: 20, damage: 1, armor: 0 },
-    { name: 'Opal', cost: 45, damage: 2, armor: 0 },
-    { name: 'Jade', cost: 25, damage: 0, armor: 1 },
-    { name: 'Onyx', cost: 60, damage: 0, armor: 2 },
+    { name: 'Damage +1', cost: 25, damage: 1, armor: 0 },
+    { name: 'Damage +2', cost: 50, damage: 2, armor: 0 },
+    { name: 'Damage +3', cost: 100, damage: 3, armor: 0 },
+    { name: 'Defense +1', cost: 20, damage: 0, armor: 1 },
+    { name: 'Defense +2', cost: 40, damage: 0, armor: 2 },
+    { name: 'Defense +3', cost: 80, damage: 0, armor: 3 },
   ],
 };
 
 export interface ShopView {
   part: Part;
   boss: Boss;
-  /** True when the shop is the made-up one, false when the input has its own. */
-  madeUp: boolean;
+  /** True when the shop is the puzzle's, false when the input has its own. */
+  builtIn: boolean;
   /** Loadouts looked at so far, of `total`. */
   considered: number;
   total: number;
@@ -67,10 +73,10 @@ const SECTIONS = { weapons: 'weapons', armor: 'armors', rings: 'rings' } as cons
 /**
  * The boss, one stat per line: `Hit Points: 12`, `Damage: 7`, `Armor: 2`. Optionally a shop after it, as
  * sections `Weapons:`, `Armor:` and `Rings:` (anything after the colon, such as column titles, is ignored)
- * with one item per line: its name, then cost, damage and armor as numbers. Without a section the made-up
+ * with one item per line: its name, then cost, damage and armor as numbers. Without a section the puzzle's
  * shop is used. With any section, only the items given exist; Armor and Rings may be left out.
  */
-export function parse(input: string): { boss: Boss; shop: Shop; madeUp: boolean } {
+export function parse(input: string): { boss: Boss; shop: Shop; builtIn: boolean } {
   const stats: Partial<Record<'hp' | 'damage' | 'armor', number>> = {};
   const shop: Shop = { weapons: [], armors: [], rings: [] };
   let section: keyof Shop | undefined;
@@ -104,7 +110,7 @@ export function parse(input: string): { boss: Boss; shop: Shop; madeUp: boolean 
   for (const [kind, items] of Object.entries(shop)) {
     if (items.length > MAX_ITEMS) throw new Error(`The shop has ${items.length} ${kind}, at most ${MAX_ITEMS} are allowed`);
   }
-  return { boss: { hp: stats.hp, damage: stats.damage, armor: stats.armor }, shop: sections ? shop : MADE_UP_SHOP, madeUp: !sections };
+  return { boss: { hp: stats.hp, damage: stats.damage, armor: stats.armor }, shop: sections ? shop : SHOP, builtIn: !sections };
 }
 
 /** The ways to pick rings: none, one, or two different ones. */
@@ -122,7 +128,7 @@ const ringSets = (rings: Item[]): Item[][] => [
  */
 export function shop(part: Part): Solver<ShopView> {
   return function* (input) {
-    const { boss, shop, madeUp } = parse(input);
+    const { boss, shop, builtIn } = parse(input);
     const sets = ringSets(shop.rings);
     const armors: (Item | undefined)[] = [undefined, ...shop.armors];
     const total = shop.weapons.length * armors.length * sets.length;
@@ -131,7 +137,7 @@ export function shop(part: Part): Solver<ShopView> {
     const step = (line: string, vars: Step['vars'], more: Partial<ShopView> = {}): Step<ShopView> => ({
       line,
       vars,
-      view: { part, boss, madeUp, considered, total, best, ...more },
+      view: { part, boss, builtIn, considered, total, best, ...more },
     });
 
     yield step('start', { loadouts: total });

@@ -1,6 +1,6 @@
 import { Part } from '../../puzzle';
 import { example } from './example';
-import { Boss, Item, MADE_UP_SHOP, MAX_ITEMS, Shop, parse, shop } from './solver';
+import { Boss, Item, SHOP, MAX_ITEMS, Shop, parse, shop } from './solver';
 
 function run(part: Part, input: string) {
   const solver = shop(part)(input);
@@ -66,17 +66,17 @@ function randomItems(r: (n: number) => number, kind: string, count: number, dama
 
 describe('2015 day 21', () => {
   it('knows the example', () => {
-    expect(run(1, example).answer).toBe(brute(MADE_UP_SHOP, { hp: 45, damage: 9, armor: 2 })[0]);
-    expect(run(2, example).answer).toBe(brute(MADE_UP_SHOP, { hp: 45, damage: 9, armor: 2 })[1]);
-    expect(run(1, example).answer).toBe(30);
-    expect(run(2, example).answer).toBe(125);
+    expect(run(1, example).answer).toBe(brute(SHOP, { hp: 95, damage: 9, armor: 2 })[0]);
+    expect(run(2, example).answer).toBe(brute(SHOP, { hp: 95, damage: 9, armor: 2 })[1]);
+    expect(run(1, example).answer).toBe(111);
+    expect(run(2, example).answer).toBe(188);
   });
 
-  it('agrees with a round by round fight on random bosses, made-up shop', () => {
+  it('agrees with a round by round fight on random bosses, the puzzle\'s shop', () => {
     const r = random(7);
     for (let n = 0; n < 300; n++) {
       const boss = { hp: 1 + r(150), damage: r(14), armor: r(9) };
-      const [one, two] = brute(MADE_UP_SHOP, boss);
+      const [one, two] = brute(SHOP, boss);
       expect(run(1, text(boss)).answer).toBe(one);
       expect(run(2, text(boss)).answer).toBe(two);
     }
@@ -115,16 +115,16 @@ describe('2015 day 21', () => {
       'Tiny Ring  3  1  0',
       'Damage: 6',
     ].join('\n');
-    const { boss, shop: s, madeUp } = parse(input);
+    const { boss, shop: s, builtIn } = parse(input);
     expect(boss).toEqual({ hp: 20, damage: 6, armor: 1 });
-    expect(madeUp).toBe(false);
+    expect(builtIn).toBe(false);
     expect(s.weapons).toEqual([{ name: 'Big Stick', cost: 9, damage: 7, armor: 0 }]);
     expect(s.armors).toEqual([{ name: 'Pot Lid', cost: 5, damage: 0, armor: 2 }]);
     expect(s.rings).toEqual([{ name: 'Tiny Ring', cost: 3, damage: 1, armor: 0 }]);
   });
 
-  it('uses only the shop given, and the made-up one otherwise', () => {
-    expect(parse(example).madeUp).toBe(true);
+  it('uses only the shop given, and the puzzle\'s otherwise', () => {
+    expect(parse(example).builtIn).toBe(true);
     expect(parse(`${example}\nWeapons:\nStick 4 2 0`).shop).toEqual({
       weapons: [{ name: 'Stick', cost: 4, damage: 2, armor: 0 }],
       armors: [],
@@ -135,10 +135,10 @@ describe('2015 day 21', () => {
   it('makes one fight step per loadout, plus a step for each improvement', () => {
     const { steps } = run(1, example);
     const fights = steps.filter((s) => s.line === 'fight');
-    expect(fights).toHaveLength(3 * 3 * 11);
-    expect(steps[0]).toMatchObject({ line: 'start', vars: { loadouts: 99 } });
-    expect(steps.at(-1)).toMatchObject({ line: 'done', vars: { best: 30 } });
-    expect(steps.length).toBeLessThan(99 + 20);
+    expect(fights).toHaveLength(5 * 6 * 22);
+    expect(steps[0]).toMatchObject({ line: 'start', vars: { loadouts: 660 } });
+    expect(steps.at(-1)).toMatchObject({ line: 'done', vars: { best: 111 } });
+    expect(steps.length).toBeLessThan(660 + 20);
     expect(steps.filter((s) => s.line === 'better').length).toBeGreaterThan(0);
   });
 
@@ -147,8 +147,8 @@ describe('2015 day 21', () => {
     expect(new Set(steps.map((s) => s.line))).toEqual(new Set(['start', 'fight', 'better', 'done']));
     expect(steps[1].view).toMatchObject({
       considered: 1,
-      loadout: { names: ['Twig'], cost: 5, damage: 3, armor: 0 },
-      ours: 45,
+      loadout: { names: ['Dagger'], cost: 8, damage: 4, armor: 0 },
+      ours: 48,
       theirs: 12,
       wins: false,
     });
