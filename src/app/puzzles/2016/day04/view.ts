@@ -51,7 +51,7 @@ export function draw(view: RoomsView | undefined, input: string): Frame {
     sum,
   ];
   return {
-    panels: [{ label: `room ${number} of ${rooms}`, text: lines.join('\n'), fit: lines.length }],
+    panels: [{ label: `room ${number} of ${rooms}`, text: lines.join('\n'), fit: lines.length, columns: 33 }],
     input: drawContext(input, room.at),
   };
 }

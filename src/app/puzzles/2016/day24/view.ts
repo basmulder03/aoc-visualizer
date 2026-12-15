@@ -112,7 +112,7 @@ export function draw(view: DuctView | undefined): Frame {
   ];
   return {
     // The picture below the text takes about as much height as 9 lines.
-    panels: [{ text: lines.join('\n'), fit: lines.length + (big ? 9 : 0) }],
+    panels: [{ text: lines.join('\n'), fit: lines.length + (big ? 9 : 0), columns: WIDE }],
     image: big ? picture(view, at) : undefined,
     input: `${width} × ${height} cells`,
   };

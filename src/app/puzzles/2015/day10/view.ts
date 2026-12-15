@@ -21,7 +21,7 @@ export function draw(view: LookView | undefined): Frame {
     written === undefined ? ' ' : `next   ${written}  (x${(out / length).toFixed(3)})`,
   ];
   return {
-    panels: [{ label: 'each run of equal digits is said aloud', text: text.join('\n') }],
+    panels: [{ label: 'each run of equal digits is said aloud', text: text.join('\n'), columns: 10 + SHOWN }],
     input: `${length} digits`,
   };
 }

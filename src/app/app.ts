@@ -95,6 +95,7 @@ export class App {
       part,
       lines: puzzle.parts[part].pseudocode.map((line) => ({
         ...line,
+        indent: line.text.length - line.text.trimStart().length,
         segments: highlight(line.text),
       })),
     }));

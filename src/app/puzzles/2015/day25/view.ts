@@ -36,7 +36,7 @@ export function draw(view: CodeView | undefined): Frame {
     code === undefined ? '' : `code  ${code}`,
   ];
   return {
-    panels: [{ label: 'the code grid', text: lines.join('\n'), fit: lines.length }],
+    panels: [{ label: 'the code grid', text: lines.join('\n'), fit: lines.length, columns: 38 }],
     input: `row ${row}, column ${column}`,
   };
 }

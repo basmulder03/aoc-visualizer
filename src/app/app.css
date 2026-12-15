@@ -135,6 +135,12 @@ pre {
   }
   /* The 3rem is for the label; 1.35 is the line height. */
   .stage pre.fit { font-size: min(5.5cqi, (100cqh - 3rem) / var(--lines) / 1.35, 1.75rem); }
+  /* A short listing would otherwise leave a tall panel unreadably small. */
+  .split:has(pre.fit) .algorithm { min-height: 28rem; }
+  /* A panel that is both wide and tall keeps within both limits. */
+  .stage pre.fit.wide {
+    font-size: min(160cqi / var(--columns), (100cqh - 3rem) / var(--lines) / 1.35, 1.75rem);
+  }
 }
 .stage pre.wide { font-size: min(160cqi / var(--columns), 1.75rem); }
 .code {
@@ -173,6 +179,15 @@ ol.code li::before {
 }
 ol.code li.current { background: var(--current); border-left-color: var(--accent); }
 ol.code li.current::before { color: var(--text); font-weight: bold; }
+/* Narrow: smaller, and a wrapped line continues further in than its own indentation. */
+@media (width < 50rem) {
+  ol.code { font-size: 0.75rem; }
+  ol.code li {
+    padding-left: calc(6ch + var(--indent) * 1ch);
+    text-indent: calc((var(--indent) + 2) * -1ch);
+  }
+  ol.code li::before { text-indent: 0; }
+}
 .keyword { color: var(--keyword); font-weight: bold; }
 /* Room for the most variables any day has (four) with one wrapped, so playing moves nothing. */
 .vars { min-height: 8em; padding-inline: 0.75rem; }
@@ -194,6 +209,8 @@ ol.code li.current::before { color: var(--text); font-weight: bold; }
 }
 .answer { flex: 1; min-width: 0; container-type: inline-size; }
 .answer pre { margin: 0.25rem 0 0; font-size: 1.25rem; }
+/* A long hex string has nowhere else to break. */
+.answer pre:not(.lines) { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* 50 characters across. */
 .answer pre.lines { font-size: min(3.2cqi, 1.25rem); }
 textarea {

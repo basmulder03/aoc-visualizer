@@ -102,7 +102,8 @@
           @let active = listing.part === part();
           <ol class="code" [attr.aria-hidden]="active ? null : true">
             @for (line of listing.lines; track line) {
-              <li [class.current]="active && line.name && line.name === player.shown()?.step?.line">
+              <li [class.current]="active && line.name && line.name === player.shown()?.step?.line"
+                [style.--indent]="line.indent">
                 @for (s of line.segments; track $index) {<span [class.keyword]="s.keyword">{{ s.text }}</span>}
               </li>
             }

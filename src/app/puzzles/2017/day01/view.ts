@@ -27,7 +27,7 @@ export function draw(view: RingView | undefined, input: string): Frame {
     `sum ${sum}`,
   ];
   return {
-    panels: [{ label: '| is where the ring closes', text: text.join('\n') }],
+    panels: [{ label: '| is where the ring closes', text: text.join('\n'), fit: text.length }],
     input: drawContext(input, index),
   };
 }

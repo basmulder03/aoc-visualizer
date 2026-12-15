@@ -37,5 +37,5 @@ export function draw(view: DoorView | undefined, input: string): Frame {
     '',
     `tried ${tried}${skipped ? ` (${skipped} skipped)` : ''}`,
   ];
-  return { panels: [{ text: text.join('\n'), fit: text.length }], input: clip(id) };
+  return { panels: [{ text: text.join('\n'), fit: text.length, columns: 34 }], input: clip(id) };
 }
