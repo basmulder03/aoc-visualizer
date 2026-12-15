@@ -37,7 +37,7 @@ export function draw(view: ToggleView | undefined): Frame {
     return `${run}${changed}${String(index).padStart(3)}  ${listing[index]}`;
   });
   const lines = [
-    `a starts at ${start} (${given ? 'input' : 'our own'})`,
+    `a starts at ${start} (${given ? 'input' : "puzzle's"})`,
     `set by "${KEYS[part]}: <n>"`,
     '',
     ...REGISTERS.map((name) => `${name} [${String(regs[name]).padStart(16)}]`),

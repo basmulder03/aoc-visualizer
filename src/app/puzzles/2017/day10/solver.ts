@@ -1,8 +1,8 @@
 import { Part, Solver, Step } from '../../puzzle';
 
-/** The list size and part 2's suffix used when the input gives none. Made up by us. */
-export const SIZE = 128;
-export const SUFFIX: readonly number[] = [2, 9, 4];
+/** The list size and part 2's suffix the puzzle's, used when the input gives none. */
+export const SIZE = 256;
+export const SUFFIX: readonly number[] = [17, 31, 73, 47, 23];
 /** Part 2 ties all the knots this many times, then XORs each block of this many numbers. */
 export const ROUNDS = 64;
 export const BLOCK = 16;
