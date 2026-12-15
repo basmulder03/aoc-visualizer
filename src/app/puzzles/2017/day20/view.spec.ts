@@ -1,0 +1,30 @@
+import { example } from './example';
+import { collide, nearest } from './solver';
+import { draw } from './view';
+
+const frames = (solver: typeof nearest | typeof collide, input: string) =>
+  [...solver(input)].map(({ view }) => draw(view).panels[0].text.split('\n'));
+
+describe('2017 day 20 view', () => {
+  it('marks the best candidate in part 1', () => {
+    const all = frames(nearest, example);
+    expect(all.at(-1)!.join('\n')).toContain('best so far: 3');
+    expect(all.some((rows) => rows.some((r) => r.startsWith('>*   3')))).toBe(true);
+  });
+
+  it('logs collisions, counts survivors and plots particles in part 2', () => {
+    const all = frames(collide, example);
+    expect(all.at(-1)!.join('\n')).toContain('alive 3/6');
+    expect(all.some((rows) => rows.includes('t=2: 0 1 2'))).toBe(true);
+    expect(all.some((rows) => rows.join('').includes('X'))).toBe(true);
+  });
+
+  it.each([nearest, collide])('keeps a constant height and a narrow width, also for 1000 particles', (solver) => {
+    const big = Array.from({ length: 1000 }, (_, i) => `p=<${i},${-i * 3},${i % 7}>, v=<${i % 5},1,-1>, a=<${i % 3},0,${i % 2}>`).join('\n');
+    for (const input of [example, big]) {
+      const all = frames(solver, input);
+      expect(new Set(all.map((r) => r.length)).size).toBe(1);
+      for (const rows of all) expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(30);
+    }
+  });
+});
