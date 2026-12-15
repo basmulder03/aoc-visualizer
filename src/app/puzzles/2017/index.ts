@@ -25,4 +25,5 @@ export const days: Days = {
   21: { title: 'Fractal art', load: () => import('./day21') },
   22: { title: 'A virus that wanders a grid', load: () => import('./day22') },
   23: { title: 'A coprocessor that counts composites', load: () => import('./day23') },
+  24: { title: 'A bridge built from magnetic components', load: () => import('./day24') },
 };
