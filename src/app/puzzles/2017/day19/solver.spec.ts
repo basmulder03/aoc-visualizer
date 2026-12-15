@@ -44,23 +44,27 @@ describe('2017 day 19', () => {
   });
 
   it('runs a long generated path quickly', () => {
-    // A snake: 100 rows of 198 columns, joined at alternating ends.
-    const size = 200;
-    const rows = Array.from({ length: size }, () => Array<string>(size).fill(' '));
+    // A snake of 50 runs across 200 columns, on rows 1, 3, 5... (100 rows in all). Each run ends in a
+    // corner (+) and turns down through a | in the blank row below it, at the right edge after a run
+    // going right, and at the left edge after a run going left.
+    const width = 200;
+    const runs = 50;
+    const height = 2 * runs;
+    const rows = Array.from({ length: height }, () => Array<string>(width).fill(' '));
     rows[0][0] = '|';
-    for (let r = 1; r < size; r++) {
-      if (r % 2 === 1) {
-        rows[r][0] = '+';
-        for (let c = 1; c < size - 1; c++) rows[r][c] = '-';
-        rows[r][size - 1] = '+';
-      } else rows[r][size - 1] = '|';
+    for (let i = 0; i < runs; i++) {
+      const r = 2 * i + 1;
+      rows[r].fill('-');
+      rows[r][0] = '+';
+      rows[r][width - 1] = '+';
+      if (i < runs - 1) rows[r + 1][i % 2 === 0 ? width - 1 : 0] = '|';
     }
-    rows[size - 1][size - 1] = 'Z';
-    // Odd rows run across, even rows hold only the joining column, so the snake needs the column at the right edge.
+    // Every cell of the snake: the top |, each run, and each connecting |.
+    const cells = 1 + runs * width + (runs - 1);
     const t = Date.now();
     const text = rows.map((r) => r.join('')).join('\n');
     const out = run(2, text);
     expect(Date.now() - t).toBeLessThan(3000);
-    expect(out.answer).toBeGreaterThan(size);
+    expect(out.answer).toBe(cells);
   });
 });
