@@ -1,4 +1,3 @@
-import { drawContext } from '../../../shared/renderers/input-context';
 import { Frame } from '../../puzzle';
 import { DuelView } from './solver';
 
@@ -8,6 +7,14 @@ const ROWS = 12;
 const clip = (text: string) => (text.length > WIDTH ? `${text.slice(0, WIDTH - 1)}…` : text);
 const low16 = (n: number) => (n & 0xffff).toString(2).padStart(16, '0');
 
+/** The two start lines, whole: the input is too short for a window around a position. */
+const both = (input: string) =>
+  input
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+
 /** The numbers passed over, the newest last, as many as fit after the label. */
 function passed(label: string, values: readonly number[], total: number): string {
   const shown = values.length ? values.slice(-2).join(' ') : '';
@@ -16,7 +23,7 @@ function passed(label: string, values: readonly number[], total: number): string
 
 /** Both generators' values and lowest 16 bits, with a bar under each bit that agrees. */
 export function draw(view: DuelView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }], input: both(input) };
   const { part, pairs, judged, a, b, compared, matches } = view;
   const [bitsA, bitsB] = [low16(a), low16(b)];
   const bars = [...bitsA].map((bit, i) => (bit === bitsB[i] ? '|' : ' ')).join('');
@@ -37,6 +44,6 @@ export function draw(view: DuelView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: 'lowest 16 bits of each', text: lines.join('\n'), fit: ROWS, columns: WIDTH }],
-    input: drawContext(input, -1),
+    input: both(input),
   };
 }
