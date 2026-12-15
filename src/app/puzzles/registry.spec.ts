@@ -7,6 +7,8 @@ const extraInputs: Record<string, string[]> = {
   '2015/1': ['((', ''],
   // One unlike two others.
   '2017/7': ['a (1) -> b, c, d\nb (1)\nc (1)\nd (2)'],
+  // One period blocks every delay by itself, or two periods do together.
+  '2017/13': ['0: 2\n1: 2', '0: 2\n1: 3\n3: 3'],
 };
 
 it('registers each puzzle under its own year and day', () => {
