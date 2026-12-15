@@ -1,11 +1,7 @@
+import { BLOCK, reverse, ROUNDS, SIZE, SUFFIX, xorBlock } from '../../../shared/algorithms/knot-hash';
 import { Part, Solver, Step } from '../../puzzle';
 
-/** The list size and part 2's suffix the puzzle's, used when the input gives none. */
-export const SIZE = 256;
-export const SUFFIX: readonly number[] = [17, 31, 73, 47, 23];
-/** Part 2 ties all the knots this many times, then XORs each block of this many numbers. */
-export const ROUNDS = 64;
-export const BLOCK = 16;
+export { BLOCK, ROUNDS, SIZE, SUFFIX };
 /** Limits on the list and on pasted text, so that a run and its playback stay short. */
 export const MAX_SIZE = 1000;
 export const MAX_CHARACTERS = 1000;
@@ -164,11 +160,7 @@ export function knot(part: Part): Solver<KnotView> {
       number = 0;
       for (const { length } of lengths) {
         number++;
-        for (let i = 0, j = length - 1; i < j; i++, j--) {
-          const a = (pos + i) % size;
-          const b = (pos + j) % size;
-          [list[a], list[b]] = [list[b], list[a]];
-        }
+        reverse(list, pos, length);
         const span = { start: pos, length };
         if (round === 1) yield step('reverse', span);
         pos = (pos + length + skip) % size;
@@ -186,8 +178,7 @@ export function knot(part: Part): Solver<KnotView> {
       return answer;
     }
     for (let start = 0; start < size; start += BLOCK) {
-      // The last block may be short.
-      const x = list.slice(start, start + BLOCK).reduce((a, b) => a ^ b);
+      const x = xorBlock(list, start);
       hex += x.toString(16).padStart(digits, '0');
       yield step('block', { start, length: Math.min(BLOCK, size - start) });
     }

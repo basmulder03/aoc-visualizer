@@ -15,4 +15,5 @@ export const days: Days = {
   11: { title: 'A walk over hexagons', load: () => import('./day11') },
   12: { title: 'Programs that pass messages in groups', load: () => import('./day12') },
   13: { title: 'Slipping past sweeping scanners', load: () => import('./day13') },
+  14: { title: 'Regions on a fragmented disk', load: () => import('./day14') },
 };
