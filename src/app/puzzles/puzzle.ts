@@ -38,9 +38,16 @@ export interface Image {
 export interface Frame {
   /**
    * `fit`: a number of lines that the text shrinks to fit beside the pseudocode. `columns`: a number of
-   * characters that the text shrinks to fit across.
+   * characters that the text shrinks to fit across. `narrow`: what a narrow screen shows instead of the
+   * text, always fitted across.
    */
-  panels: readonly { label?: string; text: string; fit?: number; columns?: number }[];
+  panels: readonly {
+    label?: string;
+    text: string;
+    fit?: number;
+    columns?: number;
+    narrow?: { text: string; columns: number };
+  }[];
   image?: Image;
   /** The part of the input being read, shown with the input, apart from the animation. */
   input?: string;
