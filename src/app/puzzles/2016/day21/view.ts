@@ -33,7 +33,7 @@ export function draw(view: ScrambleView | undefined): Frame {
   const key = KEYS[part];
   const changed = [...word].map((c, i) => (c === before[i] ? ' ' : '^'));
   const lines = [
-    `${key}: ${start} (${given ? 'input' : 'our own'})`,
+    `${key}: ${start} (${given ? 'input' : "puzzle's"})`,
     `set by line "${key}: <word>"`,
     '',
     number

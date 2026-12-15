@@ -40,6 +40,12 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
 
 ## Rules (public repository)
 - Never commit puzzle text or real puzzle inputs. Write our own examples and our own descriptions.
+- Values and tables that the puzzle gives identically to everybody may be hard-coded.
+- Anything specific to a user's account (inputs, boss stats and so on) must come from the input box and is
+  never committed.
+- If a value cannot be confirmed identical for everyone, leave it input-based and open an issue labelled
+  `question`.
+- No puzzle text and no example lists.
 
 ## Stack
 - Node 26 (LTS), pinned in `.nvmrc`.

@@ -6,10 +6,10 @@ const fit = (text: string) => (text.length > 30 ? `${text.slice(0, 29)}…` : te
 /** The boss, the loadout being tried with its fight, and the best cost so far. */
 export function draw(view: ShopView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { part, boss, madeUp, considered, total, loadout, ours, theirs, wins, best } = view;
+  const { part, boss, builtIn, considered, total, loadout, ours, theirs, wins, best } = view;
   const lines = [
     `boss  hp ${boss.hp}  dmg ${boss.damage}  arm ${boss.armor}`,
-    madeUp ? 'shop  made up (default)' : 'shop  from the input',
+    builtIn ? "shop  the puzzle's" : 'shop  from the input',
     `loadout ${considered} of ${total}`,
     '',
     fit(loadout ? loadout.names.join(', ') : '-'),

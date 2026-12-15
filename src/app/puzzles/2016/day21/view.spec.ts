@@ -13,7 +13,7 @@ describe('2016 day 21 view', () => {
   it('shows the word in use and how to set it', () => {
     const still = 'rotate left 0 steps';
     expect(frames(1, still)[0].text.slice(0, 2)).toEqual([
-      'scramble: dhbfaceg (our own)',
+      "scramble: abcdefgh (puzzle's)",
       'set by line "scramble: <word>"',
     ]);
     expect(frames(2, `unscramble: qrstuvwx\n${still}`)[0].text.slice(0, 2)).toEqual([
@@ -23,7 +23,7 @@ describe('2016 day 21 view', () => {
   });
 
   it('marks what an instruction changed', () => {
-    const [, , swapped] = frames(1, 'swap position 0 with position 2');
+    const [, , swapped] = frames(1, 'scramble: dhbfaceg\nswap position 0 with position 2');
     expect(swapped.text.slice(7, 10)).toEqual([
       'before   d h b f a c e g',
       'w        b h d f a c e g',

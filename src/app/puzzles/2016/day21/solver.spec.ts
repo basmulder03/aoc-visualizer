@@ -36,7 +36,7 @@ describe('2016 day 21', () => {
     ['reverse positions 2 through 4', 'dhafbceg'],
     ['move position 6 to position 1', 'dehbfacg'],
   ])('applies %s', (instruction, answer) => {
-    expect(run(1, instruction).answer).toBe(answer);
+    expect(run(1, `scramble: dhbfaceg\n${instruction}`).answer).toBe(answer);
   });
 
   it('undoes what it does, for random instructions and words', () => {
@@ -63,12 +63,18 @@ describe('2016 day 21', () => {
     }
   });
 
-  it('uses its own words unless the input gives them', () => {
+  it('uses the puzzle\'s words unless the input gives them', () => {
     const still = 'rotate left 0 steps';
     expect([run(1, still).answer, run(2, still).answer]).toEqual([WORDS[1], WORDS[2]]);
     const set = `scramble:  qrstuvwx\r\n\r\n ${still}\r\nunscramble: mnopqrst\r\n`;
     expect([run(1, set).answer, run(2, set).answer]).toEqual(['qrstuvwx', 'mnopqrst']);
     expect([parse(set, 1).given, parse(still, 1).given]).toEqual([true, false]);
+  });
+
+  it('starts from the real words when the paste has no setting lines', () => {
+    const pasted = 'swap position 0 with position 1\nrotate left 1 step';
+    expect([run(1, pasted).answer, run(2, pasted).answer]).toEqual(['acdefghb', 'fhbgdcea']);
+    expect([WORDS[1], WORDS[2]]).toEqual(['abcdefgh', 'fbgdceah']);
   });
 
   const still = 'rotate left 0 steps\n';

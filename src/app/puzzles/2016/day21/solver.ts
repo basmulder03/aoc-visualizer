@@ -2,8 +2,8 @@ import { Part, Solver, Step } from '../../puzzle';
 
 /** Letters in a word. With 8, the rotation by a letter's position can be undone in only one way. */
 export const LENGTH = 8;
-/** The words used when the input gives none. Made up by us. */
-export const WORDS = { 1: 'dhbfaceg', 2: 'hcafebgd' } as const;
+/** The puzzle's words, the same for every user. Used when the input gives none. */
+export const WORDS = { 1: 'abcdefgh', 2: 'fbgdceah' } as const;
 /** The name of the input line that gives each part its word. */
 export const KEYS = { 1: 'scramble', 2: 'unscramble' } as const;
 /** Limit on pasted input, so that the playback stays a sensible size. */
