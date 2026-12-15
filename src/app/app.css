@@ -143,6 +143,13 @@ pre {
   }
 }
 .stage pre.wide { font-size: min(160cqi / var(--columns), 1.75rem); }
+/* Where a panel has a variant for narrow screens, only one of the two shows. */
+@media (width < 50rem) {
+  .stage pre.broad { display: none; }
+}
+@media (min-width: 50rem) {
+  .stage pre.narrow { display: none; }
+}
 .code {
   margin: 0;
   padding: 0.5rem 0;

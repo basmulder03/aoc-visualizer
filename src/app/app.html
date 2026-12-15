@@ -118,7 +118,10 @@
       @for (panel of frame().panels; track $index) {
         @if (panel.label) { <p>{{ panel.label }}</p> }
         <pre [class.fit]="panel.fit" [style.--lines]="panel.fit" [class.wide]="panel.columns"
-          [style.--columns]="panel.columns">{{ panel.text }}</pre>
+          [style.--columns]="panel.columns" [class.broad]="panel.narrow">{{ panel.text }}</pre>
+        @if (panel.narrow; as narrow) {
+          <pre class="wide narrow" [style.--columns]="narrow.columns">{{ narrow.text }}</pre>
+        }
       }
       @if (frame().image; as image) {
         @if (image.label) { <p>{{ image.label }}</p> }
