@@ -21,7 +21,7 @@ export function draw(view: RotateView | undefined): Frame {
     valid ? 'valid: this is the answer' : ' ',
   ];
   return {
-    panels: [{ label: 'counting up, skipping what cannot be valid', text: text.join('\n'), fit: text.length }],
+    panels: [{ label: 'counting up, skipping what cannot be valid', text: text.join('\n'), fit: text.length, columns: 34 }],
     input: from,
   };
 }
