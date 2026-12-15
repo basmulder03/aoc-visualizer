@@ -8,7 +8,7 @@ const frames = (part: Part, input: string) =>
 
 describe('2016 day 23 view', () => {
   it('shows where a starts and how to set it', () => {
-    expect(frames(1, 'inc b')[0].text.slice(0, 2)).toEqual(['a starts at 6 (our own)', 'set by "part 1 a: <n>"']);
+    expect(frames(1, 'inc b')[0].text.slice(0, 2)).toEqual(["a starts at 7 (puzzle's)", 'set by "part 1 a: <n>"']);
     expect(frames(2, 'part 2 a: 31\ninc b')[0].text.slice(0, 2)).toEqual([
       'a starts at 31 (input)',
       'set by "part 2 a: <n>"',

@@ -3,8 +3,8 @@ import {
 } from '../../../shared/algorithms/assembunny';
 import { Part, Solver, Step } from '../../puzzle';
 
-/** What register a starts with when the input does not say. Made up by us. */
-export const STARTS = { 1: 6, 2: 9 } as const;
+/** What register a starts with when the input does not say. The puzzle's, the same for everyone. */
+export const STARTS = { 1: 7, 2: 12 } as const;
 /** The name of the input line that gives each part its starting value. */
 export const KEYS = { 1: 'part 1 a', 2: 'part 2 a' } as const;
 

@@ -93,11 +93,17 @@ describe('2016 day 23', () => {
     for (const offset of [-1, 1]) expect(run(1, `tgl ${offset}`).steps.at(-1)!.view.toggled).toBeUndefined();
   });
 
-  it('starts a where the input says, or with its own values', () => {
+  it("starts a where the input says, or with the puzzle's values", () => {
     expect([answer('inc b', 1), answer('inc b', 2)]).toEqual([STARTS[1], STARTS[2]]);
     const set = ' part 2 a: -4\r\ninc b\r\npart 1 a:31\r\n';
     expect([answer(set, 1), answer(set, 2)]).toEqual([31, -4]);
     expect([parse(set, 1).given, parse('inc b', 1).given]).toEqual([true, false]);
+  });
+
+  it('uses the puzzle starting values when only a program is pasted', () => {
+    // a plus 3 × 4.
+    const program = 'cpy 3 d\ncpy 4 c\ninc a\ndec c\njnz c -2\ndec d\njnz d -5';
+    expect([answer(program, 1), answer(program, 2)]).toEqual([7 + 12, 12 + 12]);
   });
 
   it('agrees with a plain interpreter on random programs', () => {

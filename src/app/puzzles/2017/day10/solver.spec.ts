@@ -14,16 +14,37 @@ const both = (input: string) => [run(1, input).answer, run(2, input).answer];
 
 const EXAMPLE_ANSWERS = [13806, '1b4f485f284c496e'];
 
+/** Independent: turns the list so that the position is always at the front. */
+function reference(lengths: number[], rounds: number) {
+  let list = Array.from({ length: 256 }, (_, i) => i);
+  let turned = 0;
+  let skip = 0;
+  const turn = (by: number) => (list = [...list.slice(by % 256), ...list.slice(0, by % 256)]);
+  for (let round = 0; round < rounds; round++) {
+    for (const length of lengths) {
+      list = [...list.slice(0, length).reverse(), ...list.slice(length)];
+      turn(length + skip);
+      turned = (turned + length + skip++) % 256;
+    }
+  }
+  turn(256 - turned);
+  if (rounds === 1) return list[0] * list[1];
+  return Array.from({ length: 16 }, (_, b) => list.slice(16 * b, 16 * b + 16).reduce((x, y) => x ^ y))
+    .map((x) => x.toString(16).padStart(2, '0'))
+    .join('');
+}
+const codes = (line: string) => [...[...line].map((c) => c.charCodeAt(0)), 17, 31, 73, 47, 23];
+
 describe('2017 day 10', () => {
   it('solves the example', () => {
     expect(both(`${example}\r\n`)).toEqual(EXAMPLE_ANSWERS);
   });
 
-  it('uses our own size and suffix when the input gives none', () => {
+  it('uses the puzzle size and suffix when only the lengths are pasted', () => {
     const line = example.split('\n')[2];
-    expect(both(line)).toEqual(EXAMPLE_ANSWERS);
-    expect(parse(line, 2)).toMatchObject({ size: SIZE, suffix: SUFFIX });
-    expect(run(2, `suffix: 8,1\n${line}`).answer).not.toBe(EXAMPLE_ANSWERS[1]);
+    expect(both(line)).toEqual([reference(line.split(',').map(Number), 1), reference(codes(line), 64)]);
+    expect(parse(line, 2)).toMatchObject({ size: 256, suffix: [17, 31, 73, 47, 23] });
+    expect(run(2, `suffix: 8,1\n${line}`).answer).not.toBe(both(line)[1]);
   });
 
   it('multiplies the first two numbers after reversals that go around the end', () => {

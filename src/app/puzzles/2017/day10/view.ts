@@ -24,7 +24,7 @@ export function draw(view: KnotView | undefined, input: string): Frame {
         .join(''),
     );
 
-  const owner = (is: boolean) => (is ? 'input' : 'our own');
+  const owner = (is: boolean) => (is ? 'input' : "puzzle's");
   const lines = [
     part === 1 ? 'one round' : `round ${round} of ${ROUNDS}`,
     view.length === undefined ? `${count} lengths` : `length ${number} of ${count}: ${view.length}`,
