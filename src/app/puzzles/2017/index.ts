@@ -21,4 +21,5 @@ export const days: Days = {
   17: { title: 'A spinlock that buffers values', load: () => import('./day17') },
   18: { title: 'Two programs that duet', load: () => import('./day18') },
   19: { title: 'A path through the tubes', load: () => import('./day19') },
+  20: { title: 'A swarm of particles', load: () => import('./day20') },
 };
