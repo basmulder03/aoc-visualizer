@@ -46,7 +46,7 @@ A static site on GitHub Pages with a visualisation for every Advent of Code puzz
 - If a value cannot be confirmed identical for everyone, leave it input-based and open an issue labelled
   `question`.
 - No puzzle text and no example lists.
-- Never put the session cookie, puzzle pages, real inputs or accepted answers in a repository or any output; the check tool lives in `/home/dev/aoc-tools`, its cache in `/home/dev/aoc-cache`.
+- Never put the session cookie, puzzle pages, real inputs or accepted answers in a repository or any output; the check tool lives in `/home/dev/aoc-tools`, its cache in `/home/dev/aoc-cache`; the check tool must always be run with `--hide-values`.
 
 ## Stack
 - Node 26 (LTS), pinned in `.nvmrc`.
