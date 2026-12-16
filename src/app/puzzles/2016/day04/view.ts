@@ -1,4 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { RoomsView } from './solver';
 
@@ -16,8 +16,8 @@ function wrap(name: string): string[] {
 }
 
 export function draw(view: RoomsView | undefined, input: string): Frame {
-  if (!view?.room) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { part, room, number, rooms, tally, real, plain, total, found } = view;
+  if (!view?.room) return { panels: [{ text: '' }] };
+  const { part, room, number, rooms, tally, real, plain, total, found, done } = view;
   const { name, sector, checksum } = room;
 
   let middle: string[];
@@ -52,6 +52,6 @@ export function draw(view: RoomsView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: `room ${number} of ${rooms}`, text: lines.join('\n'), fit: lines.length, columns: 33 }],
-    input: drawContext(input, room.at),
+    focus: done ? undefined : { ranges: [line(input, number - 1)] },
   };
 }

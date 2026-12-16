@@ -28,6 +28,8 @@ export interface AddressView {
   /** Whether the address counts, once known. */
   good?: boolean;
   count: number;
+  /** Set on the closing step, when nothing of the input is in use. */
+  done?: boolean;
 }
 
 /** The addresses, blank lines left out. */
@@ -68,7 +70,7 @@ export function addresses(part: Part): Solver<AddressView> {
       }
       const view: AddressView = {
         kind: 'address', part, address, number, addresses: all.length, window, outside, inside,
-        good, count,
+        good, count, done: line === 'done' || undefined,
       };
       return { line, weight, vars, view };
     };

@@ -1,5 +1,5 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { ALPHABET, TallyView } from './solver';
 
 /** Rows of rankings shown at once; more columns scroll past. */
@@ -25,9 +25,15 @@ function ranking(column: number[], picked: string | undefined, digits: number): 
   return cells.join('');
 }
 
+/** The line being tallied; a pick rests on the tallies of all of them. */
+function focus({ number, message, done }: TallyView, input: string): Focus | undefined {
+  if (!number || done) return undefined;
+  return message ? 'all' : { ranges: [line(input, number - 1)] };
+}
+
 export function draw(view: TallyView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { recent, number, lines, counts, message, index } = view;
+  if (!view) return { panels: [{ text: '' }] };
+  const { recent, number, lines, counts, message } = view;
 
   // The last lines read, padded so that the table below stays put.
   const read = Array.from({ length: 3 }, (_, i) => {
@@ -47,6 +53,6 @@ export function draw(view: TallyView | undefined, input: string): Frame {
   const text = [...read, '', ...table, '', 'message', `  ${message.padEnd(counts.length, '_')}`];
   return {
     panels: [{ label: `line ${number} of ${lines}`, text: text.join('\n'), fit: text.length }],
-    input: drawContext(input, index),
+    focus: focus(view, input),
   };
 }

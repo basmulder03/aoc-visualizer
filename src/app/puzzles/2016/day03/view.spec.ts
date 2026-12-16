@@ -33,6 +33,19 @@ describe('2016 day 3 view', () => {
     }
   });
 
+  it.each([
+    [1, ['', ' 3  4 5', ' 3  4 5', '1 2 9', '6 6 6', '6 6 6', '']],
+    [2, ['', ' 3  4 5+1 2 9+6 6 6', '3+1+6', '4+2+6', '5+9+6', '5+9+6', '']],
+  ] as const)('highlights the numbers being checked in part %i', (part, expected) => {
+    const input = '\n 3  4 5\n\n1 2 9\n6 6 6';
+    const seen = [...triangles(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(seen).toEqual(expected);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });

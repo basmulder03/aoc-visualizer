@@ -24,6 +24,8 @@ export interface TallyView {
   message: string;
   /** Where the current line starts in the input, -1 before the first. */
   index: number;
+  /** Set on the closing step, when nothing of the input is in use. */
+  done?: boolean;
 }
 
 /** The lines of letters, blank ones left out. */
@@ -64,6 +66,7 @@ export function columns(part: Part): Solver<TallyView> {
         counts: counts.map((column) => [...column]),
         message,
         index: number ? lines[number - 1].at : -1,
+        done: name === 'done' || undefined,
       };
       return { line: name, weight, vars, view };
     };
