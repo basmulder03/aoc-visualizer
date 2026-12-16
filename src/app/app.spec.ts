@@ -28,6 +28,8 @@ describe('App', () => {
     await settle();
     const text = (selector: string) => page.querySelector(selector)?.textContent?.trim();
     const paste = async (value: string) => {
+      page.querySelector<HTMLButtonElement>('.edit')!.click();
+      await settle();
       const draft = page.querySelector('textarea')!;
       draft.value = value;
       draft.dispatchEvent(new Event('input'));
@@ -172,9 +174,69 @@ describe('App', () => {
     const { page, text } = await render();
     expect(text('.input h3')).toBe('Input');
     expect(text('.input pre')).toBeTruthy();
-    expect(page.querySelector('.input textarea')).not.toBeNull();
+    expect(page.querySelector('.input .edit')).not.toBeNull();
     expect(page.querySelector('.input .source')).not.toBeNull();
     expect(page.querySelectorAll('.stage pre')).toHaveLength(1);
+  });
+
+  it('lists the input lines, rendering only those near the scroll position', async () => {
+    localStorage.setItem(
+      'aoc-input:2015-1',
+      Array.from({ length: 6000 }, (_, i) => `(${i}`).join('\r\n'),
+    );
+    const { page, settle } = await render();
+    const lines = () => [...page.querySelectorAll('.input li')].map((li) => li.textContent);
+    expect(lines().slice(0, 2)).toEqual(['(0', '(1']);
+    expect(lines().length).toBeLessThan(50);
+
+    const list = page.querySelector<HTMLElement>('.lines')!;
+    Object.defineProperty(list, 'scrollTop', { value: 6000 * 20, writable: true });
+    list.dispatchEvent(new Event('scroll'));
+    await settle();
+    expect(lines().at(-1)).toBe('(5999');
+    expect(lines().length).toBeLessThan(50);
+  });
+
+  it('edits the input, using it or cancelling', async () => {
+    const { page, text, settle } = await render();
+    const click = async (selector: string) => {
+      page.querySelector<HTMLButtonElement>(selector)!.click();
+      await settle();
+    };
+    const draft = () => page.querySelector('textarea')!;
+    await click('.edit');
+    expect(draft().value).toBeTruthy();
+    draft().value = ')))';
+    await click('.input button:last-of-type');
+    expect(page.querySelector('textarea')).toBeNull();
+    expect(text('.source')).toBe('Using our example.');
+
+    await click('.edit');
+    draft().value = '((';
+    draft().dispatchEvent(new Event('input'));
+    await settle();
+    await click('.use');
+    expect(page.querySelector('textarea')).toBeNull();
+    expect(text('.input li')).toBe('((');
+    expect(text('.answer')).toBe('Answer: 2');
+  });
+
+  it.each(['.lines', 'textarea'])('uses a long CRLF paste on %s at once, with LF', async (target) => {
+    const { page, text, settle } = await render();
+    if (target === 'textarea') {
+      page.querySelector<HTMLButtonElement>('.edit')!.click();
+      await settle();
+    }
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    const getData = () => '(\r\n'.repeat(7000);
+    Object.defineProperty(paste, 'clipboardData', { value: { getData } });
+    page.querySelector(target)!.dispatchEvent(paste);
+    await settle();
+    expect(paste.defaultPrevented).toBe(true);
+    expect(localStorage.getItem('aoc-input:2015-1')).toBe('(\n'.repeat(7000));
+    expect(text('.source')).toContain('Using your input (14000 characters).');
+    expect(text('.answer')).toBe('Answer: 7000');
+    expect(page.querySelector('textarea')).toBeNull();
   });
 
   it('copies the answer and says so for a moment', async () => {
@@ -234,6 +296,8 @@ describe('App', () => {
     TestBed.tick();
     const line = text('.current');
     pick(3);
+    page.querySelector<HTMLButtonElement>('.edit')!.click();
+    TestBed.tick();
     const draft = page.querySelector('textarea')!;
     draft.value = '^^^';
     draft.dispatchEvent(new Event('input'));
