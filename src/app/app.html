@@ -144,7 +144,8 @@
     </section>
   }
   <app-input-box [text]="input()" [own]="ownInput() !== null" [puzzle]="puzzle()" [loading]="loading()"
-    [unsaved]="unsaved()" [reading]="frame().input" (used)="useInput($event)" />
+    [unsaved]="unsaved()" [reading]="frame().input"
+    [focus]="frame().focus" (used)="useInput($event)" />
 </main>
 <footer>
   Unofficial fan project, not affiliated with Advent of Code.

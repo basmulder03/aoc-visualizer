@@ -1,0 +1,11 @@
+<div #list class="lines" [class.all]="focus() === 'all'" tabindex="0" role="region"
+  aria-label="Input lines" (scroll)="scrolled(list)">
+  <span #ruler class="ruler" aria-hidden="true"></span>
+  <ul [style.height.px]="total() * lineHeight" [style.padding-top.px]="first() * lineHeight"
+    [style.min-width.ch]="longest()">
+    @for (line of lines(); track line.index) {
+      <li [class.current]="line.current" [class.past]="line.past" [style.height.px]="lineHeight"
+        [style.padding-left.ch]="skipped()">@for (s of line.segments; track $index) {@if (s.marked) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</li>
+    }
+  </ul>
+</div>

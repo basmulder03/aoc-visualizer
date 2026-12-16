@@ -19,3 +19,15 @@ export function lineAt(text: string, index: number): string {
   const end = index + 1 < starts.length ? starts[index + 1] - 1 : last;
   return text.slice(starts[index], end);
 }
+
+/** The line that the character at `offset` is on, its newline included. */
+export function lineOf(text: string, offset: number): number {
+  const starts = lineStarts(text);
+  let [low, high] = [0, starts.length - 1];
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (starts[middle] <= offset) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}

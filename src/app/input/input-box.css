@@ -1,21 +1,5 @@
 pre { overflow-x: auto; }
-pre, ul, textarea { font-family: var(--mono); }
-.lines {
-  max-height: 240px;
-  overflow: auto;
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.375rem;
-  background: var(--panel);
-}
-ul {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0 0.5rem;
-  list-style: none;
-  font-size: 0.85rem;
-}
-li { line-height: 20px; white-space: pre; }
+pre, textarea { font-family: var(--mono); }
 textarea {
   display: block;
   box-sizing: border-box;

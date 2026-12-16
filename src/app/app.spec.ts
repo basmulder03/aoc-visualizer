@@ -221,6 +221,25 @@ describe('App', () => {
     expect(text('.answer')).toBe('Answer: 2');
   });
 
+  it('does not store the example when it is used unchanged', async () => {
+    const { page, text, settle } = await render();
+    page.querySelector<HTMLButtonElement>('.edit')!.click();
+    await settle();
+    page.querySelector<HTMLButtonElement>('.use')!.click();
+    await settle();
+    expect(page.querySelector('textarea')).toBeNull();
+    expect(text('.source')).toBe('Using our example.');
+    expect(localStorage.getItem('aoc-input:2015-1')).toBeNull();
+  });
+
+  it('highlights the focus of the frame in the input', async () => {
+    const { page } = await render(async (year, day) => ({
+      ...(await loadPuzzle(year, day)),
+      draw: () => ({ panels: [], focus: 'all' as const }),
+    }));
+    expect(page.querySelector('.input .lines.all')).not.toBeNull();
+  });
+
   it.each(['.lines', 'textarea'])('uses a long CRLF paste on %s at once, with LF', async (target) => {
     const { page, text, settle } = await render();
     if (target === 'textarea') {
