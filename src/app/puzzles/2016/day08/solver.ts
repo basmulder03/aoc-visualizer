@@ -26,6 +26,38 @@ export interface ScreenView {
   instructions: number;
 }
 
+/** The letters of the screen's font, rows from the top; each stands in a cell 5 pixels wide. */
+const FONT = {
+  A: '.##. #..# #..# #### #..# #..#',
+  B: '###. #..# ###. #..# #..# ###.',
+  C: '.##. #..# #... #... #..# .##.',
+  E: '#### #... ###. #... #... ####',
+  F: '#### #... ###. #... #... #...',
+  G: '.##. #..# #... #.## #..# .###',
+  H: '#..# #..# #### #..# #..# #..#',
+  I: '.### ..#. ..#. ..#. ..#. .###',
+  J: '..## ...# ...# ...# #..# .##.',
+  K: '#..# #.#. ##.. #.#. #.#. #..#',
+  L: '#... #... #... #... #... ####',
+  O: '.##. #..# #..# #..# #..# .##.',
+  P: '###. #..# #..# ###. #... #...',
+  R: '###. #..# #..# ###. #.#. #..#',
+  S: '.### #... #... .##. ...# ###.',
+  U: '#..# #..# #..# #..# #..# .##.',
+  Y: '#...# #...# .#.#. ..#.. ..#.. ..#..',
+  Z: '#### ...# ..#. .#.. #... ####',
+};
+const CELL = 5;
+const LETTERS = new Map(
+  Object.entries(FONT).map(([letter, rows]) => [
+    rows
+      .split(' ')
+      .map((row) => row.padEnd(CELL, '.'))
+      .join(' '),
+    letter,
+  ]),
+);
+
 const SYNTAX = /^(?:rect (\d+)x(\d+)|rotate (row y|column x)=(\d+) by (\d+))$/;
 
 /** The instructions, blank lines left out. */
@@ -68,6 +100,17 @@ function apply(screen: readonly string[], { op, a, b }: Instruction): string[] {
   return screen.map((row, y) => row.slice(0, a) + column[y] + row.slice(a + 1));
 }
 
+/** The letters on the screen, if every cell holds one that is known. */
+function read(screen: readonly string[]): string | undefined {
+  let word = '';
+  for (let x = 0; x < WIDTH; x += CELL) {
+    const letter = LETTERS.get(screen.map((row) => row.slice(x, x + CELL)).join(' '));
+    if (!letter) return undefined;
+    word += letter;
+  }
+  return word;
+}
+
 export function display(part: Part): Solver<ScreenView> {
   return function* (input) {
     const all = parse(input);
@@ -95,7 +138,7 @@ export function display(part: Part): Solver<ScreenView> {
       yield at(instruction.op, instruction);
     }
     yield at('done');
-    // Part 2 is for a person to read: the letters drawn on the screen.
-    return part === 1 ? lit : screen.join('\n');
+    // Part 2 is the letters drawn on the screen, or the picture itself where they cannot be read.
+    return part === 1 ? lit : (read(screen) ?? screen.join('\n'));
   };
 }
