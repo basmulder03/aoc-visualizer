@@ -49,6 +49,20 @@ describe('2016 day 21 view', () => {
     }
   });
 
+  it.each([
+    [1, ['', 'a', 'a', 'b', 'b', '']],
+    [2, ['', 'b', 'b', 'a', 'a', '']],
+  ] as const)('highlights the instruction in part %i', (part, expected) => {
+    const a = '  rotate left 1 step';
+    const b = 'swap position 0 with position 1';
+    const input = `\nscramble: abcdefgh\n${a}\n\n${b}\n`;
+    const seen = [...scramble(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    expect(seen).toEqual(expected.map((key) => ({ a, b, '': '' })[key]));
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(1);
   });

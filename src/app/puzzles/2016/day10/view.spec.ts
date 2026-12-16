@@ -73,6 +73,24 @@ describe('2016 day 10 view', () => {
     expect(draw(steps.at(-1)!.view).panels[0].text).toContain('120 of 120 bots compared');
   });
 
+  it('highlights the rule of the bot taken', () => {
+    const input = [
+      'value 61 goes to bot 1',
+      'value 17 goes to bot 2',
+      '  bot 2 gives low to output 0 and high to bot 1',
+      '',
+      'value 5 goes to bot 2',
+      'bot 1 gives low to output 1 and high to output 2',
+    ].join('\n');
+    const seen = [...bots(2)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    const first = '  bot 2 gives low to output 0 and high to bot 1';
+    const second = 'bot 1 gives low to output 1 and high to output 2';
+    expect(seen).toEqual(['', first, first, first, second, second, second, '']);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(1);
   });

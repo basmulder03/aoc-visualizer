@@ -22,6 +22,8 @@ export interface DiscsView {
   aligned: number;
   /** How many times the time has moved for the disc last worked on. */
   tries: number;
+  /** The disc (from 0) this step works on, absent at the start and end. */
+  disc?: number;
 }
 
 const LINE = /^Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\.$/;
@@ -58,15 +60,17 @@ export function capsule(part: Part): Solver<DiscsView> {
     let step = 1;
     let aligned = 0;
     let tries = 0;
+    let current: number | undefined;
     const show = (line: string, weight = 1): Step<DiscsView> => ({
       line,
       weight,
       vars: { t: time, step, disc: Math.min(aligned + 1, discs.length) },
-      view: { discs, time, step, aligned, tries },
+      view: { discs, time, step, aligned, tries, disc: current },
     });
 
     yield show('start');
     for (const [i, disc] of discs.entries()) {
+      current = i;
       // After this many moves the disc is back where it started, so it never gets to 0.
       const limit = disc.size / gcd(step, disc.size);
       // The time stays below the new lcm; this leaves room to add a position and a disc number exactly.
@@ -81,6 +85,7 @@ export function capsule(part: Part): Solver<DiscsView> {
       aligned++;
       yield show('align', 3);
     }
+    current = undefined;
     yield show('done');
     return time;
   };

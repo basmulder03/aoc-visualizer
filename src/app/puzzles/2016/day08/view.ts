@@ -2,7 +2,7 @@ import { Frame } from '../../puzzle';
 import { HEIGHT, ScreenView, WIDTH } from './solver';
 
 /** The screen, `>` beside the row just rotated or `v` above the column. */
-export function draw(view: ScreenView | undefined, input: string): Frame {
+export function draw(view: ScreenView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { screen, instruction, number, instructions } = view;
   const { op, a, at, length } = instruction ?? {};
@@ -18,6 +18,6 @@ export function draw(view: ScreenView | undefined, input: string): Frame {
         columns: WIDTH + 2,
       },
     ],
-    input: instruction ? input.slice(at, at! + length!) : `${instructions} instructions`,
+    focus: instruction ? { ranges: [[at!, at! + length!]] } : undefined,
   };
 }

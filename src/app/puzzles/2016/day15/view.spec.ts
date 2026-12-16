@@ -21,6 +21,17 @@ describe('2016 day 15 view', () => {
     }
   });
 
+  it.each([1, 2] as const)('highlights the disc being lined up in part %i', (part) => {
+    const first = 'Disc #1 has 2 positions; at time=0, it is at position 0.';
+    const second = 'Disc #2 has 3 positions; at time=0, it is at position 1.';
+    const input = `\n  ${first}\n${second}\n`;
+    const seen = [...capsule(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]).trim() : '';
+    });
+    expect(seen.filter((text, i) => text !== seen[i - 1])).toEqual(['', first, second, '']);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(1);
   });
