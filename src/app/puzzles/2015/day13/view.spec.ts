@@ -5,7 +5,7 @@ import { draw } from './view';
 
 /** The picture after each step of a run. */
 const play = (part: Part, input: string) =>
-  [...seating(part)(input)].map(({ line, view }) => ({ line, frame: draw(view) }));
+  [...seating(part)(input)].map(({ line, view }) => ({ line, frame: draw(view, input) }));
 
 const text = (frame: { panels: readonly { text: string }[] }) => frame.panels[0].text;
 
@@ -19,6 +19,19 @@ describe('2015 day 13 view', () => {
     expect(text(first.frame)).toContain('first one');
     expect(first.frame.input).toBe('Cora and Bram: -1, +8');
     expect(text(kept.frame)).toContain('kept');
+  });
+
+  it('highlights both feelings of the pair, and nothing for Me', () => {
+    const input = `\n${example.replace('\n', '\n\n  ')}`;
+    const seen = play(2, input).map(({ frame: { focus } }) =>
+      focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r).trim()) : focus,
+    );
+    expect(seen.slice(0, 2)).toEqual([undefined, undefined]);
+    const pair = seen.find((focus) => Array.isArray(focus))!;
+    expect(pair).toHaveLength(2);
+    const [a, b] = pair.map((text) => text.split(' '));
+    expect([a[0], a.at(-1)]).toEqual([b.at(-1)!.slice(0, -1), `${b[0]}.`]);
+    expect(seen.at(-1)).toBeUndefined();
   });
 
   it('ends with the seating in order and the total', () => {

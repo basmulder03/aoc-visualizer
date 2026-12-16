@@ -8,7 +8,7 @@ const WIDTH = 8;
 
 export function draw(view: RecipeView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { names, amounts, totals, calories, score, best, checked, splits } = view;
+  const { names, amounts, totals, calories, score, best, checked, splits, done } = view;
   const rows = names.map((name, i) => {
     const a = amounts[i];
     const length = a > 0 ? Math.max(1, Math.round((a / 100) * BAR)) : 0;
@@ -28,5 +28,6 @@ export function draw(view: RecipeView | undefined): Frame {
   return {
     panels: [{ label: 'the recipe', text: text.join('\n'), fit: text.length }],
     input: `${names.length} ingredients`,
+    focus: checked && !done ? 'all' : undefined,
   };
 }

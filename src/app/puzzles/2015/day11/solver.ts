@@ -17,6 +17,8 @@ export interface RotateView {
   valid: boolean;
   /** True for the step that sums up the candidates that were not shown. */
   summary: boolean;
+  /** True for the last step. */
+  done?: boolean;
 }
 
 const FORBIDDEN = /[iol]/;
@@ -88,7 +90,7 @@ export function rotate(part: Part): Solver<RotateView> {
       }
       if (shown) last = step('done', { straight: true, pairs: countPairs(password), valid: true }).view;
     }
-    yield { line: 'done', vars: { p: password }, view: last! };
+    yield { line: 'done', vars: { p: password }, view: { ...last!, done: true } };
     return password;
   };
 }

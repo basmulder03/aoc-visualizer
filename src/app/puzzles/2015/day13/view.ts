@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { letter, SeatingView } from './solver';
 
@@ -35,7 +36,27 @@ function ring(n: number, seats: number[], marked: number[]): string[] {
   return grid.map((row) => row.join(''));
 }
 
-export function draw(view: SeatingView | undefined): Frame {
+let cached: { input: string; numbers: Map<string, number> } | undefined;
+
+/** The lines saying how `a` feels about `b` and `b` about `a`, if there are any (none for Me). */
+function feelingLines(input: string, a: string, b: string) {
+  if (cached?.input !== input) {
+    const texts = input.split('\n').filter((text) => text.trim());
+    const numbers = new Map(
+      texts.map((text, n) => {
+        const words = text.trim().split(/\s+/);
+        return [`${words[0]} ${words.at(-1)!.slice(0, -1)}`, n];
+      }),
+    );
+    cached = { input, numbers };
+  }
+  return [`${a} ${b}`, `${b} ${a}`].flatMap((key) => {
+    const n = cached!.numbers.get(key);
+    return n === undefined ? [] : [line(input, n)];
+  });
+}
+
+export function draw(view: SeatingView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { guests, number, sets, set, known, tried, trying, answer } = view;
   const n = guests.length;
@@ -80,8 +101,11 @@ export function draw(view: SeatingView | undefined): Frame {
     below,
   ];
   const pair = trying && `${clip(guests[trying.p])} and ${clip(guests[trying.c])}: ${signed(trying.forward)}, ${signed(trying.back)}`;
+  const ranges = trying && !answer ? feelingLines(input, guests[trying.p], guests[trying.c]) : [];
   return {
     panels: [{ label: 'best seating around the table', text: text.join('\n'), fit: text.length }],
     input: pair ?? `${n} guests`,
+    // A line is read again for other sets, so none are dimmed.
+    focus: ranges.length ? { ranges, dim: false } : undefined,
   };
 }

@@ -36,6 +36,8 @@ export interface RecipeView {
   /** Splits looked at so far, and how many there are in all. */
   checked: number;
   splits: number;
+  /** True for the last step. */
+  done?: boolean;
 }
 
 const LINE = /^(\w+): capacity (-?\d{1,2}), durability (-?\d{1,2}), flavor (-?\d{1,2}), texture (-?\d{1,2}), calories (-?\d{1,3})$/;
@@ -149,7 +151,8 @@ export function recipe(part: Part): Solver<RecipeView> {
     });
     for (let p = 0; p < 4; p++) totals[p] = Math.max(0, totals[p]);
     score = best;
-    yield step('done', winner, { best });
+    const last = step('done', winner, { best });
+    yield { ...last, view: { ...last.view, done: true } };
     return best;
   };
 }
