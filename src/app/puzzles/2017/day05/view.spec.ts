@@ -25,4 +25,15 @@ describe('2017 day 5 view', () => {
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
     }
   });
+
+  it('highlights the offset at the pointer', () => {
+    const input = '\n 1\n\n\t-1 \n';
+    const seen = (part: Part) =>
+      [...jumpList(part)(input)].map(({ view }) => {
+        const { focus } = draw(view, input);
+        return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+      });
+    expect(seen(1)).toEqual(['', '1', '1', '-1', '-1', '-1', '1', '1', '1', '', '']);
+    expect(seen(2)).toEqual(['', '1', '1', '-1', '-1', '-1', '1', '1', '1', '', '']);
+  });
 });

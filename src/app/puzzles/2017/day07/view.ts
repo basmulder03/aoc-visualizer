@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { SHOWN, TowerRow, TowerView } from './solver';
 
 const WIDTH = 30;
@@ -13,8 +12,16 @@ function line(part: number, { mark, name, weight, total, holds }: TowerRow): str
   return `${mark} ${clip(name, 8).padEnd(8)} ${String(weight).padStart(7)} ${sum.padStart(11)}`.trimEnd();
 }
 
+/** The line of the current program. */
+function focus(index: number, input: string): Focus | undefined {
+  if (index < 0) return undefined;
+  const end = input.indexOf('\n', index);
+  // Programs are looked at out of order, so the rest of the input stays as readable.
+  return { ranges: [[index, end < 0 ? input.length : end]], dim: false };
+}
+
 export function draw(view: TowerView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, head, rows, note, index } = view;
   const text = [
     clip(head),
@@ -26,6 +33,6 @@ export function draw(view: TowerView | undefined, input: string): Frame {
   const label = part === 1 ? '> now, * held by another' : 'total = own + all it holds';
   return {
     panels: [{ label, text: text.join('\n'), fit: text.length }],
-    input: drawContext(input, index),
+    focus: focus(index, input),
   };
 }

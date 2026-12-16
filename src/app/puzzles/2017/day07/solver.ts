@@ -148,7 +148,7 @@ export function tower(part: Part): Solver<TowerView> {
         const held = listed.has(p);
         yield step('check', vars, head, lines(p), held ? 'held by another' : 'held by none', p);
         if (held) continue;
-        yield step('done', vars, head, lines(p), `bottom: ${short(names[p])}`, p);
+        yield step('done', vars, head, lines(p), `bottom: ${short(names[p])}`);
         return names[p];
       }
     }
@@ -276,7 +276,7 @@ export function tower(part: Part): Solver<TowerView> {
     const vars = { w: names[wrong], d };
     yield step('verify', vars, head, family(wrong), 'now all balance', wrong);
     const answer = weights[wrong];
-    yield step('done', vars, head, family(wrong), `should weigh ${answer}`, wrong);
+    yield step('done', vars, head, family(wrong), `should weigh ${answer}`);
     return answer;
   };
 }

@@ -19,6 +19,8 @@ export interface LineView {
   repeat: boolean;
   valid: number;
   done: boolean;
+  /** False on the opening step, before any line is read. */
+  started: boolean;
   /** Where in the input the word at `at` starts, -1 if none. */
   index: number;
 }
@@ -72,6 +74,7 @@ export function passphrases(part: Part): Solver<LineView> {
         repeat,
         valid,
         done: name === 'done',
+        started: name !== 'start',
         index: at < 0 ? -1 : lines[line][at].index,
       };
       return { line: name, vars, view };
