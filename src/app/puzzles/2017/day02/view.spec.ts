@@ -16,6 +16,19 @@ describe('2017 day 2 view', () => {
     expect(play(2, '30 7 5').at(-2)).toContain('30 / 7: no\npair 30 / 5 = 6\ntotal 6');
   });
 
+  it.each([
+    [1, ['', '  5 030\t12', '5', '030', '12', '12', ' 8 4', '8', '4', '4', '']],
+    [2, ['', '  5 030\t12', '  5 030\t12', '5+12', '5+030', '5+030', '12+030', '12+030',
+      ' 8 4', ' 8 4', '4+8', '4+8', '4+8', '']],
+  ] as const)('highlights the numbers or the row in part %i', (part, expected) => {
+    const input = '\n  5 030\t12\n   \n\n 8 4\n';
+    const seen = [...checksum(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(seen).toEqual(expected);
+  });
+
   it.each([1, 2] as const)('fits every line of part %i in the panel', (part) => {
     for (const { view } of checksum(part)(example)) {
       const panel = draw(view, example).panels[0];

@@ -43,7 +43,7 @@ describe('2015 day 1', () => {
     expect(run(1, '\n)').steps.at(-1)).toEqual({
       line: 'returnFloor',
       vars: { floor: -1, position: 1, instruction: ')' },
-      view: { kind: 'floor', floor: -1, index: 1 },
+      view: { kind: 'floor', floor: -1, index: 1, done: true },
     });
   });
 });

@@ -1,5 +1,5 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { SheetView, SHOWN } from './solver';
 
 const PER_LINE = 4;
@@ -29,9 +29,22 @@ function findings({ part, low, high, trial, pair }: SheetView): string[] {
   return [tried, pair ? `pair ${pair[1]} / ${pair[0]} = ${pair[1] / pair[0]}` : ' '];
 }
 
+/** The numbers being looked at, or else the whole row. */
+function focus({ row, started, done, index, divisorIndex }: SheetView, input: string): Focus | undefined {
+  if (!started || done) return undefined;
+  if (index < 0) return { ranges: [line(input, row)] };
+  const number = (start: number) => {
+    const word = /\S+/y;
+    word.lastIndex = start;
+    word.test(input);
+    return [start, word.lastIndex] as const;
+  };
+  return { ranges: [divisorIndex, index].filter((i) => i >= 0).map(number) };
+}
+
 export function draw(view: SheetView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { part, row, rows, n, cells, from, sorted, total, done, index } = view;
+  if (!view) return { panels: [{ text: '' }] };
+  const { part, row, rows, n, cells, from, sorted, total, done } = view;
   const range = `${from + 1}-${from + cells.length} of ${n}`;
   const text = [
     done ? `all ${rows} rows done` : `row ${row + 1} of ${rows}`,
@@ -41,5 +54,6 @@ export function draw(view: SheetView | undefined, input: string): Frame {
     `total ${total}`,
   ];
   const label = part === 1 ? '* read  < low  > high' : '/ divisor  ? tried';
-  return { panels: [{ label, text: text.join('\n'), fit: text.length }], input: drawContext(input, index) };
+  const panel = { label, text: text.join('\n'), fit: text.length };
+  return { panels: [panel], focus: focus(view, input) };
 }
