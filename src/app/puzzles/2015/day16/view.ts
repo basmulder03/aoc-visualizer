@@ -1,10 +1,21 @@
-import { Frame } from '../../puzzle';
+import { line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { AuntView, NAMES, relation, TARGET } from './solver';
 
 const NAME = 11;
 
+/** The property being checked, or else the whole line of the Sue. */
+function focus({ index, checking }: AuntView, input: string): Focus {
+  const [start, end] = line(input, index);
+  if (checking === undefined) return { ranges: [[start, end]] };
+  // The solver only accepts known names, so none needs escaping.
+  const pair = new RegExp(`\\b${checking}:\\s+-?\\d+`).exec(input.slice(start, end))!;
+  const from = start + pair.index;
+  return { ranges: [[from, from + pair[0].length]] };
+}
+
 /** One row per target property, always all ten, so the panel keeps its height. */
-export function draw(view: AuntView | undefined): Frame {
+export function draw(view: AuntView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, sue, listed, verdicts, eliminated, total, found } = view;
   const rows = NAMES.map((name) => {
@@ -21,6 +32,6 @@ export function draw(view: AuntView | undefined): Frame {
   ];
   return {
     panels: [{ label: 'the Sues', text: text.join('\n'), fit: text.length }],
-    input: `${total} Sues`,
+    focus: focus(view, input),
   };
 }

@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { BoxView } from './solver';
 
@@ -41,8 +42,8 @@ function notes({ part, size, faces, smallest, added }: BoxView): string[] {
   return rows;
 }
 
-export function draw(view: BoxView | undefined): Frame {
-  const { index = -1, count = 0, size, added, total = 0, part = 1 } = view ?? {};
+export function draw(view: BoxView | undefined, input: string): Frame {
+  const { index = -1, count = 0, size, added, total = 0, part = 1, row } = view ?? {};
   const name = size?.join('x');
   const title = size
     ? `box ${index + 1} of ${count}: ${name}`
@@ -55,6 +56,7 @@ export function draw(view: BoxView | undefined): Frame {
   const goods = part === 1 ? 'paper' : 'ribbon';
   return {
     panels: [{ text: [title, ...rows, `${goods} total ${total}${gain}`].join('\n') }],
-    input: name ?? `${count} boxes`,
+    input: name ? undefined : `${count} boxes`,
+    focus: row === undefined ? undefined : { ranges: [line(input, row)] },
   };
 }

@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { CircuitView, SHOWN } from './solver';
 
@@ -21,7 +22,7 @@ function rule(operation: string): string {
   return `${' '.repeat(NAME)}${`${'-'.repeat((17 - name.length) >> 1)}${name}`.padEnd(17, '-')}`;
 }
 
-export function draw(view: CircuitView | undefined): Frame {
+export function draw(view: CircuitView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, run, solved, wires, gate, depth, stack } = view;
   const [x, y] = gate?.inputs ?? [];
@@ -42,6 +43,12 @@ export function draw(view: CircuitView | undefined): Frame {
   ];
   return {
     panels: [{ label: 'signals in binary and decimal', text: text.join('\n') }],
-    input: gate?.text ?? `${wires} gates`,
+    // The gate that replaces wire b in part 2 is not in the input.
+    input: !gate ? `${wires} gates` : gate.row === undefined ? gate.text : undefined,
+    // Wires are visited in the order they are needed, not the order of the lines.
+    focus:
+      gate?.row === undefined || view.done
+        ? undefined
+        : { ranges: [line(input, gate.row)], dim: false },
   };
 }

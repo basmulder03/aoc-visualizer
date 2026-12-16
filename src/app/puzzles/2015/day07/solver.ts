@@ -25,10 +25,14 @@ export interface CircuitView {
     text: string;
     inputs: { name: string | number; signal?: number }[];
     signal?: number;
+    /** Its line of the input, counted from 0 without the blank ones. Absent once replaced. */
+    row?: number;
   };
   depth: number;
   /** At most `SHOWN` wires, the top of the stack first. */
   stack: string[];
+  /** Set once wire a has its final signal. */
+  done?: boolean;
 }
 
 const LINE = /^(?:(NOT) (\w+)|(\w+)(?: (AND|OR|LSHIFT|RSHIFT) (\w+))?) -> ([a-z]+)$/;
@@ -80,6 +84,8 @@ export function circuit(part: Part): Solver<CircuitView> {
     const gates = parse(input);
     if (!gates.has('a')) throw new Error('No gate drives wire "a", the one asked for');
     const signals = new Map<string, number>();
+    // Every line that is not blank is one gate, so they are in the order of the map.
+    const rows = new Map([...gates.keys()].map((wire, row) => [wire, row]));
     // A stack of our own: a long chain of wires would overflow recursion.
     const stack: string[] = [];
     const waiting = new Set<string>();
@@ -109,6 +115,7 @@ export function circuit(part: Part): Solver<CircuitView> {
               signal: typeof name === 'number' ? name : signals.get(name),
             })),
             signal: signals.get(wire!),
+            row: rows.get(wire!),
           },
           depth: stack.length,
           stack: stack.slice(-SHOWN).reverse(),
@@ -154,6 +161,7 @@ export function circuit(part: Part): Solver<CircuitView> {
     if (part === 2) {
       const a = signals.get('a')!;
       gates.set('b', { op: 'SET', inputs: [a], text: `${a} -> b` });
+      rows.delete('b');
       const override = at('override', 'b');
       // The new gate has not run yet: b still holds its signal from run 1.
       override.view.gate!.signal = undefined;
@@ -161,7 +169,9 @@ export function circuit(part: Part): Solver<CircuitView> {
       run = 2;
       yield* evaluate();
     }
-    yield at('done', 'a');
+    const done = at('done', 'a');
+    done.view.done = true;
+    yield done;
     return signals.get('a')!;
   };
 }

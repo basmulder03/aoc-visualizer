@@ -17,16 +17,19 @@ export interface BoxView {
   /** What the box adds to the total, once added. */
   added?: number;
   total: number;
+  /** Which line of the input the box is on, counted from 0 without the blank ones. */
+  row?: number;
 }
 
 const LINE = /^(\d+)x(\d+)x(\d+)$/;
 
 /** Lines that are not box dimensions, such as blank ones, are skipped. */
-export function parse(input: string): { size: Triple; text: string }[] {
-  return input.split('\n').flatMap((line) => {
+export function parse(input: string): { size: Triple; text: string; row: number }[] {
+  const lines = input.split('\n').filter((line) => line.trim());
+  return lines.flatMap((line, row) => {
     const text = line.trim();
     const match = LINE.exec(text);
-    return match ? { size: [+match[1], +match[2], +match[3]] as const, text } : [];
+    return match ? { size: [+match[1], +match[2], +match[3]] as const, text, row } : [];
   });
 }
 
@@ -42,7 +45,7 @@ export function wrap(part: Part): Solver<BoxView> {
       if (boxes[index]) vars['box'] = boxes[index].text;
       if (faces) vars[part === 1 ? 'areas' : 'perimeters'] = faces.join(', ');
       if (faces && smallest !== undefined) vars['smallest'] = faces[smallest];
-      const view: BoxView = { kind: 'box', part, index, count: boxes.length, total, ...current };
+      const view: BoxView = { kind: 'box', part, index, count: boxes.length, total, ...current, row: boxes[index]?.row };
       return { line, vars, view };
     };
 

@@ -43,6 +43,10 @@ export function draw(view: LiteralView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ text: text.join('\n') }],
-    input: current ? shown.trim() : `${count} lines`,
+    input: current ? undefined : `${count} lines`,
+    // The characters just read, or else the whole literal.
+    focus: current
+      ? { ranges: [at < 0 ? [start, end] : [start + at, start + at + size]] }
+      : undefined,
   };
 }

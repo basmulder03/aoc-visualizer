@@ -34,6 +34,20 @@ describe('2015 day 5 view', () => {
     expect(last(2, 'xyx', 'around')).toContain(' xyx\n ^ ^\n');
   });
 
+  it('highlights the string, then the letters being looked at', () => {
+    const input = '\n  abxab \r\n';
+    const seen = [...judge(2)(input)].map(({ line, view }) => {
+      const { focus } = draw(view, input);
+      const letters = focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : [];
+      return `${line} ${letters.join('')}`;
+    });
+    expect(seen.slice(0, 4)).toEqual(['start ', 'read abxab', 'reset abxab', 'letter a']);
+    expect(seen).toContain('remember ab');
+    expect(seen).toContain('twice abab');
+    expect(seen).toContain('check abxab');
+    expect(seen.at(-1)).toBe('done ');
+  });
+
   it('scrolls a long string with the cursor', () => {
     const input = `${'a'.repeat(500)}z${'b'.repeat(500)}`;
     const step = [...judge(1)(input)].find(({ view }) => view.at === 500)!;
