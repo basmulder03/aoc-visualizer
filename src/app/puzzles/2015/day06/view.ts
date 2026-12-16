@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { apply, Instruction, LightsView, parse, SIZE } from './solver';
 
@@ -119,7 +120,8 @@ export function draw(view: LightsView | undefined, input: string, previous?: Fra
       height: PIXELS,
       pixels: paint(memo.grid, part, current),
     },
-    input: current?.text ?? `${instructions.length} instructions`,
+    input: current ? undefined : `${instructions.length} instructions`,
+    focus: current && { ranges: [line(input, current.line)] },
     memo,
   };
 }

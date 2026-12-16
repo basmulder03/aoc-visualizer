@@ -7,6 +7,8 @@ export interface FloorView {
   index: number;
   /** Set on the step that moves the lift: 1 up, -1 down. */
   moving?: 1 | -1;
+  /** Set once all the instructions have been followed. */
+  done?: boolean;
 }
 
 /** Relative playing time of a line, 1 if not listed. A loop iteration should average about 1. */
@@ -22,11 +24,11 @@ export function ride(stopAtBasement: boolean): Solver<FloorView> {
     let position = 0;
     let index = -1;
     let instruction = '';
-    const at = (line: string, moving?: 1 | -1): Step<FloorView> => ({
+    const at = (line: string, moving?: 1 | -1, done?: boolean): Step<FloorView> => ({
       line,
       weight: WEIGHTS[line],
       vars: position ? { floor, position, instruction } : { floor },
-      view: { kind: 'floor', floor, index, moving },
+      view: { kind: 'floor', floor, index, moving, done },
     });
 
     yield at('start');
@@ -52,7 +54,7 @@ export function ride(stopAtBasement: boolean): Solver<FloorView> {
         }
       }
     }
-    yield at(stopAtBasement ? 'returnNever' : 'returnFloor');
+    yield at(stopAtBasement ? 'returnNever' : 'returnFloor', undefined, true);
     return stopAtBasement ? null : floor;
   };
 }

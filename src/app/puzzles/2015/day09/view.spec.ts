@@ -5,7 +5,7 @@ import { draw } from './view';
 
 /** The picture after each step of a run. */
 const play = (part: Part, input: string) =>
-  [...routes(part)(input)].map(({ line, view }) => ({ line, text: draw(view).panels[0].text }));
+  [...routes(part)(input)].map(({ line, view }) => ({ line, text: draw(view, input).panels[0].text }));
 
 describe('2015 day 9 view', () => {
   it('shows the route being extended and whether it is kept', () => {
@@ -13,6 +13,19 @@ describe('2015 day 9 view', () => {
     expect(steps[1].text).toContain('to   A Ash                   ?\nfrom B Birch                 ?');
     expect(steps[1].text).toContain('B, then B to A\n0 + 5 = 5\nfirst one');
     expect(steps[2].text).toContain('0 + 5 = 5\nkept');
+  });
+
+  it('highlights the line with the distance being read', () => {
+    const input = '\n  Ash to Birch = 5\n\nAsh   to Cedar = 1\n  \n  Birch to Cedar = 2\n';
+    const seen = [...routes(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : undefined;
+    });
+    expect(seen[0]).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(
+      new Set(['  Ash to Birch = 5', 'Ash   to Cedar = 1', '  Birch to Cedar = 2']),
+    );
   });
 
   it('ends with the route in visiting order', () => {

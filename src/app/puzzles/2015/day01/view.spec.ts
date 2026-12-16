@@ -52,10 +52,15 @@ describe('2015 day 1 lift arrows', () => {
     expect(changes).toEqual(['^', 'v']);
   });
 
-  it('gives the instructions as the input, not as part of the animation', () => {
-    const frame = play('(()', 0).at(-1)!;
-    expect(frame.panels).toHaveLength(1);
-    expect(frame.input).toBe('(()\n  ^');
+  it('highlights the current instruction in the input', () => {
+    const input = '\n  ( x\n\n )\n';
+    const frames = play(input, 0);
+    const seen = frames.map(({ focus }) =>
+      focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '',
+    );
+    expect(seen).toEqual(['', '(', '(', '(', ')', ')', ')', '']);
+    expect(frames.at(-1)!.panels).toHaveLength(1);
+    expect(frames.at(-1)!.input).toBeUndefined();
   });
 
   it('keeps every row of the shaft equally wide', () => {

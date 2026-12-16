@@ -20,10 +20,24 @@ describe('2015 day 6 view', () => {
     const reading = draw(steps[1].view, input);
     expect(colour(reading, 100, 100)).toEqual(PINK);
     expect(colour(reading, 200, 200)).toEqual(OFF);
-    expect(reading.input).toBe(input);
+    expect(reading.input).toBeUndefined();
     const done = draw(steps.at(-1)!.view, input, reading);
     expect(colour(done, 100, 100)).toEqual(ON);
     expect(colour(done, 300, 300)).toEqual(OFF);
+  });
+
+  it('highlights the line of the current instruction', () => {
+    const input = '\n  turn on 0,0 through 1,1\n\nnot one\n  \n toggle 2,2 through 3,3\n';
+    const seen = [...lights(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : undefined;
+    });
+    expect(seen[0]).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect([...new Set(seen.slice(1, -1))]).toEqual([
+      '  turn on 0,0 through 1,1',
+      ' toggle 2,2 through 3,3',
+    ]);
   });
 
   // Enough instructions to go back past several saved grids.

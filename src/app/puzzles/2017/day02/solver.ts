@@ -26,8 +26,11 @@ export interface SheetView {
   pair?: readonly [number, number];
   total: number;
   done: boolean;
-  /** Where in the input the number at `at` is, -1 if none. */
+  /** False only before the first row. */
+  started: boolean;
+  /** Where in the input the numbers at `at` and `divisor` are, -1 if none. */
   index: number;
+  divisorIndex: number;
 }
 
 interface Cell {
@@ -72,7 +75,7 @@ export function checksum(part: Part): Solver<SheetView> {
       page = cells.slice(from, from + SHOWN).map((c) => c.value);
     };
     const step = (line: string): Step<SheetView> => {
-      const { at, low, high, trial, pair } = now;
+      const { at, divisor, low, high, trial, pair } = now;
       const vars: Step['vars'] = { row: row + 1, total };
       if (at !== undefined && part === 1) vars['x'] = cells[at].value;
       if (low !== undefined) Object.assign(vars, { low, high });
@@ -89,7 +92,9 @@ export function checksum(part: Part): Solver<SheetView> {
         ...now,
         total,
         done: line === 'done',
+        started: line !== 'start',
         index: at === undefined ? -1 : cells[at].index,
+        divisorIndex: divisor === undefined ? -1 : cells[divisor].index,
       };
       return { line, vars, view };
     };

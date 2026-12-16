@@ -173,7 +173,7 @@ describe('App', () => {
   it('shows the input being read in its own panel, apart from the animation', async () => {
     const { page, text } = await render();
     expect(text('.input h3')).toBe('Input');
-    expect(text('.input pre')).toBeTruthy();
+    expect(text('.input li')).toBeTruthy();
     expect(page.querySelector('.input .edit')).not.toBeNull();
     expect(page.querySelector('.input .source')).not.toBeNull();
     expect(page.querySelectorAll('.stage pre')).toHaveLength(1);

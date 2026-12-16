@@ -1,4 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
+import { char } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { FloorView } from './solver';
 
@@ -46,7 +46,7 @@ export function draw(
 
   return {
     panels: [{ text: drawLift(floor, bottom, arrow) }],
-    input: drawContext(input, index),
+    focus: index < 0 || view?.done ? undefined : { ranges: [char(input, index)] },
     memo: { bottom, heading, extreme } satisfies Memo,
   };
 }

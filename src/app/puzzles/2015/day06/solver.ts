@@ -11,7 +11,8 @@ export interface Instruction {
   top: number;
   right: number;
   bottom: number;
-  text: string;
+  /** Which line of the input it is on, counted from 0 without the blank ones. */
+  line: number;
 }
 
 export interface LightsView {
@@ -26,7 +27,8 @@ const LINE = /^(turn on|turn off|toggle) (-?\d+),(-?\d+) through (-?\d+),(-?\d+)
 
 /** Lines that are not instructions are skipped, coordinates are clamped to the grid. */
 export function parse(input: string): Instruction[] {
-  return input.split('\n').flatMap((line) => {
+  const lines = input.split('\n').filter((line) => line.trim());
+  return lines.flatMap((line, n) => {
     const text = line.trim();
     const match = LINE.exec(text);
     if (!match) return [];
@@ -38,6 +40,7 @@ export function parse(input: string): Instruction[] {
       right: Math.max(x1, x2),
       bottom: Math.max(y1, y2),
       text,
+      line: n,
     };
   });
 }

@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { letter, RouteView } from './solver';
 
@@ -7,9 +8,19 @@ const NAME = 12;
 const clip = (name: string) =>
   name.length > NAME ? `${name.slice(0, NAME - 1)}…` : name;
 
+/** The line of the input giving the distance between cities `a` and `b`. */
+function distanceLine(input: string, a: string, b: string) {
+  const lines = input.split('\n').filter((text) => text.trim());
+  const n = lines.findIndex((text) => {
+    const [from, , to] = text.trim().split(/\s+/);
+    return (from === a && to === b) || (from === b && to === a);
+  });
+  return line(input, n);
+}
+
 const path = (route: number[]) => route.map(letter).join('-');
 
-export function draw(view: RouteView | undefined): Frame {
+export function draw(view: RouteView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, cities, number, sets, set, best, trying, answer } = view;
   const kind = part === 1 ? 'shortest' : 'longest';
@@ -54,9 +65,8 @@ export function draw(view: RouteView | undefined): Frame {
     '',
     ...below,
   ];
-  const leg = trying && `${cities[trying.p]} to ${cities[trying.c]} = ${trying.leg}`;
   return {
     panels: [{ label: `${kind} route through the set, ending at each city`, text: text.join('\n'), fit: text.length }],
-    input: leg ?? `${cities.length} cities`,
+    focus: trying && { ranges: [distanceLine(input, cities[trying.p], cities[trying.c])] },
   };
 }
