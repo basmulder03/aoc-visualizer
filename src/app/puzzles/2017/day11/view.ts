@@ -1,11 +1,10 @@
-import { drawContext } from '../../../shared/renderers/input-context';
 import { Frame } from '../../puzzle';
 import { HexView, Spot } from './solver';
 
 /** The map of the walk: `.` walked over, `S` start, `F` furthest, `@` here. */
 export function draw(view: HexView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { part, number, count, token, distance, furthest, far } = view;
+  if (!view) return { panels: [{ text: '' }] };
+  const { part, number, count, token, distance, furthest, far, index } = view;
   const map = [...view.map];
   const put = ([x, y]: Spot, c: string) => (map[y] = map[y].slice(0, x) + c + map[y].slice(x + 1));
   // Later ones cover earlier ones.
@@ -23,6 +22,6 @@ export function draw(view: HexView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: 'the walk, north up', text: lines.join('\n'), fit: lines.length }],
-    input: drawContext(input, view.index),
+    focus: index < 0 ? undefined : { ranges: [[index, index + token.length]] },
   };
 }

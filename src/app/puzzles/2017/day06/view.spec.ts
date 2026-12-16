@@ -26,4 +26,14 @@ describe('2017 day 6 view', () => {
       if (++drawn === 80) break;
     }
   });
+
+  it('highlights the picked count, or all while recording', () => {
+    const input = '0 12\t3\n';
+    const seen = [...reallocation(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen.slice(0, 5)).toEqual(['', 'all', '12', '12', '12']);
+    expect(seen.at(-1)).toBe('');
+  });
 });

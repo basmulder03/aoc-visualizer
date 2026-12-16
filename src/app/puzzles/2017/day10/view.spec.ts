@@ -25,4 +25,16 @@ describe('2017 day 10 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });
+
+  it.each([
+    [1, ['', '12', '3', '']],
+    [2, ['all', '', '1', '2', ',', ' ', '3', '', 'all', '']],
+  ] as const)('highlights the length being used in part %i', (part, expected) => {
+    const input = 'size: 64\n  12, 3\nsuffix: 1';
+    const seen = [...knot(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen.filter((text, i) => text !== seen[i - 1])).toEqual(expected);
+  });
 });
