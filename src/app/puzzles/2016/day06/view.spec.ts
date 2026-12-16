@@ -39,6 +39,19 @@ describe('2016 day 6 view', () => {
     }
   });
 
+  it.each([
+    [1, ['', ' ab', 'cb ', 'all', 'all', '']],
+    [2, ['', ' ab', 'cb ', 'all', 'all', '']],
+  ] as const)('highlights the line tallied, then everything in part %i', (part, expected) => {
+    const input = '\n ab\n\ncb \n';
+    const seen = [...columns(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(seen).toEqual(expected);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });

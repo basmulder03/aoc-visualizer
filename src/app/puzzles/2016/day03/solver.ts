@@ -22,8 +22,10 @@ export interface TrianglesView {
   /** Triples checked and how many of them can be triangles. */
   checked: number;
   count: number;
-  /** Index in the input of the current triple's first number, -1 before the first. */
+  /** Index in the input of the current block's or triple's first number, -1 before the first. */
   index: number;
+  /** Set on the closing step, when nothing of the input is in use. */
+  done?: boolean;
 }
 
 /** The lines of numbers, blank ones left out. */
@@ -64,6 +66,7 @@ export function triangles(part: Part): Solver<TrianglesView> {
       const view: TrianglesView = {
         kind: 'triangles', part, rows: lines.slice(first, first + 3).map((l) => l.sides),
         first: first + 1, lines: lines.length, pick, checked, count, index,
+        done: name === 'done' || undefined,
       };
       return { line: name, weight, vars, view };
     };
@@ -74,6 +77,7 @@ export function triangles(part: Part): Solver<TrianglesView> {
       const rows = lines.slice(block, block + 3);
       if (part === 2) {
         pick = -1;
+        index = rows[0].at[0];
         yield at('block');
       }
       for (let i = 0; i < rows.length; i++) {

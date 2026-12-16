@@ -1,4 +1,3 @@
-import { drawContext } from '../../../shared/renderers/input-context';
 import { Frame } from '../../puzzle';
 import { AddressView } from './solver';
 
@@ -20,8 +19,8 @@ function address(text: string, window: number, size: number): string[] {
 }
 
 export function draw(view: AddressView | undefined, input: string): Frame {
-  if (!view?.address) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { part, number, addresses, window, outside, inside, good, count } = view;
+  if (!view?.address) return { panels: [{ text: '' }] };
+  const { part, number, addresses, window, outside, inside, good, count, done } = view;
   const { at, length } = view.address;
   const size = part === 1 ? 4 : 3;
   const found = (patterns: readonly string[]) => patterns.join(' ') || 'nothing yet';
@@ -40,6 +39,9 @@ export function draw(view: AddressView | undefined, input: string): Frame {
     panels: [
       { label: `address ${number} of ${addresses}`, text: lines.join('\n'), fit: lines.length },
     ],
-    input: drawContext(input, at + Math.max(0, window)),
+    // The window, or else the whole address.
+    focus: done
+      ? undefined
+      : { ranges: [window < 0 ? [at, at + length] : [at + window, at + window + size]] },
   };
 }

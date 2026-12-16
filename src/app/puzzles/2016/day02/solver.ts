@@ -43,6 +43,8 @@ export interface KeypadView {
   blocked: boolean;
   /** Index in the input of the current move, -1 before the first. */
   index: number;
+  /** Set on the closing step, when nothing of the input is in use. */
+  done?: boolean;
 }
 
 /** The lines of moves, blank ones left out, with where each starts in the input. */
@@ -77,6 +79,7 @@ export function press(part: Part): Solver<KeypadView> {
       if (move) vars['move'] = input[index];
       const view: KeypadView = {
         kind: 'keypad', part, key, code, line, lines: lines.length, move, blocked, index,
+        done: name === 'done' || undefined,
       };
       return { line: name, weight, vars, view };
     };

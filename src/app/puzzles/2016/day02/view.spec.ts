@@ -15,13 +15,26 @@ describe('2016 day 2 view', () => {
     const frame = frames(1, 'U\nLL').at(-2)!;
     expect(frame.panels[0].label).toBe('line 2 of 2, move 2');
     expect(frame.panels[1].text).toBe('21');
-    expect(frame.input).toBe('U LL\n   ^');
+    expect(frame.focus).toEqual({ ranges: [[2, 4]] });
   });
 
   it('keeps a long code narrow and short', () => {
     const rows = frames(1, 'U\n'.repeat(500)).at(-1)!.panels[1].text.split('\n');
     expect(rows).toHaveLength(4);
     expect(Math.max(...rows.map((row) => row.length))).toBe(20);
+  });
+
+  it.each([
+    [1, ['', '  UL ', 'U', 'L', '  UL ', 'R', 'R', 'R', '']],
+    [2, ['', '  UL ', 'U', 'L', '  UL ', 'R', 'R', 'R', '']],
+  ] as const)('highlights the line or the move in part %i', (part, expected) => {
+    const input = '\n  UL \n\nR\n';
+    const seen = [...press(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(seen).toEqual(expected);
   });
 
   it('draws the start before the first step', () => {

@@ -33,6 +33,19 @@ describe('2016 day 7 view', () => {
     }
   });
 
+  it.each([
+    [1, ['', 'abba', 'abba', 'abba', 'abba', 'abba', '']],
+    [2, ['', 'abba', 'abb', 'bba', 'abba', '']],
+  ] as const)('highlights the address or the window in part %i', (part, expected) => {
+    const input = '\n  abba \n';
+    const seen = [...addresses(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(seen).toEqual(expected);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });

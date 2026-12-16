@@ -1,10 +1,17 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { char, line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { keypad, KeypadView } from './solver';
 
 /** Keys of the code shown on one row, and the most rows kept in sight. */
 const ROW = 20;
 const ROWS = 4;
+
+/** The current move, or else the whole line: as it starts and as its key is pressed. */
+function focus(view: KeypadView | undefined, input: string): Focus | undefined {
+  if (!view?.line || view.done) return undefined;
+  const whole = !view.move || view.code.length === view.line;
+  return { ranges: [whole ? line(input, view.line - 1) : char(input, view.index)] };
+}
 
 export function draw(view: KeypadView | undefined, input: string): Frame {
   const { size, keys } = keypad(view?.part ?? 1);
@@ -26,6 +33,6 @@ export function draw(view: KeypadView | undefined, input: string): Frame {
       { label, text: pad.join('\n'), fit: size },
       { label: 'code', text: rows.slice(-ROWS).join('\n') },
     ],
-    input: drawContext(input, view?.index ?? -1),
+    focus: focus(view, input),
   };
 }

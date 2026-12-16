@@ -27,6 +27,8 @@ export interface RoomsView {
   /** Part 1's running sum, and the number of real rooms so far. */
   total: number;
   found: number;
+  /** Set on the closing step, when nothing of the input is in use. */
+  done?: boolean;
 }
 
 /** The rooms, blank lines left out. */
@@ -77,6 +79,7 @@ export function rooms(part: Part): Solver<RoomsView> {
       if (room) vars['sector'] = room.sector;
       const view: RoomsView = {
         kind: 'rooms', part, room, number, rooms: all.length, tally, real, plain, total, found,
+        done: (line === 'done' || line === 'none') || undefined,
       };
       return { line, weight, vars, view };
     };
