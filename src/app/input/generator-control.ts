@@ -25,6 +25,9 @@ export const GENERATE_WORKER = new InjectionToken<() => GenerateWorker>('GENERAT
 
 const DEFAULT_SEED = 1;
 
+/** A generated input and what it was asked for; `confirmed` if it may replace the user's own. */
+export type Made = Pick<GenerateRequest, 'year' | 'day' | 'part'> & { input: string; confirmed?: true };
+
 /** Makes an input with the answer the visitor wants, for days that have a generator. */
 @Component({
   selector: 'app-generator-control',
@@ -37,7 +40,7 @@ export class GeneratorControl {
   /** Whether the input in use is the user's own, which is only replaced if they agree. */
   readonly own = input.required<boolean>();
   readonly loading = input.required<boolean>();
-  readonly generated = output<string>();
+  readonly generated = output<Made>();
 
   private readonly makeWorker = inject(GENERATE_WORKER);
   private worker?: GenerateWorker;
@@ -50,7 +53,7 @@ export class GeneratorControl {
   protected readonly running = signal(false);
   protected readonly error = signal('');
   /** A generated input waiting for the user to agree to replace theirs. */
-  protected readonly waiting = signal<string | undefined>(undefined);
+  protected readonly waiting = signal<Made | undefined>(undefined);
 
   constructor() {
     // What was asked for one day or part must not arrive on another.
@@ -70,9 +73,6 @@ export class GeneratorControl {
     this.cancel();
     this.running.set(true);
     const worker = (this.worker = this.makeWorker());
-    worker.onmessage = ({ data }: MessageEvent<Generated>) => this.receive(data);
-    worker.onerror = () =>
-      this.receive({ error: 'The generator failed to run.', kind: 'unsupported' });
     const { year, day } = this.puzzle();
     const request: GenerateRequest = {
       year,
@@ -81,6 +81,9 @@ export class GeneratorControl {
       values: this.values(),
       seed: this.seed(),
     };
+    worker.onmessage = ({ data }: MessageEvent<Generated>) => this.receive(data, request);
+    worker.onerror = () =>
+      this.receive({ error: 'The generator failed to run.', kind: 'unsupported' }, request);
     worker.postMessage(request);
   }
 
@@ -93,15 +96,15 @@ export class GeneratorControl {
     this.waiting.set(undefined);
   }
 
-  protected replace(input: string): void {
+  protected replace(made: Made): void {
     this.waiting.set(undefined);
-    this.generated.emit(input);
+    this.generated.emit({ ...made, confirmed: true });
   }
 
-  private receive(result: Generated): void {
+  private receive(result: Generated, { year, day, part }: GenerateRequest): void {
     this.cancel();
     if ('error' in result) this.error.set(result.error);
-    else if (this.own()) this.waiting.set(result.input);
-    else this.generated.emit(result.input);
+    else if (this.own()) this.waiting.set({ year, day, part, input: result.input });
+    else this.generated.emit({ year, day, part, input: result.input });
   }
 }

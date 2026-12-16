@@ -12,7 +12,7 @@ import {
 import { toLf } from '../player/input-store';
 import { Focus, Part, Puzzle } from '../puzzles/puzzle';
 import { Display, displays, loadDisplay, saveDisplay } from './display-store';
-import { GeneratorControl } from './generator-control';
+import { GeneratorControl, Made } from './generator-control';
 import { InputView } from './input-view';
 import { Wheel } from './wheel';
 
@@ -38,6 +38,7 @@ export class InputBox {
   readonly focus = input<Focus>();
   /** New input to use, or `null` for the example. */
   readonly used = output<string | null>();
+  readonly made = output<Made>();
 
   protected readonly displays = displays;
   protected readonly display = signal(loadDisplay());

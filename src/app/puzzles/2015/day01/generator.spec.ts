@@ -23,22 +23,14 @@ describe('2015 day 1 generator', () => {
   });
 
   it.each([
-    [0, 2], [1, 1], [-1, 1], [12, 100], [-7, 99], [50, 50], [-50, 50], [20_000, 20_000],
-  ])('part 1 ends on floor %i after %i instructions', (floor, size) => {
+    [1, 0, 2], [1, 1, 1], [1, -1, 1], [1, 12, 100], [1, -7, 99], [1, 50, 50], [1, -50, 50],
+    [1, 20_000, 20_000], [2, 1, 1], [2, 1, 100], [2, 3, 3], [2, 25, 100], [2, 99, 100],
+    [2, 19_999, 20_000],
+  ] as const)('part %i gives %i with %i instructions', (part, wanted, size) => {
     for (const seed of [0, 1, 2, 3, 4294967295]) {
-      const input = make(1, { floor, size }, seed);
+      const input = make(part, { floor: wanted, position: wanted, size }, seed);
       expect(input).toHaveLength(size);
-      expect(solve(1, input)).toBe(floor);
-    }
-  });
-
-  it.each([
-    [1, 1], [1, 100], [3, 3], [25, 100], [99, 100], [19_999, 20_000],
-  ])('part 2 first reaches the basement at %i of %i', (position, size) => {
-    for (const seed of [0, 1, 2, 3, 4294967295]) {
-      const input = make(2, { position, size }, seed);
-      expect(input).toHaveLength(size);
-      expect(solve(2, input)).toBe(position);
+      expect(solve(part, input)).toBe(wanted);
     }
   });
 

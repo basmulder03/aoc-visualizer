@@ -22,9 +22,9 @@
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
-  @if (waiting(); as input) {
+  @if (waiting(); as made) {
     <p role="alert">This will replace your own input.
-      <button type="button" class="replace" [disabled]="loading()" (click)="replace(input)">
+      <button type="button" class="replace" [disabled]="loading()" (click)="replace(made)">
         Replace it
       </button>
       <button type="button" class="keep" (click)="cancel()">Keep mine</button>

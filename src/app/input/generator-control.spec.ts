@@ -10,7 +10,7 @@ describe('GeneratorControl', () => {
   async function render() {
     const player = fakeWorker();
     /** Workers that answer only when the test says so. */
-    const workers: { answer: () => Promise<void>; terminate: ReturnType<typeof vi.fn> }[] = [];
+    const workers: { answer: (before?: () => void) => Promise<void>; terminate: ReturnType<typeof vi.fn> }[] = [];
     const makeWorker = (): GenerateWorker => {
       const terminate = vi.fn();
       const worker: GenerateWorker = {
@@ -18,8 +18,9 @@ describe('GeneratorControl', () => {
         onerror: null,
         terminate,
         postMessage: (request: Parameters<typeof generate>[0]) => {
-          const answer = async () => {
+          const answer = async (before?: () => void) => {
             const data = await generate(request);
+            before?.();
             worker.onmessage!.call(null as never, { data } as MessageEvent);
           };
           workers.push({ answer, terminate });
@@ -46,8 +47,8 @@ describe('GeneratorControl', () => {
       page.querySelector<HTMLElement>(selector)!.click();
       await settle();
     };
-    const answer = async () => {
-      await workers.at(-1)!.answer();
+    const answer = async (before?: () => void) => {
+      await workers.at(-1)!.answer(before);
       await settle();
     };
     const type = (name: string, value: string) => {
@@ -97,6 +98,18 @@ describe('GeneratorControl', () => {
     await answer();
     expect(text('app-generator-control .error')).toBeTruthy();
     expect(text('.source')).toBe('Using our example.');
+  });
+
+  it('drops an answer for another part, or over input stored meanwhile', async () => {
+    const { page, click, answer, text } = await render();
+    const switchPart = () => page.querySelector<HTMLElement>('.part input[value="2"]')!.click();
+    await click('.generate');
+    await answer(switchPart); // Before the view has caught up.
+    expect(text('.source')).toBe('Using our example.');
+
+    await click('.generate');
+    await answer(() => localStorage.setItem('aoc-input:2015-1', '(('));
+    expect(localStorage.getItem('aoc-input:2015-1')).toBe('((');
   });
 
   it('terminates the worker on cancel and on changing part', async () => {
