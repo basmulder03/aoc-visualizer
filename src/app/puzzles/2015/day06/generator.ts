@@ -164,6 +164,15 @@ export const generator: InputGenerator = {
   generate(part, values, seed) {
     for (const { name, label, min, max } of fields[part]) {
       const value = values[name];
+      if (Number.isInteger(value) && name === 'total' && value < 0) {
+        return { error: 'Not possible: the total cannot be negative.', kind: 'impossible' };
+      }
+      if (Number.isInteger(value) && name === 'total' && value > max) {
+        if (part === 1) {
+          return { error: `Not possible: the grid only has ${AREA} lights.`, kind: 'impossible' };
+        }
+        return { error: `Not possible with at most ${MAX_LINES} instructions.`, kind: 'unsupported' };
+      }
       if (!Number.isInteger(value) || value < min || value > max) {
         const error = `${label} must be a whole number from ${min} to ${max}.`;
         return { error, kind: 'unsupported' };
