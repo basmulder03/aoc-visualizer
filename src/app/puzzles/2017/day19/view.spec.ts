@@ -5,7 +5,7 @@ import { part1, part2 } from './pseudocode';
 import { draw } from './view';
 
 const frames = (part: Part, input: string) =>
-  [...follow(part)(input)].map(({ view }) => draw(view).panels[0].text.split('\n'));
+  [...follow(part)(input)].map(({ view }) => draw(view, input).panels[0].text.split('\n'));
 
 describe('2017 day 19 view', () => {
   it('shows the walker, the trail and the letters', () => {
@@ -24,6 +24,15 @@ describe('2017 day 19 view', () => {
       expect(new Set(all.map((r) => r.length)).size).toBe(1);
       for (const rows of all) expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(WINDOW.columns + 2);
     }
+  });
+
+  it('highlights the character under the walker', () => {
+    const input = '  |\r\n  A\n\n';
+    const seen = [...follow(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen).toEqual(['', 'A', 'A', '']);
   });
 
   it('refers to lines of the pseudocode that exist', () => {

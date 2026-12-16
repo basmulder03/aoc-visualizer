@@ -10,6 +10,8 @@ export interface TubesView {
   letters: string;
   steps: number;
   heading: string;
+  /** Row and column of the walker, absent at the start and the end. */
+  at?: readonly [row: number, column: number];
 }
 
 const HEADINGS = ['up', 'right', 'down', 'left'];
@@ -56,7 +58,10 @@ export function follow(part: Part): Solver<TubesView> {
       return {
         line,
         vars: { row: r, column: c, dir: HEADINGS[dir], steps, ...(part === 1 ? { letters } : {}) },
-        view: { part, rows, letters, steps, heading: HEADINGS[dir] },
+        view: {
+          part, rows, letters, steps, heading: HEADINGS[dir],
+          at: line === 'start' || line === 'end' ? undefined : [r, c],
+        },
       };
     };
 

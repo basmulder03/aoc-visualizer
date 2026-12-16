@@ -1,5 +1,4 @@
 import { Frame } from '../../puzzle';
-import { drawContext } from '../../../shared/renderers/input-context';
 import { PROGRAMS, PromenadeView } from './solver';
 
 export const WIDTH = 34;
@@ -51,11 +50,11 @@ function billion(view: PromenadeView): string[] {
   ];
 }
 
-export function draw(view: PromenadeView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+export function draw(view: PromenadeView | undefined): Frame {
+  if (!view) return { panels: [{ text: '' }] };
   const lines = view.part === 1 ? one(view) : billion(view);
   return {
     panels: [{ label: 'the line of programs', text: lines.join('\n'), fit: ROWS, columns: WIDTH }],
-    input: drawContext(input, view.part === 1 ? view.at : -1),
+    focus: view.used,
   };
 }

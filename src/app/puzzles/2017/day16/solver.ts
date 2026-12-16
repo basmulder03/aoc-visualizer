@@ -1,4 +1,4 @@
-import { Part, Solver, Step } from '../../puzzle';
+import { Focus, Part, Solver, Step } from '../../puzzle';
 
 /** The programs, in the order they start, the same for everybody. */
 export const PROGRAMS = 'abcdefghijklmnop';
@@ -24,9 +24,10 @@ export interface PromenadeView {
   line: string;
   /** Positions the latest move touched. */
   marks: readonly number[];
-  /** The move being made, its text, its place in the input and its number (1-based, 0 for none). */
+  /** The move being made, its text and its number (1-based, 0 for none). */
   move: string;
-  at: number;
+  /** What of the input the step uses: the moves just made, or all of them for a whole dance. */
+  used?: Focus;
   moveNo: number;
   moves: number;
   /** Dances done so far, and how many different lines have been seen. */
@@ -107,15 +108,19 @@ export function promenade(part: Part, dances: number = DANCES): Solver<Promenade
     const line = [...PROGRAMS];
     const dance = () => moves.forEach((move) => apply(line, move));
 
-    const state = { marks: [] as number[], move: '', at: -1, moveNo: 0, n: 0, repeat: -1, cycle: 0, left: 0 };
+    const state = { marks: [] as number[], move: '', span: undefined as [number, number] | undefined, moveNo: 0, n: 0, repeat: -1, cycle: 0, left: 0 };
     const seen = new Map<string, number>();
+    const used = (name: string): Focus | undefined => {
+      if (name === 'dance' || name === 'finish') return 'all';
+      return name === 'done' || !state.span ? undefined : { ranges: [state.span] };
+    };
     const step = (name: string): Step<PromenadeView> => ({
       line: name,
       vars: part === 1
         ? { line: line.join(''), move: state.moveNo }
         : { line: line.join(''), n: state.n, seen: seen.size },
       view: {
-        part, line: line.join(''), marks: state.marks, move: state.move, at: state.at, moveNo: state.moveNo,
+        part, line: line.join(''), marks: state.marks, move: state.move, used: used(name), moveNo: state.moveNo,
         moves: moves.length, dances: state.n, seen: seen.size, repeat: state.repeat, cycle: state.cycle,
         left: state.left,
       },
@@ -126,10 +131,11 @@ export function promenade(part: Part, dances: number = DANCES): Solver<Promenade
       const interval = Math.max(1, Math.ceil((moves.length - SHOWN) / BATCHES));
       let i = 0;
       while (i < moves.length) {
+        const from = i;
         const to = i < SHOWN ? i + 1 : Math.min(moves.length, i + interval);
         while (i < to) apply(line, moves[i++]);
         const last = moves[i - 1];
-        Object.assign(state, { marks: touched(line, last), move: texts[i - 1], at: at[i - 1], moveNo: i });
+        Object.assign(state, { marks: touched(line, last), move: texts[i - 1], span: [at[from], at[i - 1] + texts[i - 1].length], moveNo: i });
         yield step(KINDS[last.kind]);
       }
       state.marks = [];

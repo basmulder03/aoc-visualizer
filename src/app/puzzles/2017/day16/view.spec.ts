@@ -4,7 +4,7 @@ import { promenade, PromenadeView } from './solver';
 import { draw, WIDTH } from './view';
 
 const frames = (part: Part, input: string, dances?: number) =>
-  [...promenade(part, dances)(input)].map(({ view }) => draw(view, input).panels[0].text.split('\n'));
+  [...promenade(part, dances)(input)].map(({ view }) => draw(view).panels[0].text.split('\n'));
 
 describe('2017 day 16 view', () => {
   it('marks the positions a move touched', () => {
@@ -33,12 +33,31 @@ describe('2017 day 16 view', () => {
     }
   });
 
-  it('points at the move in the input', () => {
-    const view = [...promenade(1)('s1,x0/1')].at(-2)!.view as PromenadeView;
-    expect(draw(view, 's1,x0/1').input).toBe('s1,x0/1\n   ^');
+  const used = (part: Part, input: string, dances?: number) =>
+    [...promenade(part, dances)(input)].map(({ line, view }) => {
+      const { focus } = draw(view);
+      if (!focus || focus === 'all') return `${line} ${focus ?? ''}`;
+      return `${line} ${focus.ranges.map((r) => input.slice(...r)).join('+')}`;
+    });
+
+  it('highlights the move being made', () => {
+    expect(used(1, ' s1, x0/1\n')).toEqual(['start ', 'spin s1', 'exchange x0/1', 'done ']);
+  });
+
+  it('highlights a batch of moves from the first to the last', () => {
+    const input = Array(1000).fill('s1').join(',');
+    // The first 24 moves go one at a time, the rest in fives.
+    expect(used(1, input)[25]).toBe('spin s1,s1,s1,s1,s1');
+  });
+
+  it('highlights all the moves for a whole dance, and nothing for the lines seen', () => {
+    const steps = used(2, 's1', 100);
+    expect(steps.slice(0, 4)).toEqual(['start ', 'check ', 'remember ', 'dance all']);
+    expect(steps).toContain('finish all');
+    expect(steps.at(-1)).toBe('done ');
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
+    expect(draw(undefined).panels).toHaveLength(1);
   });
 });
