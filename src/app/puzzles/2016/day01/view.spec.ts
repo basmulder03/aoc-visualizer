@@ -38,4 +38,13 @@ describe('2016 day 1 view', () => {
     const end = draw(steps.at(-1)!.view, input);
     expect(draw(steps[0].view, input, end).panels[0].text).not.toContain('#');
   });
+
+  it('highlights the current instruction', () => {
+    const input = 'R12,\n L3';
+    const seen = [...walk(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen.filter((text, i) => text !== seen[i - 1])).toEqual(['', 'R12', 'L3', '']);
+  });
 });

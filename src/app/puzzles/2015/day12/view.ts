@@ -5,7 +5,7 @@ const WIDTH = 44;
 
 export function draw(view: WalkView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { outline, total, visited, skipped, summary, part } = view;
+  const { outline, total, visited, skipped, summary, part, done } = view;
   const rows = outline.map(({ depth, label, text, note }, i) => {
     const key = label ? `${label}: ` : '';
     const left = `${i === outline.length - 1 && !summary ? '> ' : '  '}${' '.repeat(Math.min(depth, 6) * 2)}${key}${text}`;
@@ -19,5 +19,9 @@ export function draw(view: WalkView | undefined): Frame {
     part === 2 ? `objects skipped  ${skipped}` : ' ',
     `total  ${total}`,
   ];
-  return { panels: [{ label: 'walking the document', text: text.join('\n'), fit: text.length, columns: WIDTH }] };
+  return {
+    panels: [{ label: 'walking the document', text: text.join('\n'), fit: text.length, columns: WIDTH }],
+    // The walk is over the parsed document, which has no positions in the input.
+    focus: done ? undefined : 'all',
+  };
 }

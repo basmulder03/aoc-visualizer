@@ -20,4 +20,16 @@ describe('2016 day 9 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });
+
+  it.each([
+    [1, ['', 'a', '(3x2)\nb c d', 'e', '']],
+    [2, ['', 'a', '(3x2)', 'b', 'c', 'd', 'e', '']],
+  ] as const)('highlights what part %i reads, past whitespace', (part, expected) => {
+    const input = ' a (3x2)\nb c d\ne\n';
+    const seen = [...decompress(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen).toEqual(expected);
+  });
 });

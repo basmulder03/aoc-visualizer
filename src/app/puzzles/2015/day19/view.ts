@@ -19,7 +19,7 @@ export function wrap(molecule: string, at: number, length: number, rowCount: num
 /** The molecule wrapped, the match marked under it, and the counters. */
 export function draw(view: MedicineView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { part, molecule, at, length, rule, rules, distinct, fresh, steps, longest, done, stuck } = view;
+  const { part, molecule, at, length, rule, rules, distinct, fresh, steps, longest, done, stuck, used } = view;
   const rowCount = Math.ceil(Math.max(longest, 1) / WIDTH);
   const label = part === 1 ? 'the medicine molecule' : 'working back to e';
   const status = part === 1 ? `distinct molecules  ${distinct}` : `replacements  ${steps}`;
@@ -41,5 +41,7 @@ export function draw(view: MedicineView | undefined): Frame {
   return {
     panels: [{ label, text: lines.join('\n'), fit: lines.length }],
     input: `${rules} rules`,
+    // Part 2 takes the rules out of order, and its molecule is no longer the one in the input.
+    focus: used.length ? { ranges: used, dim: part === 1 } : undefined,
   };
 }

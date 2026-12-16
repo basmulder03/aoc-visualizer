@@ -46,7 +46,7 @@ describe('2015 day 3', () => {
     expect(steps.at(-1)).toEqual({
       line: 'done',
       vars: { position: '(0, 1)', '|visited|': 3, move: '^', courier: 'B' },
-      view: { kind: 'grid', couriers: 2, moved: 2, delivered: 2, active: 1, index: 2 },
+      view: { kind: 'grid', couriers: 2, moved: 2, delivered: 2, active: 1, index: 2, done: true },
     });
   });
 });

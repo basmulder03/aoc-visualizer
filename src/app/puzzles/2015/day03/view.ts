@@ -1,4 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
+import { char } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { DIRECTIONS, GridView, key } from './solver';
 
@@ -47,6 +47,7 @@ export function draw(view: GridView | undefined, input: string, previous?: Frame
   // A memo of another run (or another day) is of no use.
   if (memo?.route?.input !== input || memo.route.couriers !== couriers) memo = undefined;
   const route = memo?.route ?? plot(input, couriers);
+  const index = view?.index ?? -1;
 
   // Courier c made the latest of the moves c + 1, c + 1 + couriers, … or is still at the start.
   const positions = Array.from({ length: couriers }, (_, c) => {
@@ -75,7 +76,7 @@ export function draw(view: GridView | undefined, input: string, previous?: Frame
   const who = couriers === 1 ? '@ courier' : `A, B couriers (& both), following ${'AB'[active]}`;
   return {
     panels: [{ label: `${who}   # delivered`, text: rows.join('\n'), fit: rows.length }],
-    input: drawContext(input, view?.index ?? -1),
+    focus: index < 0 || view?.done ? undefined : { ranges: [char(input, index)] },
     memo: { route, left, bottom } satisfies Memo,
   };
 }

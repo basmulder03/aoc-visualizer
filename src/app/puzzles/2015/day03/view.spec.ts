@@ -51,7 +51,12 @@ describe('2015 day 3 view', () => {
     }
   });
 
-  it('gives the moves as the input, with the current one marked', () => {
-    expect(play('>^<').at(-1)!.input).toBe('>^<\n  ^');
+  it('highlights the current move, skipping other characters', () => {
+    const input = '>x^\n<';
+    const seen = [...deliver(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen.filter((text, i) => text !== seen[i - 1])).toEqual(['', '>', '^', '<', '']);
   });
 });

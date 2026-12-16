@@ -24,6 +24,8 @@ export interface MedicineView {
   longest: number;
   done: boolean;
   stuck: boolean;
+  /** Where in the input the rule's line is, and in part 1 also the match. */
+  used: (readonly [number, number])[];
 }
 
 /**
@@ -48,6 +50,20 @@ export function parse(input: string): { rules: Rule[]; molecule: string } {
   return { rules, molecule };
 }
 
+/** Where each rule is in the input, in the order `parse` gives them. */
+function ruleSpans(input: string): [number, number][] {
+  const spans: [number, number][] = [];
+  let start = input.length - input.trimStart().length;
+  for (const raw of input.trim().split('\n')) {
+    const line = raw.trim();
+    if (!line) break;
+    const from = start + raw.indexOf(line);
+    if (line.includes('=>')) spans.push([from, from + line.length]);
+    start += raw.length + 1;
+  }
+  return spans;
+}
+
 /**
  * Part 1 tries every rule at every place its left side occurs, and counts the distinct results. Part 2
  * works backwards from the molecule with the rules turned around, always taking the first rule that
@@ -58,8 +74,11 @@ export function medicine(part: Part): Solver<MedicineView> {
   return function* (input) {
     const { rules, molecule } = parse(input);
     const text = (rule: Rule) => `${rule[0]} => ${rule[1]}`;
+    const spans = ruleSpans(input);
+    const lineOf = new Map(rules.map((rule, i) => [rule, spans[i]]));
+    const moleculeAt = input.trimEnd().length - molecule.length;
     let longest = molecule.length;
-    const base = { part, rules: rules.length, at: 0, length: 0, rule: '', distinct: 0, fresh: false, steps: 0, done: false, stuck: false };
+    const base = { part, rules: rules.length, at: 0, length: 0, rule: '', distinct: 0, fresh: false, steps: 0, done: false, stuck: false, used: [] };
     const step = (line: string, view: Partial<MedicineView>, vars: Step['vars']): Step<MedicineView> => ({
       line,
       vars,
@@ -75,7 +94,8 @@ export function medicine(part: Part): Solver<MedicineView> {
           const size = seen.size;
           seen.add(molecule.slice(0, pos) + to + molecule.slice(pos + from.length));
           const fresh = seen.size > size;
-          yield step('match', { at: pos, length: from.length, rule: text(rule), distinct: seen.size, fresh }, { rule: text(rule), pos: pos + 1, distinct: seen.size });
+          const match = [moleculeAt + pos, moleculeAt + pos + from.length] as const;
+          yield step('match', { used: [lineOf.get(rule)!, match], at: pos, length: from.length, rule: text(rule), distinct: seen.size, fresh }, { rule: text(rule), pos: pos + 1, distinct: seen.size });
         }
       }
       yield step('done', { distinct: seen.size, done: true }, { distinct: seen.size });
@@ -99,7 +119,7 @@ export function medicine(part: Part): Solver<MedicineView> {
       current = current.slice(0, pos) + from + current.slice(pos + to.length);
       steps++;
       longest = Math.max(longest, current.length);
-      yield step('replace', { molecule: current, at: pos, length: from.length, rule: text(rule), steps }, { steps, length: current.length });
+      yield step('replace', { used: [lineOf.get(rule)!], molecule: current, at: pos, length: from.length, rule: text(rule), steps }, { steps, length: current.length });
     }
     yield step('done', { molecule: current, steps, done: true }, { steps });
     return steps;
