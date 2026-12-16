@@ -41,4 +41,16 @@ describe('2015 day 19 view', () => {
     expect(new Set(rows.map((r) => r.length)).size).toBe(1);
     expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
   });
+
+  it.each([
+    [1, ['', 'a => b+a', 'a => b+a', '']],
+    [2, ['', 'x => cb', '']],
+  ] as const)('highlights the rule, and in part 1 the match, in part %i', (part, expected) => {
+    const input = part === 1 ? '\n  a => b\n\n aa \n' : 'a => b\n  x => cb\n\ncb';
+    const seen = [...medicine(part)(input)].map(({ view }) => {
+      const { focus } = draw(view);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen).toEqual(expected);
+  });
 });

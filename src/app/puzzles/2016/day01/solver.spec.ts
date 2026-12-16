@@ -69,7 +69,7 @@ describe('2016 day 1', () => {
     expect(steps.at(-1)).toEqual({
       line: 'never',
       vars: { position: '(2, 0)', heading: 'south', instruction: 'R0', '|segments|': 2 },
-      view: { kind: 'walk', walked: 2, x: 2, y: 0, found: false, index: 4 },
+      view: { kind: 'walk', walked: 2, x: 2, y: 0, found: false, index: 4, done: true },
     });
   });
 });

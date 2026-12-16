@@ -25,6 +25,7 @@ export interface WalkView {
   skipped: number;
   /** True for the step that sums up the nodes that were not shown. */
   summary: boolean;
+  done: boolean;
 }
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -60,7 +61,7 @@ export function walk(part: Part): Solver<WalkView> {
     const step = (line: string, summary = false): Step<WalkView> => ({
       line,
       vars: { total, visited },
-      view: { part, outline: outline.map((row) => ({ ...row })), total, visited, skipped, summary },
+      view: { part, outline: outline.map((row) => ({ ...row })), total, visited, skipped, summary, done: line === 'done' },
     });
     const stack: Item[] = [{ node: root, depth: 0, label: '' }];
     while (stack.length > 0) {

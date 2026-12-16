@@ -10,6 +10,7 @@ export interface GridView {
   active: number;
   /** Index in the input of the current move, -1 before the first. */
   index: number;
+  done?: true;
 }
 
 export const DIRECTIONS: Record<string, readonly [number, number]> = {
@@ -43,7 +44,15 @@ export function deliver(couriers: 1 | 2): Solver<GridView> {
         line,
         weight: WEIGHTS[line],
         vars,
-        view: { kind: 'grid', couriers, moved, delivered, active, index },
+        view: {
+          kind: 'grid',
+          couriers,
+          moved,
+          delivered,
+          active,
+          index,
+          ...(line === 'done' && { done: true }),
+        },
       };
     };
 

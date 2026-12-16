@@ -31,4 +31,10 @@ describe('2015 day 12 view', () => {
     expect(new Set(rows.map((r) => r.length)).size).toBe(1);
     expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(45);
   });
+
+  it('highlights all of the input while walking', () => {
+    const seen = [...walk(1)('[1]')].map(({ view }) => draw(view).focus);
+    expect(seen.slice(0, -1).every((focus) => focus === 'all')).toBe(true);
+    expect(seen.at(-1)).toBeUndefined();
+  });
 });

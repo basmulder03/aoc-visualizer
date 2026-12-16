@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { compact, FileView } from './solver';
 
 /** Characters of the file on one row, few enough for a phone. */
@@ -24,8 +23,20 @@ function file(text: string, at: number, marker: number, end: number): string[] {
   }).flat();
 }
 
+let cached: { input: string; offsets: number[] } | undefined;
+
+/** The character or marker read, and in part 1 the data it repeats, in the input with its whitespace. */
+function focus({ part, at, marker, end }: FileView, input: string): Focus | undefined {
+  if (at < 0) return undefined;
+  if (cached?.input !== input) {
+    cached = { input, offsets: Array.from(input.matchAll(/\S/g), (match) => match.index) };
+  }
+  const after = !marker ? at + 1 : part === 1 ? end : at + marker;
+  return { ranges: [[cached.offsets[at], cached.offsets[after - 1] + 1]] };
+}
+
 export function draw(view: FileView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, at, marker, end, times, depth, added, length } = view;
   const text = compact(input);
   const data = end - at - marker;
@@ -44,6 +55,6 @@ export function draw(view: FileView | undefined, input: string): Frame {
     panels: [
       { label: `file of ${text.length} characters`, text: lines.join('\n'), fit: lines.length },
     ],
-    input: drawContext(text, at),
+    focus: focus(view, input),
   };
 }

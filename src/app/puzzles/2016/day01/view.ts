@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { HEADINGS, parse, Point, turned, WalkView } from './solver';
 
 const WIDTH = 29;
@@ -36,6 +35,15 @@ function survey(input: string): Memo {
   return { input, path, scale, left, bottom };
 }
 
+/** The instruction being walked. */
+function focus(view: WalkView | undefined, input: string): Focus | undefined {
+  if (!view || view.index < 0 || view.done) return undefined;
+  const instruction = /[^,\s]+/y;
+  instruction.lastIndex = view.index;
+  instruction.test(input);
+  return { ranges: [[view.index, instruction.lastIndex]] };
+}
+
 export function draw(view: WalkView | undefined, input: string, previous?: Frame): Frame {
   let memo = previous?.memo as Memo | undefined;
   // A memo of another input (or another day) is of no use.
@@ -69,7 +77,7 @@ export function draw(view: WalkView | undefined, input: string, previous?: Frame
   const label = `S start  @ you  X twice  (1 char = ${size})`;
   return {
     panels: [{ label, text: rows.map((row) => row.join('')).join('\n'), fit: HEIGHT }],
-    input: drawContext(input, view?.index ?? -1),
+    focus: focus(view, input),
     memo,
   };
 }

@@ -32,6 +32,7 @@ export interface WalkView {
   found: boolean;
   /** Index in the input of the current instruction, -1 before the first. */
   index: number;
+  done?: true;
 }
 
 /** North, east, south, west: turning right goes one further. */
@@ -100,7 +101,8 @@ export function walk(part: Part): Solver<WalkView> {
       if (current) vars['instruction'] = current.text;
       if (part === 2) vars['|segments|'] = segments.length;
       const index = current?.at ?? -1;
-      return { line, weight, vars, view: { kind: 'walk', walked, x, y, found, index } };
+      const done = (line === 'done' || line === 'never') && ({ done: true } as const);
+      return { line, weight, vars, view: { kind: 'walk', walked, x, y, found, index, ...done } };
     };
 
     yield at('start');
