@@ -20,6 +20,8 @@ export interface BridgeView {
   /** Components as `open/far`, from the starting port. */
   current: readonly string[];
   best: readonly string[];
+  /** The components of `current`, counted from 0 as listed in the input. */
+  path: readonly number[];
 }
 
 function parse(input: string): [number, number][] {
@@ -68,7 +70,7 @@ export function* bridges(input: string, longest: boolean): Generator<Step<Bridge
     vars: { nodes, best: bestStrength },
     view: {
       part: longest ? 2 : 1, count: parts.length, width, nodes,
-      strength: sums[path.length], length: path.length, bestStrength, bestLength, current: chain(), best: [...best],
+      strength: sums[path.length], length: path.length, bestStrength, bestLength, current: chain(), best: [...best], path: [...path],
     },
   });
 

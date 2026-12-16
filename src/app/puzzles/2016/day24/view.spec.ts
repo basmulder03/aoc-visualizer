@@ -59,4 +59,11 @@ describe('2016 day 24 view', () => {
   it('draws nothing before the first step', () => {
     expect(draw(undefined).panels).toHaveLength(0);
   });
+
+  it.each([1, 2] as const)('highlights all of the input while part %i searches', (part) => {
+    const seen = frames(part, example).map(({ frame }) => frame.focus);
+    expect(seen.at(0)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(new Set(['all']));
+  });
 });

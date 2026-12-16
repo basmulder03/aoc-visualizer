@@ -20,5 +20,6 @@ export function draw(view: VirusView | undefined): Frame {
         columns: WINDOW.columns,
       },
     ],
+    focus: view.working ? 'all' : undefined,
   };
 }

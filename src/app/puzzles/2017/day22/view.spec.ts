@@ -23,4 +23,11 @@ describe('2017 day 22 view', () => {
     expect(new Set(all.map((r) => r.length)).size).toBe(1);
     for (const rows of all) expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(36);
   });
+
+  it.each([infect, evolve])('highlights all of the input while the carrier moves', (solver) => {
+    const seen = [...solver(example)].map(({ view }) => draw(view).focus);
+    expect(seen.at(0)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(new Set(['all']));
+  });
 });

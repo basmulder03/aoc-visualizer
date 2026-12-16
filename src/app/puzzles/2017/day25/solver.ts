@@ -13,6 +13,8 @@ export interface Rule {
   /** -1 left, 1 right. */
   move: number;
   next: number;
+  /** The input lines, counted from 0, of its "If", "Write", "Move" and "Continue". */
+  at: readonly number[];
 }
 
 export interface Blueprint {
@@ -33,6 +35,8 @@ export interface TapeView {
   cells: string;
   /** The rule just read or applied, as text. */
   rule: string;
+  /** What the step reads: the whole blueprint, or one line of it, counted from 0. */
+  reads?: 'all' | number;
 }
 
 /** Part 2 has nothing to solve. */
@@ -45,10 +49,11 @@ export function parse(input: string): Blueprint {
   let begin: string | undefined;
   let steps: number | undefined;
   const order: string[] = [];
-  const raw = new Map<string, Partial<{ write: number; move: number; next: string }>[]>();
-  let rules: Partial<{ write: number; move: number; next: string }>[] | undefined;
-  let rule: Partial<{ write: number; move: number; next: string }> | undefined;
-  for (const line of input.split(/\r?\n/)) {
+  type Raw = Partial<{ write: number; move: number; next: string }> & { at: number[] };
+  const raw = new Map<string, Raw[]>();
+  let rules: Raw[] | undefined;
+  let rule: Raw | undefined;
+  for (const [i, line] of input.split(/\r?\n/).entries()) {
     let m: RegExpMatchArray | null;
     if ((m = line.match(/begin in state\s+(\S+)/i))) begin = name(m[1]);
     else if ((m = line.match(/after\s+(\d+)\s+steps?/i))) steps = Number(m[1]);
@@ -59,16 +64,19 @@ export function parse(input: string): Blueprint {
       raw.set(state, (rules = []));
     } else if ((m = line.match(/current value is\s+([01])/i))) {
       if (!rules) throw new Error('A rule comes before any "In state"');
-      rules[Number(m[1])] = rule = {};
+      rules[Number(m[1])] = rule = { at: [i] };
     } else if ((m = line.match(/write the value\s+([01])/i))) {
       if (!rule) throw new Error('A "Write" comes before any "If the current value"');
       rule.write = Number(m[1]);
+      rule.at[1] = i;
     } else if ((m = line.match(/move one slot to the\s+(left|right)/i))) {
       if (!rule) throw new Error('A "Move" comes before any "If the current value"');
       rule.move = m[1].toLowerCase() === 'left' ? -1 : 1;
+      rule.at[2] = i;
     } else if ((m = line.match(/continue with state\s+(\S+)/i))) {
       if (!rule) throw new Error('A "Continue" comes before any "If the current value"');
       rule.next = name(m[1]);
+      rule.at[3] = i;
     }
   }
   if (begin === undefined) throw new Error('No "Begin in state" line');
@@ -89,7 +97,7 @@ export function parse(input: string): Blueprint {
         if (r?.write === undefined || r.move === undefined || r.next === undefined) {
           throw new Error(`State ${state} has no complete rule for the value ${v}`);
         }
-        return { write: r.write, move: r.move, next: index(r.next, `state ${state}`) };
+        return { write: r.write, move: r.move, next: index(r.next, `state ${state}`), at: r.at };
       });
       return [pair[0], pair[1]] as const;
     }),
@@ -121,12 +129,16 @@ function* run(input: string): Generator<Step<MachineView>, Answer, void> {
     size *= 2;
     tape = next;
   };
-  const view = (): TapeView => {
+  const view = (reads?: TapeView['reads']): TapeView => {
     let cells = '';
     for (let i = pos - (WINDOW >> 1); i <= pos + (WINDOW >> 1); i++) cells += i >= 0 && i < size && tape[i] ? '#' : '.';
-    return { part: 1, step, steps, state: names[state], ones, cells, rule };
+    return { part: 1, step, steps, state: names[state], ones, cells, rule, reads };
   };
-  const show = (line: string): Step<MachineView> => ({ line, vars: { step, state: names[state], ones }, view: view() });
+  const show = (line: string, reads?: TapeView['reads']): Step<MachineView> => ({
+    line,
+    vars: { step, state: names[state], ones },
+    view: view(reads),
+  });
   const describe = (s: number, v: number) => {
     const r = rules[s][v];
     return `${names[s]},${v}: write ${r.write}, ${r.move < 0 ? 'left' : 'right'}, ${names[r.next]}`;
@@ -140,15 +152,15 @@ function* run(input: string): Generator<Step<MachineView>, Answer, void> {
       const value = tape[pos];
       const r = rules[state][value];
       rule = describe(state, value);
-      yield show('read');
+      yield show('read', r.at[0]);
       ones += r.write - value;
       tape[pos] = r.write;
-      yield show('write');
+      yield show('write', r.at[1]);
       pos += r.move;
-      yield show('move');
+      yield show('move', r.at[2]);
       state = r.next;
       step++;
-      yield show('next');
+      yield show('next', r.at[3]);
     } else {
       let last = 0;
       let before = state;
@@ -164,7 +176,7 @@ function* run(input: string): Generator<Step<MachineView>, Answer, void> {
         state = next[i];
       }
       rule = describe(before, last);
-      yield show('next');
+      yield show('next', 'all');
     }
   }
   yield show('done');
