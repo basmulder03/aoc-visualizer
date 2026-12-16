@@ -36,4 +36,15 @@ describe('2017 day 7 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, '').panels).toHaveLength(1);
   });
+
+  it('highlights the line of the current program', () => {
+    const input = '\nb (2)\n\n  a (1) -> b, c, d\nc (2)\nd (3)\n';
+    const seen = (part: Part) =>
+      [...tower(part)(input)].map(({ view }) => {
+        const { focus } = draw(view, input);
+        return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+      });
+    expect(seen(1)).toEqual(['', 'b (2)', '  a (1) -> b, c, d', 'c (2)', 'd (3)', 'b (2)', '  a (1) -> b, c, d', '']);
+    expect(seen(2)).toEqual(['', 'd (3)', 'c (2)', 'b (2)', '  a (1) -> b, c, d', '  a (1) -> b, c, d', 'd (3)', 'd (3)', '']);
+  });
 });

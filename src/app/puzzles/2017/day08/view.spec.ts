@@ -30,4 +30,15 @@ describe('2017 day 8 view', () => {
         expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(30);
       }
   });
+
+  it('highlights the line being run', () => {
+    const input = '\n a inc 1 if a == 0\n\nb dec 2 if a > 5 \n';
+    const seen = (part: Part) =>
+      [...registers(part)(input)].map(({ view }) => {
+        const { focus } = draw(view, input);
+        return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+      });
+    expect(seen(1)).toEqual(['', ' a inc 1 if a == 0', ' a inc 1 if a == 0', 'b dec 2 if a > 5 ', '', '', '', '']);
+    expect(seen(2)).toEqual(['', ' a inc 1 if a == 0', ' a inc 1 if a == 0', ' a inc 1 if a == 0', 'b dec 2 if a > 5 ', '']);
+  });
 });

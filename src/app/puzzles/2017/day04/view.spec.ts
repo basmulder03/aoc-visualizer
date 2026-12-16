@@ -26,4 +26,15 @@ describe('2017 day 4 view', () => {
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
     }
   });
+
+  it('highlights the word or the line being read', () => {
+    const input = '\n  ab\t ba\n\n cd cd \n';
+    const seen = (part: Part) =>
+      [...passphrases(part)(input)].map(({ view }) => {
+        const { focus } = draw(view, input);
+        return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+      });
+    expect(seen(1)).toEqual(['', '  ab\t ba', 'ab', 'ab', 'ba', 'ba', '  ab\t ba', ' cd cd ', 'cd', 'cd', 'cd', 'cd', '']);
+    expect(seen(2)).toEqual(['', '  ab\t ba', 'ab', 'ab', 'ab', 'ba', 'ba', 'ba', ' cd cd ', 'cd', 'cd', 'cd', 'cd', 'cd', 'cd', '']);
+  });
 });

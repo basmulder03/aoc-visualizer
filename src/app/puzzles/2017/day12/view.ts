@@ -1,12 +1,19 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { GroupView, WIDTH } from './solver';
 
 const clip = (text: string) => (text.length > WIDTH ? `${text.slice(0, WIDTH - 1)}…` : text);
 
+/** The line of the current program. */
+function focus(index: number, input: string): Focus | undefined {
+  if (index < 0) return undefined;
+  const end = input.indexOf('\n', index);
+  // The search visits lines out of order, so the rest of the input stays as readable.
+  return { ranges: [[index, end < 0 ? input.length : end]], dim: false };
+}
+
 /** The map of programs in ascending order: `.` none seen, `o` some, `#` all, `*` all in this group, `@` here. */
 export function draw(view: GroupView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, current, links, waiting, size, groups } = view;
   const lines = [
     clip(current < 0 ? 'at: none' : `at: ${current}`),
@@ -19,6 +26,6 @@ export function draw(view: GroupView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: 'programs, smallest first', text: lines.join('\n'), fit: lines.length }],
-    input: drawContext(input, view.index),
+    focus: focus(view.index, input),
   };
 }

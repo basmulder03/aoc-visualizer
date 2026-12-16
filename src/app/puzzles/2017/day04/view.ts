@@ -1,5 +1,5 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { line as inputLine } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { LineView } from './solver';
 
 const PAGE = 8;
@@ -23,9 +23,16 @@ function verdict({ part, words, keys, at, added, repeat }: LineView): string {
   return added === words.length ? 'no repeat: valid' : ' ';
 }
 
+/** The word being looked at, or else the whole line. */
+function focus(view: LineView, input: string): Focus | undefined {
+  const { started, done, line, words, at, index } = view;
+  if (!started || done) return undefined;
+  return { ranges: [index < 0 ? inputLine(input, line) : [index, index + words[at].length]] };
+}
+
 export function draw(view: LineView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
-  const { part, line, lines, words, at, added, valid, done, index } = view;
+  if (!view) return { panels: [{ text: '' }] };
+  const { part, line, lines, words, at, added, valid, done } = view;
   // Once a line is read to the end there is no current word: stay on its last page.
   const shown = at >= 0 ? at : added ? words.length - 1 : 0;
   const from = shown - (shown % PAGE);
@@ -39,6 +46,6 @@ export function draw(view: LineView | undefined, input: string): Frame {
   const label = part === 1 ? '+ in set  ! seen' : 'word, key  + in set  ! seen';
   return {
     panels: [{ label, text: text.join('\n'), fit: text.length }],
-    input: drawContext(input, index),
+    focus: focus(view, input),
   };
 }

@@ -1,12 +1,18 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { RegisterView, SHOWN_LINES, SHOWN_REGISTERS } from './solver';
 
 const WIDTH = 30;
 const clip = (text: string) => (text.length > WIDTH ? `${text.slice(0, WIDTH - 1)}…` : text);
 
+/** The line being run. */
+function focus(index: number, input: string): Focus | undefined {
+  if (index < 0) return undefined;
+  const end = input.indexOf('\n', index);
+  return { ranges: [[index, end < 0 ? input.length : end]] };
+}
+
 export function draw(view: RegisterView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, head, lines, current, note, best, rows, index } = view;
   const text = [
     head,
@@ -24,6 +30,6 @@ export function draw(view: RegisterView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: '> changed, ? tested', text: text.join('\n'), fit: text.length }],
-    input: drawContext(input, index),
+    focus: focus(index, input),
   };
 }
