@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { Focus } from '../puzzles/puzzle';
 import { Display } from './display-store';
-import { indexAt, lineAt, lineOf, lineStarts } from './line-index';
+import { indexAt, lineAt, lineOf, lineStarts, segments } from './line-index';
 
 /** In pixels, as is the height of the list, which input-view.css repeats. */
 const LINE_HEIGHT = 20;
@@ -115,19 +115,12 @@ export class InputView {
         ? whole.slice(offset, offset + columns)
         : whole.slice(skipped, skipped + SLICE);
       const left = wrapped ? 0 : skipped;
-      const segments: { text: string; marked: boolean }[] = [];
-      let done = 0;
-      const add = (to: number, marked: boolean) => {
-        if (to <= done) return;
-        segments.push({ text: shown.slice(done, to), marked });
-        done = to;
+      return {
+        index,
+        segments: segments(shown, start + left, hits),
+        current: hits.length > 0,
+        past: number < this.current(),
       };
-      for (const [from, to] of hits) {
-        add(Math.min(from - start - left, shown.length), false);
-        add(Math.min(to - start - left, shown.length), true);
-      }
-      add(shown.length, false);
-      return { index, segments, current: hits.length > 0, past: number < this.current() };
     });
   });
 

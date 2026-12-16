@@ -25,6 +25,27 @@ export function lineOf(text: string, offset: number): number {
   return indexAt(lineStarts(text), offset);
 }
 
+/** `shown`, which starts at offset `at` of the text, cut into the parts inside and outside ranges. */
+export function segments(
+  shown: string,
+  at: number,
+  ranges: readonly (readonly [number, number])[],
+): { text: string; marked: boolean }[] {
+  const parts: { text: string; marked: boolean }[] = [];
+  let done = 0;
+  const add = (to: number, marked: boolean) => {
+    if (to <= done) return;
+    parts.push({ text: shown.slice(done, to), marked });
+    done = to;
+  };
+  for (const [from, to] of ranges) {
+    add(Math.min(from - at, shown.length), false);
+    add(Math.min(to - at, shown.length), true);
+  }
+  add(shown.length, false);
+  return parts;
+}
+
 /** The index of the last of the ascending `starts` that is not after `offset`. */
 export function indexAt(starts: readonly number[], offset: number): number {
   let [low, high] = [0, starts.length - 1];
