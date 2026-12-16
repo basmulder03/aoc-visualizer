@@ -1,10 +1,11 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { CoprocessorView } from './solver';
 
 const BAR = 20;
 
 /** Part 1: the program around pc with the registers. Part 2: the numbers tested and a progress bar. */
-export function draw(view: CoprocessorView | undefined): Frame {
+export function draw(view: CoprocessorView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   let text: string[];
   if (view.part === 1) {
@@ -27,5 +28,10 @@ export function draw(view: CoprocessorView | undefined): Frame {
       `[${'#'.repeat(filled)}${'-'.repeat(BAR - filled)}] ${view.index}/${view.total}`,
     ];
   }
-  return { panels: [{ text: text.join('\n'), fit: text.length, columns: 36 }] };
+  const ranges = view.used?.map((i) => line(input, i));
+  return {
+    panels: [{ text: text.join('\n'), fit: text.length, columns: 36 }],
+    // The program jumps about, so the rest of the input stays as readable.
+    focus: ranges && { ranges, dim: false },
+  };
 }
