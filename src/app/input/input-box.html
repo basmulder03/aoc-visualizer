@@ -25,7 +25,11 @@
             (change)="show(option.id)" /> {{ option.label }}</label>
       }
     </fieldset>
-    <app-input-view [text]="text()" [focus]="focus()" [display]="display()" />
+    @if (display() === 'wheel') {
+      <app-wheel [text]="text()" [focus]="focus()" />
+    } @else {
+      <app-input-view [text]="text()" [focus]="focus()" [display]="display()" />
+    }
     <button type="button" class="edit" (click)="editing.set(true)">Edit</button>
   }
 </section>

@@ -179,7 +179,16 @@ describe('App', () => {
     expect(page.querySelectorAll('.stage pre')).toHaveLength(1);
   });
 
+  it('shows the input on a wheel unless another display was chosen', async () => {
+    expect((await render()).page.querySelector('app-wheel')).not.toBeNull();
+    localStorage.setItem('aoc-input-display', 'wrapped');
+    const { page } = await render();
+    expect(page.querySelector('app-wheel')).toBeNull();
+    expect(page.querySelector('.lines.wrapped')).not.toBeNull();
+  });
+
   it('lists the input lines, rendering only those near the scroll position', async () => {
+    localStorage.setItem('aoc-input-display', 'list');
     localStorage.setItem(
       'aoc-input:2015-1',
       Array.from({ length: 6000 }, (_, i) => `(${i}`).join('\r\n'),

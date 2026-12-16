@@ -13,13 +13,14 @@ import { toLf } from '../player/input-store';
 import { Focus, Puzzle } from '../puzzles/puzzle';
 import { Display, displays, loadDisplay, saveDisplay } from './display-store';
 import { InputView } from './input-view';
+import { Wheel } from './wheel';
 
 /** Pasted text longer than this is used at once, without putting it in the textarea. */
 const LONG_PASTE = 10_000;
-/** The input in use, shown by `InputView`, and the textarea to replace it. */
+/** The input in use, shown by `Wheel` or `InputView`, and the textarea to replace it. */
 @Component({
   selector: 'app-input-box',
-  imports: [InputView],
+  imports: [InputView, Wheel],
   templateUrl: './input-box.html',
   styleUrl: './input-box.css',
 })
