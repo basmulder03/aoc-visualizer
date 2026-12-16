@@ -102,7 +102,7 @@ function* severity(input: string): Generator<Step<ScanView>, number, void> {
         rows,
         current: current - first,
         severity: total,
-        index: layer?.start ?? -1,
+        index: line === 'done' ? -1 : (layer?.start ?? -1),
       },
     };
   };
@@ -156,7 +156,7 @@ function* delay(input: string): Generator<Step<ScanView>, number | null, void> {
         open: open.length,
         smallest: open.slice(0, 6),
         log,
-        index: entry?.start ?? -1,
+        index: line === 'done' ? -1 : (entry?.start ?? -1),
       },
     };
   };

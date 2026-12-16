@@ -42,4 +42,20 @@ describe('2017 day 18 view', () => {
         for (const { line } of duet(part)(input)) expect(names).toContain(line);
     }
   });
+
+  it('highlights the instruction just run', () => {
+    const input = '\n  set a 1\n\n snd a \nrcv a\n';
+    const one = [...duet(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    const two = [...duet(2)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(one).toEqual(['', '  set a 1', ' snd a ', 'rcv a']);
+    expect(two).toEqual(['', '  set a 1', ' snd a ', '  set a 1', ' snd a ', 'rcv a', 'rcv a', '']);
+  });
 });

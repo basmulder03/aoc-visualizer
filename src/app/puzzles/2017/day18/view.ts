@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { DuetView, MachineView, SHOWN_LINES, SHOWN_REGISTERS } from './solver';
 
 export const WIDTH = 34;
@@ -19,8 +18,16 @@ function block(m: MachineView, part: 1 | 2): string[] {
   return [...lines, ...regs];
 }
 
+/** The line of the instruction just run, or waited at. */
+function focus(index: number, input: string): Focus | undefined {
+  if (index < 0) return undefined;
+  const end = input.indexOf('\n', index);
+  // The programs jump about, so the rest of the input stays as readable.
+  return { ranges: [[index, end < 0 ? input.length : end]], dim: false };
+}
+
 export function draw(view: DuetView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, head, note, last, machines, index } = view;
   const text =
     part === 1
@@ -36,6 +43,6 @@ export function draw(view: DuetView | undefined, input: string): Frame {
         ];
   return {
     panels: [{ label: '> next instruction', text: text.map((row) => clip(row || ' ')).join('\n'), fit: text.length, columns: WIDTH }],
-    input: drawContext(input, index),
+    focus: focus(index, input),
   };
 }

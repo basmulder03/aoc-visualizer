@@ -1,4 +1,5 @@
-import { Frame } from '../../puzzle';
+import { line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
 import { CollideView, NearestView, WINDOW } from './solver';
 
 const num = (n: number | null) => (n === null ? '-' : String(n));
@@ -29,8 +30,22 @@ function timeline(view: CollideView): string[] {
   return [`tick ${view.time}`, `alive ${view.alive}/${view.total}  hit ${view.hit}`, '', ...log, '', ...plot];
 }
 
+/** The particles compared or hit; all of them while they are searched. */
+function focus(view: NearestView | CollideView, input: string): Focus | undefined {
+  if (view.part === 1) {
+    const { current, minA, best } = view;
+    if (current !== null) return { ranges: [line(input, current)] };
+    // The smallest acceleration and the candidates are found before there is a best one.
+    return minA !== null && best === null ? 'all' : undefined;
+  }
+  if (view.pairing) return 'all';
+  if (!view.ids.length) return undefined;
+  // Collisions come in time order, so the rest of the input stays as readable.
+  return { ranges: view.ids.map((i) => line(input, i)), dim: false };
+}
+
 /** Part 1: the candidates for the nearest particle. Part 2: collisions in time order and a plot of x and y. */
-export function draw(view: NearestView | CollideView | undefined): Frame {
+export function draw(view: NearestView | CollideView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const text = view.part === 1 ? table(view) : timeline(view);
   return {
@@ -42,5 +57,6 @@ export function draw(view: NearestView | CollideView | undefined): Frame {
         columns: 30,
       },
     ],
+    focus: focus(view, input),
   };
 }

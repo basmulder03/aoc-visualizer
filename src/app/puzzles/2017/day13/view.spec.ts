@@ -49,4 +49,20 @@ describe('2017 day 13 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });
+
+  it('highlights the layer, or the layers with the period sieved', () => {
+    const input = '\n 1: 3\n\n  0: 2\n6: 3 \n';
+    const one = [...scanners(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    const two = [...scanners(2)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      if (focus === 'all') return 'all';
+      return focus ? focus.ranges.map((r) => input.slice(...r)).join('+') : '';
+    });
+    expect(one).toEqual(['', '  0: 2', '  0: 2', ' 1: 3', '6: 3 ', '']);
+    expect(two).toEqual(['', '  0: 2', '  0: 2', '  0: 2', '  0: 2', ' 1: 3+6: 3 ', ' 1: 3+6: 3 ', ' 1: 3+6: 3 ', ' 1: 3+6: 3 ', '']);
+  });
 });

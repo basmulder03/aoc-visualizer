@@ -1,6 +1,6 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
-import { COLS, ROWS, ScanView } from './solver';
+import { line } from '../../../input/focus';
+import { Focus, Frame } from '../../puzzle';
+import { COLS, parse, periodOf, ROWS, ScanView } from './solver';
 
 export const WIDTH = 30;
 const TRACK = 16;
@@ -55,8 +55,41 @@ function sieve(view: ScanView & { part: 2 }): string[] {
   ];
 }
 
+type Range = readonly [number, number];
+
+let cached: { input: string; periods: Map<number, Range[]> } | undefined;
+
+/** The lines of all the layers whose scanner has this period, in input order. */
+function periodLines(input: string, period: number): Range[] {
+  if (cached?.input !== input) {
+    const periods = new Map<number, Range[]>();
+    // `parse` sorts by depth: back to the order of the input.
+    const layers = parse(input).sort((a, b) => a.start - b.start);
+    for (const [n, { range }] of layers.entries()) {
+      const p = periodOf(range);
+      if (!periods.has(p)) periods.set(p, []);
+      periods.get(p)!.push(line(input, n));
+    }
+    cached = { input, periods };
+  }
+  return cached.periods.get(period)!;
+}
+
+/** Part 1: the layer's line. Part 2: the lines of the period being sieved. */
+function focus(view: ScanView, input: string): Focus | undefined {
+  if (view.index < 0 || (view.part === 2 && !view.sieving)) return undefined;
+  let ranges: Range[];
+  if (view.part === 2) ranges = periodLines(input, view.sieving!.period);
+  else {
+    const end = input.indexOf('\n', view.index);
+    ranges = [[view.index, end < 0 ? input.length : end]];
+  }
+  // Layers are taken by depth or period, so the rest of the input stays as readable.
+  return { ranges, dim: false };
+}
+
 export function draw(view: ScanView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const lines = view.part === 1 ? firewall(view) : sieve(view);
   return {
     panels: [
@@ -66,6 +99,6 @@ export function draw(view: ScanView | undefined, input: string): Frame {
         fit: lines.length,
       },
     ],
-    input: drawContext(input, view.index),
+    focus: focus(view, input),
   };
 }
