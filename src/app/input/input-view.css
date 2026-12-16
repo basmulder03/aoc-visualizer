@@ -6,7 +6,10 @@
   border: 1px solid var(--border);
   border-radius: 0.375rem;
   background: var(--panel);
+  /* Rows are cut by characters, so a tab must be no wider than one. */
+  tab-size: 1;
 }
+.lines.wrapped { overflow-x: hidden; }
 .lines.all { background: color-mix(in srgb, var(--current) 60%, var(--panel)); }
 ul, .ruler { font-family: var(--mono); font-size: 0.85rem; }
 /* Measures the width of a character. */

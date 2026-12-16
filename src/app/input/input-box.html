@@ -18,7 +18,14 @@
       (click)="use(draft.value)">Use this input</button>
     <button type="button" (click)="editing.set(false)">Cancel</button>
   } @else {
-    <app-input-view [text]="text()" [focus]="focus()" />
+    <fieldset class="display">
+      <legend>Display</legend>
+      @for (option of displays; track option.id) {
+        <label><input type="radio" name="input-display" [checked]="display() === option.id"
+            (change)="show(option.id)" /> {{ option.label }}</label>
+      }
+    </fieldset>
+    <app-input-view [text]="text()" [focus]="focus()" [display]="display()" />
     <button type="button" class="edit" (click)="editing.set(true)">Edit</button>
   }
 </section>

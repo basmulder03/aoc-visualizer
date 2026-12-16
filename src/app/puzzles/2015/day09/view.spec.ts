@@ -19,6 +19,7 @@ describe('2015 day 9 view', () => {
     const input = '\n  Ash to Birch = 5\n\nAsh   to Cedar = 1\n  \n  Birch to Cedar = 2\n';
     const seen = [...routes(1)(input)].map(({ view }) => {
       const { focus } = draw(view, input);
+      if (focus && focus !== 'all') expect(focus.dim).toBe(false);
       return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : undefined;
     });
     expect(seen[0]).toBeUndefined();

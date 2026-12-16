@@ -67,6 +67,7 @@ export function draw(view: RouteView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ label: `${kind} route through the set, ending at each city`, text: text.join('\n'), fit: text.length }],
-    focus: trying && { ranges: [distanceLine(input, cities[trying.p], cities[trying.c])] },
+    // A line is read again for other sets, so none are dimmed.
+    focus: trying && { ranges: [distanceLine(input, cities[trying.p], cities[trying.c])], dim: false },
   };
 }
