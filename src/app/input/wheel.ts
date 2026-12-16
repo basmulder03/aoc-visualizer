@@ -39,12 +39,14 @@ export class Wheel {
   readonly text = input.required<string>();
   readonly focus = input<Focus>();
 
-  private readonly ranges = computed(() => {
+  /** As the day gave them: the first is the one followed. */
+  private readonly given = computed(() => {
     const focus = this.focus();
     if (!focus || focus === 'all') return [];
-    return focus.ranges.filter(([start, end]) => end > start).sort((a, b) => a[0] - b[0]);
+    return focus.ranges.filter(([start, end]) => end > start);
   });
-  private readonly target = computed(() => this.ranges().at(0), {
+  private readonly ranges = computed(() => [...this.given()].sort((a, b) => a[0] - b[0]));
+  private readonly target = computed(() => this.given().at(0), {
     equal: (a, b) => a?.[0] === b?.[0] && a?.[1] === b?.[1],
   });
   private readonly focused = computed(() => {

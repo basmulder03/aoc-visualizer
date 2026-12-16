@@ -41,7 +41,7 @@ export function draw(view: MedicineView | undefined): Frame {
   return {
     panels: [{ label, text: lines.join('\n'), fit: lines.length }],
     input: `${rules} rules`,
-    // Part 2 takes the rules out of order, and its molecule is no longer the one in the input.
-    focus: used.length ? { ranges: used, dim: part === 1 } : undefined,
+    // Dimming would hide the rule of a match, and part 2 takes the rules out of order.
+    focus: used.length ? { ranges: used, dim: false } : undefined,
   };
 }

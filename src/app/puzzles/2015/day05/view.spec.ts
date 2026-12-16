@@ -42,8 +42,9 @@ describe('2015 day 5 view', () => {
       return `${line} ${letters.join('')}`;
     });
     expect(seen.slice(0, 4)).toEqual(['start ', 'read abxab', 'reset abxab', 'letter a']);
-    expect(seen).toContain('remember ab');
-    expect(seen).toContain('twice abab');
+    // The current letter comes first.
+    expect(seen).toContain('remember ba');
+    expect(seen).toContain('twice baba');
     expect(seen).toContain('check abxab');
     expect(seen.at(-1)).toBe('done ');
   });

@@ -39,7 +39,7 @@ function focus({ row, started, done, index, divisorIndex }: SheetView, input: st
     word.test(input);
     return [start, word.lastIndex] as const;
   };
-  return { ranges: [divisorIndex, index].filter((i) => i >= 0).map(number) };
+  return { ranges: [index, divisorIndex].filter((i) => i >= 0).map(number) };
 }
 
 export function draw(view: SheetView | undefined, input: string): Frame {

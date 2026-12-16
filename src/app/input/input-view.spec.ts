@@ -39,7 +39,7 @@ describe('InputView', () => {
     expect(texts('mark')).toEqual(['e', 'h']);
     expect(texts('li')).toEqual(['abc', 'def', 'ghi']);
     expect(texts('li.current')).toEqual(['def', 'ghi']);
-    expect(texts('li.past')).toEqual(['abc']);
+    expect(texts('li.past')).toEqual(['abc', 'def']);
 
     await show({ ranges: [line(text, 2)], dim: false });
     expect(texts('mark')).toEqual(['ghi']);
@@ -70,6 +70,13 @@ describe('InputView', () => {
     expect(list().scrollTop).toBe(0);
     await show({ ranges: [line(numbered, 4001)] });
     await vi.waitFor(() => expect(list().scrollTop).toBeGreaterThan(3980 * 20));
+  });
+
+  it('follows the first range given, not the lowest', async () => {
+    const focus: Focus = { ranges: [line(numbered, 4000), line(numbered, 10)] };
+    const { list, texts } = await render(numbered, focus);
+    expect(texts('mark')).toEqual(['line 4000']);
+    expect(list().scrollTop).toBeGreaterThan(3980 * 20);
   });
 
   it('counts the left padding when scrolling sideways to a focus', async () => {

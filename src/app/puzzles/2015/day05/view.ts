@@ -38,11 +38,11 @@ function note({ line, at, first }: StringView): string {
   return at - first! < 2 ? 'overlaps: does not count' : 'seen before, no overlap';
 }
 
-/** The letters marked under the string, or else the whole string. */
+/** The letters marked under the string, the current one first, or else the whole string. */
 function focus(view: StringView): Focus | undefined {
   const { index, count, start, end } = view;
   if (index < 0 || index >= count) return undefined;
-  const letters = [...marks(view).keys()].map((i) => [start + i, start + i + 1] as const);
+  const letters = [...marks(view).keys()].reverse().map((i) => [start + i, start + i + 1] as const);
   return { ranges: letters.length ? letters : [[start, end]] };
 }
 

@@ -39,6 +39,10 @@ export interface Image {
  * given to the solver, which has LF line ends. Lines before the first range are dimmed unless `dim`
  * is false.
  */
+/**
+ * The part of the input in use. Ranges are offsets into it, in any order, except that the first is the
+ * one being worked on: the input box scrolls to it and dims the lines before it, unless `dim` is false.
+ */
 export type Focus = 'all' | { ranges: (readonly [number, number])[]; dim?: boolean };
 
 /** What the animation shows at one moment: blocks of ASCII art, top to bottom, then any image. */
