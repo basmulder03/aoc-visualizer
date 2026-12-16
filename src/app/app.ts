@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Calendar } from './calendar/calendar';
+import { Made } from './input/generator-control';
 import { InputBox } from './input/input-box';
 import { loadInput, saveInput, toLf } from './player/input-store';
 import { Player } from './player/player';
@@ -174,6 +175,14 @@ export class App {
     this.unsaved.set(!saveInput(this.year(), this.day(), text));
     this.ownInput.set(text);
     this.load();
+  }
+
+  /** Checked against the live signals, as the component that made it may not have caught up. */
+  protected useGenerated({ year, day, part, input, confirmed }: Made): void {
+    if (year !== this.year() || day !== this.day() || part !== this.part()) return;
+    const own = this.ownInput() ?? loadInput(year, day);
+    if (own !== null && !confirmed) return;
+    if (input !== this.input() || this.unsaved()) this.useInput(input);
   }
 
   protected async copyAnswer(): Promise<void> {

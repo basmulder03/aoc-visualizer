@@ -73,6 +73,26 @@ export interface PuzzlePart<View = unknown> {
   solve: Solver<View>;
 }
 
+/** A number the visitor chooses for a generated input. */
+export interface Field {
+  name: string;
+  label: string;
+  min: number;
+  max: number;
+  default: number;
+}
+
+export type Generated =
+  | { input: string }
+  | { error: string; kind: 'impossible' | 'unsupported' | 'not-found' };
+
+/** Builds an input with the wanted answer. */
+export interface InputGenerator {
+  fields(part: Part): readonly Field[];
+  /** `values` are by field name. The same arguments must always give the same result. */
+  generate(part: Part, values: Record<string, number>, seed: number): Generated;
+}
+
 export interface Puzzle<View = unknown> {
   year: number;
   day: number;
@@ -80,6 +100,7 @@ export interface Puzzle<View = unknown> {
   /** Made up by us, never a real puzzle input. */
   example: string;
   parts: Record<Part, PuzzlePart<View>>;
+  generator?: InputGenerator;
   /**
    * Runs on the main thread. `view` is undefined until the first step arrives. `rate` is the
    * steps per second being played, 0 when paused or stepping.
