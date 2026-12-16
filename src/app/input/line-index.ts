@@ -22,7 +22,11 @@ export function lineAt(text: string, index: number): string {
 
 /** The line that the character at `offset` is on, its newline included. */
 export function lineOf(text: string, offset: number): number {
-  const starts = lineStarts(text);
+  return indexAt(lineStarts(text), offset);
+}
+
+/** The index of the last of the ascending `starts` that is not after `offset`. */
+export function indexAt(starts: readonly number[], offset: number): number {
   let [low, high] = [0, starts.length - 1];
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);

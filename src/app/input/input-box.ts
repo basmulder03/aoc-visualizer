@@ -6,10 +6,12 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { toLf } from '../player/input-store';
 import { Focus, Puzzle } from '../puzzles/puzzle';
+import { Display, displays, loadDisplay, saveDisplay } from './display-store';
 import { InputView } from './input-view';
 
 /** Pasted text longer than this is used at once, without putting it in the textarea. */
@@ -34,6 +36,9 @@ export class InputBox {
   /** New input to use, or `null` for the example. */
   readonly used = output<string | null>();
 
+  protected readonly displays = displays;
+  protected readonly display = signal(loadDisplay());
+
   protected readonly editing = linkedSignal({
     source: () => [this.puzzle(), this.text()],
     computation: () => false,
@@ -48,6 +53,11 @@ export class InputBox {
       draft?.focus();
       draft?.select();
     });
+  }
+
+  protected show(display: Display): void {
+    this.display.set(display);
+    saveDisplay(display);
   }
 
   protected use(text: string | null): void {

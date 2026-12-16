@@ -1,11 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Focus } from '../puzzles/puzzle';
+import { Display } from './display-store';
 import { line } from './focus';
 import { InputView } from './input-view';
 
 describe('InputView', () => {
-  async function render(text: string, focus?: Focus) {
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function render(text: string, focus?: Focus, display: Display = 'list') {
     const fixture = TestBed.createComponent(InputView);
+    fixture.componentRef.setInput('display', display);
     const page = fixture.nativeElement as HTMLElement;
     const show = async (focus?: Focus) => {
       fixture.componentRef.setInput('focus', focus);
@@ -21,7 +25,7 @@ describe('InputView', () => {
     await show(focus);
     const texts = (selector: string) =>
       [...page.querySelectorAll(selector)].map((e) => e.textContent);
-    return { page, list, show, texts };
+    return { fixture, page, list, show, texts };
   }
 
   const numbered = Array.from({ length: 5000 }, (_, i) => `line ${i}`).join('\n');
@@ -62,7 +66,7 @@ describe('InputView', () => {
     await show(focus());
     expect(list().scrollTop).toBe(0);
     await show({ ranges: [line(numbered, 4001)] });
-    expect(list().scrollTop).toBeGreaterThan(3980 * 20);
+    await vi.waitFor(() => expect(list().scrollTop).toBeGreaterThan(3980 * 20));
   });
 
   it('counts the left padding when scrolling sideways to a focus', async () => {
@@ -78,5 +82,50 @@ describe('InputView', () => {
     expect(texts('li')[0]!.length).toBeLessThanOrEqual(600);
     expect(list().scrollLeft).toBeGreaterThan(14_900 * 8);
     expect(list().scrollLeft).toBeLessThan(15_000 * 8);
+  });
+
+  it('glides to a focus further along, and stops when someone else scrolls', async () => {
+    const text = '.'.repeat(1000);
+    const at = (i: number): Focus => ({ ranges: [[i, i + 1]] });
+    const { list, show } = await render(text, at(0));
+    // The focus ends a quarter of the 320px from the right edge.
+    const goal = 8 + 501 * 8 - 240;
+    await show(at(500));
+    expect(list().scrollLeft).toBeLessThan(goal);
+    await vi.waitFor(() => expect(list().scrollLeft).toBe(goal));
+
+    await show(at(900));
+    list().scrollLeft = 100;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(list().scrollLeft).toBe(100);
+  });
+
+  it('jumps under reduced motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { list, show } = await render('.'.repeat(1000), { ranges: [[0, 1]] });
+    await show({ ranges: [[500, 501]] });
+    expect(list().scrollLeft).toBe(8 + 501 * 8 - 240);
+  });
+
+  // Without layout a row holds the 38 characters of 8px that fit in 320px.
+  it('wraps a long line, rendering only the rows around the focus', async () => {
+    const long = `${'.'.repeat(15_000)}X${'.'.repeat(5000)}`;
+    const { list, texts } = await render(`${long}\nend`, { ranges: [[15_000, 15_001]] }, 'wrapped');
+    expect(texts('mark')).toEqual(['X']);
+    expect(texts('li').every((row) => row!.length <= 38)).toBe(true);
+    expect(texts('li').join('').length).toBeLessThan(2000);
+    expect(list().scrollTop).toBeGreaterThan(380 * 20);
+    expect(list().scrollLeft).toBe(0);
+  });
+
+  it('wraps 5000 lines, highlighting and dimming whole lines', async () => {
+    const text = `${'a'.repeat(50)}\n${'b'.repeat(50)}\n${numbered}`;
+    const { show, texts } = await render(text, { ranges: [[95, 96]] }, 'wrapped');
+    expect(texts('mark')).toEqual(['b']);
+    expect(texts('li.current')).toEqual(['b'.repeat(38), 'b'.repeat(12)]);
+    expect(texts('li.past')).toEqual(['a'.repeat(38), 'a'.repeat(12)]);
+    expect(texts('li').length).toBeLessThan(50);
+    await show({ ranges: [line(text, 4000)] });
+    await vi.waitFor(() => expect(texts('mark')).toEqual(['line 3998']));
   });
 });
