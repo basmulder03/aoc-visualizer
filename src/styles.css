@@ -27,6 +27,16 @@ body {
   background: var(--background);
   color: var(--text);
 }
+/* Shared by the result and the input box. */
+.box {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+.box h3 { margin: 0; font-size: 1rem; }
+.box pre { font-size: 1rem; }
+.error { color: var(--error); }
 footer {
   margin-top: 2rem;
   padding-top: 1rem;

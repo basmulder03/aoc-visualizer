@@ -111,7 +111,7 @@ canvas {
   margin-inline: auto;
   image-rendering: pixelated;
 }
-pre, .code, textarea { font-family: var(--mono); }
+pre, .code { font-family: var(--mono); }
 pre {
   overflow-x: auto;
   font-size: clamp(0.9rem, 5.5cqi, 1.75rem);
@@ -199,14 +199,6 @@ ol.code li.current::before { color: var(--text); font-weight: bold; }
 /* Room for the most variables any day has (four) with one wrapped, so playing moves nothing. */
 .vars { min-height: 8em; padding-inline: 0.75rem; }
 .name { color: var(--variable); }
-.box {
-  margin-top: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-}
-.box h3 { margin: 0; font-size: 1rem; }
-.box pre { font-size: 1rem; }
 .result {
   display: flex;
   align-items: start;
@@ -220,14 +212,5 @@ ol.code li.current::before { color: var(--text); font-weight: bold; }
 .answer pre:not(.lines) { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* 50 characters across. */
 .answer pre.lines { font-size: min(3.2cqi, 1.25rem); }
-textarea {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0.5rem;
-  resize: vertical;
-}
-.error { color: var(--error); }
 /* Shown for a moment on every switch of part, so it sits in the gap above without taking room. */
 .running { height: 0; margin: 0; font-size: 0.75rem; translate: 0 -1rem; }

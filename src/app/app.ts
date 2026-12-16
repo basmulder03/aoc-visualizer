@@ -13,7 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Calendar } from './calendar/calendar';
-import { loadInput, saveInput } from './player/input-store';
+import { InputBox } from './input/input-box';
+import { loadInput, saveInput, toLf } from './player/input-store';
 import { Player } from './player/player';
 import { formatDuration } from './player/timing';
 import { inputUrl, puzzleUrl, solutionUrl } from './puzzles/links';
@@ -21,9 +22,6 @@ import { highlight } from './puzzles/pseudocode';
 import { Frame, Part, Puzzle } from './puzzles/puzzle';
 import { loadPuzzle, puzzleIds } from './puzzles/registry';
 import { loadTheme, saveTheme, Theme, themes } from './theme-store';
-
-/** Pasted text longer than this is used at once, without putting it in the textarea. */
-const LONG_PASTE = 10_000;
 
 export const LOAD_PUZZLE = new InjectionToken('LOAD_PUZZLE', {
   providedIn: 'root',
@@ -49,7 +47,7 @@ function firstPick(): { year: number; day: number } {
 
 @Component({
   selector: 'app-root',
-  imports: [Calendar],
+  imports: [Calendar, InputBox],
   templateUrl: './app.html',
   styleUrl: './app.css',
   providers: [Player],
@@ -104,7 +102,7 @@ export class App {
   /** `null` means the example is in use. */
   protected readonly ownInput = signal<string | null>(null);
   protected readonly unsaved = signal(false);
-  private readonly input = computed(() => this.ownInput() ?? this.puzzle()?.example ?? '');
+  protected readonly input = computed(() => this.ownInput() ?? this.puzzle()?.example ?? '');
 
   protected readonly frame = linkedSignal({
     source: () => ({
@@ -172,8 +170,9 @@ export class App {
 
   /** Saves `input` for this day (`null` goes back to the example) and runs it. */
   protected useInput(input: string | null): void {
-    this.unsaved.set(!saveInput(this.year(), this.day(), input));
-    this.ownInput.set(input);
+    const text = input === null ? null : toLf(input);
+    this.unsaved.set(!saveInput(this.year(), this.day(), text));
+    this.ownInput.set(text);
     this.load();
   }
 
@@ -185,13 +184,6 @@ export class App {
     }
     this.copied.set(true);
     setTimeout(() => this.copied.set(false), 2000);
-  }
-
-  protected paste(event: ClipboardEvent): void {
-    const text = event.clipboardData?.getData('text') ?? '';
-    if (this.loading() || !this.puzzle() || text.length <= LONG_PASTE) return;
-    event.preventDefault();
-    this.useInput(text);
   }
 
   private load(): void {

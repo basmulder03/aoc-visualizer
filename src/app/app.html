@@ -143,24 +143,8 @@
       }
     </section>
   }
-  <section class="box input" aria-labelledby="input-title">
-    <h3 id="input-title">Input</h3>
-    @if (frame().input; as reading) { <pre>{{ reading }}</pre> }
-    @if (ownInput() !== null) {
-      <p class="source">Using your input ({{ ownInput()!.length }} characters).
-        <button type="button" (click)="useInput(null)">Back to example</button>
-      </p>
-    } @else {
-      <p class="source">Using our example.</p>
-    }
-    @if (unsaved()) {
-      <p class="error" role="alert">The browser could not save this, so a reload will lose it.</p>
-    }
-    <textarea #draft rows="4" aria-label="Your own input" placeholder="Paste your own input here"
-      (paste)="paste($event)" (input)="(0)"></textarea>
-    <button type="button" class="use" [disabled]="loading() || !puzzle() || !draft.value.trim()"
-      (click)="useInput(draft.value); draft.value = ''">Use this input</button>
-  </section>
+  <app-input-box [text]="input()" [own]="ownInput() !== null" [puzzle]="puzzle()" [loading]="loading()"
+    [unsaved]="unsaved()" [reading]="frame().input" (used)="useInput($event)" />
 </main>
 <footer>
   Unofficial fan project, not affiliated with Advent of Code.

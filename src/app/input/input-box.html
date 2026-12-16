@@ -1,0 +1,32 @@
+<section class="box input" aria-labelledby="input-title" (paste)="paste($event)">
+  <h3 id="input-title">Input</h3>
+  @if (reading(); as reading) { <pre>{{ reading }}</pre> }
+  @if (own()) {
+    <p class="source">Using your input ({{ text().length }} characters).
+      <button type="button" (click)="use(null)">Back to example</button>
+    </p>
+  } @else {
+    <p class="source">Using our example.</p>
+  }
+  @if (unsaved()) {
+    <p class="error" role="alert">The browser could not save this, so a reload will lose it.</p>
+  }
+  @if (editing()) {
+    <textarea #draft rows="8" aria-label="Your own input" placeholder="Paste your own input here"
+      [value]="prefill()" (input)="(0)"></textarea>
+    <button type="button" class="use" [disabled]="loading() || !puzzle() || !draft.value.trim()"
+      (click)="use(draft.value)">Use this input</button>
+    <button type="button" (click)="editing.set(false)">Cancel</button>
+  } @else {
+    <div #list class="lines" tabindex="0" role="region" aria-label="Input lines"
+      (scroll)="scrolled(list)">
+      <ul [style.height.px]="total() * lineHeight" [style.padding-top.px]="first() * lineHeight"
+        [style.min-width.ch]="longest()">
+        @for (line of lines(); track line.index) {
+          <li [style.height.px]="lineHeight">{{ line.text }}</li>
+        }
+      </ul>
+    </div>
+    <button type="button" class="edit" (click)="editing.set(true)">Edit</button>
+  }
+</section>
