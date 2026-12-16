@@ -135,7 +135,11 @@ export class InputView {
   private readonly ruler = viewChild.required<ElementRef<HTMLElement>>('ruler');
 
   /** Where a glide is heading, and its pending animation frame. */
-  private goal?: { top: number; left: number };
+  private goal?: {
+    top: number;
+    left: number;
+    slack: { top: number; left: number };
+  };
   private frame = 0;
 
   constructor() {
@@ -188,7 +192,9 @@ export class InputView {
         this.stop();
         this.moveTo(list, top, left);
       } else if (target) {
-        this.glide(list, top, left);
+        // Less than the margins above, so that a lagging glide keeps the focus in the list.
+        const slack = { top: (list.clientHeight || LIST_HEIGHT) / 4 - 1, left: width / 4 - 1 };
+        this.glide(list, top, left, slack);
       }
     });
     // A new width wraps the lines differently.
@@ -209,9 +215,14 @@ export class InputView {
     this.scrolled(list);
   }
 
-  /** Eases towards the goal, which may move while on the way. */
-  private glide(list: HTMLElement, top: number, left: number): void {
-    this.goal = { top, left };
+  /** Eases towards the goal, which may move while on the way, never trailing it by more than slack. */
+  private glide(
+    list: HTMLElement,
+    top: number,
+    left: number,
+    slack: { top: number; left: number },
+  ): void {
+    this.goal = { top, left, slack };
     if (this.frame) return;
     // Kept here because the browser rounds what is written to the list.
     let at = { top: list.scrollTop, left: list.scrollLeft };
@@ -226,9 +237,11 @@ export class InputView {
       const share = 1 - Math.exp((last - now) / GLIDE);
       last = now;
       const goal = this.goal!;
+      const ease = (from: number, to: number, most: number) =>
+        Math.max(to - most, Math.min(to + most, from + (to - from) * share));
       at = {
-        top: at.top + (goal.top - at.top) * share,
-        left: at.left + (goal.left - at.left) * share,
+        top: ease(at.top, goal.top, goal.slack.top),
+        left: ease(at.left, goal.left, goal.slack.left),
       };
       const done = Math.abs(goal.top - at.top) < 1 && Math.abs(goal.left - at.left) < 1;
       if (done) at = goal;

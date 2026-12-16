@@ -5,7 +5,10 @@ import { line } from './focus';
 import { InputView } from './input-view';
 
 describe('InputView', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   async function render(text: string, focus?: Focus, display: Display = 'list') {
     const fixture = TestBed.createComponent(InputView);
@@ -100,6 +103,32 @@ describe('InputView', () => {
     expect(list().scrollLeft).toBe(100);
   });
 
+  it('keeps a fast moving focus in view while gliding', async () => {
+    const text = Array.from({ length: 500 }, () => '.'.repeat(1000)).join('\n');
+    const at = (row: number, column: number): Focus => ({
+      ranges: [[row * 1001 + column, row * 1001 + column + 1]],
+    });
+    const { list, show } = await render(text, at(0, 0));
+    let frames: FrameRequestCallback[] = [];
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
+    for (let i = 1; i <= 20; i++) {
+      await show(at(i * 10, i * 40));
+      now += 16;
+      const due = frames;
+      frames = [];
+      due.forEach((frame) => frame(now));
+      // The list is 320px by 240px.
+      const x = 8 + i * 40 * 8 - list().scrollLeft;
+      const y = i * 10 * 20 - list().scrollTop;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(320 - 8);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(240 - 20);
+    }
+  });
+
   it('jumps under reduced motion', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const { list, show } = await render('.'.repeat(1000), { ranges: [[0, 1]] });
@@ -116,6 +145,11 @@ describe('InputView', () => {
     expect(texts('li').join('').length).toBeLessThan(2000);
     expect(list().scrollTop).toBeGreaterThan(380 * 20);
     expect(list().scrollLeft).toBe(0);
+  });
+
+  it('makes a tab one column wide in wrapped rows', async () => {
+    const { list } = await render('a\tb', undefined, 'wrapped');
+    expect(getComputedStyle(list()).getPropertyValue('tab-size')).toBe('1');
   });
 
   it('wraps 5000 lines, highlighting and dimming whole lines', async () => {
