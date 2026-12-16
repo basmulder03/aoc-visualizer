@@ -32,7 +32,7 @@ describe('2015 day 7 generator', () => {
   });
 
   it.each([1, 2] as const)('gives part %i the signal, with every gate in use', (part) => {
-    for (const gates of [2, 3, 4, 5, 8, 9, 10, 14, 40, 300, 1000]) {
+    for (const gates of [2, 3, 4, 5, 8, 9, 10, 14, 40, 300, 701]) {
       for (const signal of [0, 1, 40_000, 65535]) {
         for (const seed of gates > 100 ? [1] : [0, 1, 2, 3, 4294967295]) {
           const input = make(part, signal, gates, seed);
@@ -45,13 +45,19 @@ describe('2015 day 7 generator', () => {
     }
   });
 
+  it.each([1, 2] as const)('names every wire with one or two letters at part %i', (part) => {
+    for (const wire of parse(make(part, 500, 701)).keys()) {
+      expect(wire).toMatch(/^[a-z]{1,2}$/);
+    }
+  });
+
   it.each([
     [-1, 9, 'impossible'],
     [65536, 9, 'impossible'],
     [1.5, 9, 'unsupported'],
     [NaN, 9, 'unsupported'],
     [1, 1, 'unsupported'],
-    [1, 1001, 'unsupported'],
+    [1, 702, 'unsupported'],
     [1, 2.5, 'unsupported'],
   ] as const)('rejects signal %i with %i gates as %s', (signal, gates, kind) => {
     expect(generator.generate(1, { signal, gates }, 1)).toEqual({

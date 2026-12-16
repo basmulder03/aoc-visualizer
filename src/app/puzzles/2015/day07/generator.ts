@@ -4,7 +4,7 @@ import { Gate, output } from './solver';
 
 const fields: readonly Field[] = [
   { name: 'signal', label: 'Signal on a', min: 0, max: 0xffff, default: 12_345 },
-  { name: 'gates', label: 'Gates', min: 2, max: 1000, default: 300 },
+  { name: 'gates', label: 'Gates', min: 2, max: 701, default: 300 },
 ];
 
 type Random = (bound: number) => number;
@@ -13,13 +13,11 @@ type Inverse = (signal: number) => number;
 
 const useful = (signal: number) => signal !== 0 && signal !== 0xffff;
 
-/** `count` wire names other than a and b, short ones first. */
+/** `count` wire names of one or two letters other than a and b, in random order. */
 function names(count: number, random: Random): string[] {
   const letters = [...'abcdefghijklmnopqrstuvwxyz'];
   const pairs = letters.flatMap((x) => letters.map((y) => x + y));
-  const shuffled = (all: string[]) => shuffle(all, random);
-  const short = shuffled([...letters.slice(2), ...pairs]);
-  return [...short, ...shuffled(pairs.map((pair) => `a${pair}`))].slice(0, count);
+  return shuffle([...letters.slice(2), ...pairs], random).slice(0, count);
 }
 
 function shuffle<T>(all: T[], random: Random): T[] {
@@ -37,7 +35,7 @@ function shuffle<T>(all: T[], random: Random): T[] {
  * circuit of random gates that does not read b, so it is the same in both runs.
  */
 function build(signal: number, size: number, twice: boolean, random: Random): string {
-  const fresh = names(size, random);
+  const fresh = names(size - 1, random); // Every line but the constant on b takes one.
   const lines: string[] = [];
   const signals = new Map<string, number>();
 
