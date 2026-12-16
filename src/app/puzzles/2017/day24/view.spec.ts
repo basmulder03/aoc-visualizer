@@ -3,7 +3,7 @@ import { longest, strongest } from './solver';
 import { draw } from './view';
 
 const frames = (solver: typeof strongest, input: string) =>
-  [...solver(input)].map(({ view }) => draw(view).panels[0].text.split('\n'));
+  [...solver(input)].map(({ view }) => draw(view, input).panels[0].text.split('\n'));
 
 describe('2017 day 24 view', () => {
   it('shows the counters and the bridges as chains', () => {
@@ -28,5 +28,17 @@ describe('2017 day 24 view', () => {
     expect(new Set(all.map((r) => r.length)).size).toBe(1);
     for (const rows of all) expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(32);
     expect(all.at(-1)!.filter((r) => r.startsWith('0/1-')).length).toBeGreaterThan(0);
+  });
+
+  it('highlights the components of the bridge, the last added first', () => {
+    const input = '\n0/1\n\n  1/2\n';
+    const seen = [...strongest(input)].map(({ line, view }) => {
+      const { focus } = draw(view, input);
+      return { line, focus: focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : focus };
+    });
+    expect(seen[0].focus).toBeUndefined();
+    expect(seen[1].focus).toEqual(['0/1']);
+    expect(seen.find(({ focus }) => Array.isArray(focus) && focus.length === 2)!.focus).toEqual(['  1/2', '0/1']);
+    expect(seen.at(-1)!.focus).toBeUndefined();
   });
 });

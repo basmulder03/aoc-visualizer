@@ -17,6 +17,8 @@ export interface VirusView {
   facing: string;
   /** Nodes around the carrier, which is drawn as its direction. */
   rows: readonly string[];
+  /** False at the start and the end. */
+  working: boolean;
 }
 
 const CLEAN = 0;
@@ -63,7 +65,7 @@ export function* sporifica(input: string, evolved: boolean, bursts: number): Gen
     grid = next;
   };
   const at = (px: number, py: number) => (px < 0 || py < 0 || px >= size || py >= size ? CLEAN : grid[py * size + px]);
-  const view = (): VirusView => {
+  const view = (working: boolean): VirusView => {
     const rows: string[] = [];
     for (let r = -(WINDOW.rows >> 1); r <= WINDOW.rows >> 1; r++) {
       let row = '';
@@ -72,9 +74,9 @@ export function* sporifica(input: string, evolved: boolean, bursts: number): Gen
       }
       rows.push(row);
     }
-    return { part: evolved ? 2 : 1, burst, bursts, infections, here: GLYPHS[at(x, y)], facing: ARROWS[dir], rows };
+    return { part: evolved ? 2 : 1, burst, bursts, infections, here: GLYPHS[at(x, y)], facing: ARROWS[dir], rows, working };
   };
-  const step = (line: string): Step<VirusView> => ({ line, vars: { burst, infected: infections }, view: view() });
+  const step = (line: string): Step<VirusView> => ({ line, vars: { burst, infected: infections }, view: view(line !== 'start' && line !== 'done') });
 
   /** One burst, without yielding. */
   const advance = (count: number) => {

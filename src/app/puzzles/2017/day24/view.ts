@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { BridgeView } from './solver';
 
@@ -16,7 +17,7 @@ function chain(parts: readonly string[], rows: number): string[] {
 }
 
 /** Counters, then the bridge being built and the best one so far, in rows that never change in number. */
-export function draw(view: BridgeView | undefined): Frame {
+export function draw(view: BridgeView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const perRow = Math.max(1, Math.floor((WIDTH + 1) / (view.width + 1)));
   const rows = Math.ceil(view.count / perRow);
@@ -33,5 +34,11 @@ export function draw(view: BridgeView | undefined): Frame {
     'best so far',
     ...chain(view.best, rows),
   ];
-  return { panels: [{ text: text.join('\n'), fit: text.length, columns: 36 }] };
+  // The component added last comes first.
+  const ranges = view.path.map((i) => line(input, i)).reverse();
+  return {
+    panels: [{ text: text.join('\n'), fit: text.length, columns: 36 }],
+    // The search goes back and forth over the lines, so none are dimmed.
+    focus: ranges.length ? { ranges, dim: false } : undefined,
+  };
 }

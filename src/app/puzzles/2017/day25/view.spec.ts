@@ -4,7 +4,7 @@ import { checksum } from './solver';
 import { draw } from './view';
 
 const frames = (part: Part, input: string) =>
-  [...checksum(part)(input)].map(({ line, view }) => ({ line, text: draw(view).panels[0].text.split('\n') }));
+  [...checksum(part)(input)].map(({ line, view }) => ({ line, text: draw(view, input).panels[0].text.split('\n') }));
 
 describe('2017 day 25 view', () => {
   const all = frames(1, example);
@@ -35,6 +35,22 @@ describe('2017 day 25 view', () => {
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined).panels).toHaveLength(1);
+    expect(draw(undefined, '').panels).toHaveLength(1);
+  });
+
+  it('highlights the line of the rule being run, then all of the blueprint', () => {
+    const seen = [...checksum(1)(example)].map(({ view }) => {
+      const { focus } = draw(view, example);
+      return focus && focus !== 'all' ? example.slice(...focus.ranges[0]).trim() : focus;
+    });
+    expect(seen.slice(0, 5)).toEqual([
+      undefined,
+      'If the current value is 0:',
+      '- Write the value 1.',
+      '- Move one slot to the left.',
+      '- Continue with state Q.',
+    ]);
+    expect(seen.at(-2)).toBe('all');
+    expect(seen.at(-1)).toBeUndefined();
   });
 });

@@ -115,5 +115,7 @@ export function draw(view: DuctView | undefined): Frame {
     panels: [{ text: lines.join('\n'), fit: lines.length + (big ? 9 : 0), columns: WIDE }],
     image: big ? picture(view, at) : undefined,
     input: `${width} × ${height} cells`,
+    // Between the start and the end there is a search or a tour, and no route yet.
+    focus: !route && (search || tour) ? 'all' : undefined,
   };
 }
