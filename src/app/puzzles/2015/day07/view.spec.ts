@@ -5,7 +5,7 @@ import { draw } from './view';
 
 /** The picture after each step of a run. */
 const play = (part: Part, input: string) =>
-  [...circuit(part)(input)].map(({ line, view }) => ({ line, text: draw(view).panels[0].text }));
+  [...circuit(part)(input)].map(({ line, view }) => ({ line, text: draw(view, input).panels[0].text }));
 
 describe('2015 day 7 view', () => {
   it('shows the signals going into and out of a gate in binary', () => {
@@ -21,6 +21,16 @@ describe('2015 day 7 view', () => {
     expect(text).toContain('b    ???????? ????????     ?');
     expect(text).toContain('LSHIFT 2');
     expect(text).toContain('stack, 2 deep, top first:\nb  a');
+  });
+
+  it('highlights the line of the gate, except for the one replacing b', () => {
+    const input = '\n  b -> a\n\n 1   -> b \n';
+    const seen = [...circuit(2)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    const [a, b] = ['  b -> a', ' 1   -> b '];
+    expect(seen).toEqual(['', a, a, b, b, a, a, '', '', a, a, '', '', a, a, '']);
   });
 
   it('clips a long wire name used as a shift distance', () => {

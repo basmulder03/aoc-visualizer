@@ -21,6 +21,16 @@ describe('2015 day 8 view', () => {
     expect(text).toContain(' ""\n ^\n"  becomes  \\"\nencoded:\n "\\"\n');
   });
 
+  it('highlights the literal, then the characters being read', () => {
+    const input = String.raw`
+  "a\x41" `;
+    const seen = [...literals(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    expect(seen).toEqual(['', '"a\\x41"', 'a', '\\x41', '']);
+  });
+
   it('shows a dot for a byte that cannot be printed', () => {
     const { text } = play(1, String.raw`"\x07"`).find((s) => s.line === 'hex')!;
     expect(text).toContain('\\x07  is  ·');

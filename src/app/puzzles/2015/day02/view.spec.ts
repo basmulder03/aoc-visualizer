@@ -5,7 +5,7 @@ import { draw } from './view';
 
 /** The picture after each step of a run. */
 const play = (part: Part, input: string) =>
-  [...wrap(part)(input)].map(({ view }) => draw(view).panels[0].text);
+  [...wrap(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2015 day 2 view', () => {
   it('shows the areas, then the smallest, then the running total', () => {
@@ -44,9 +44,14 @@ describe('2015 day 2 view', () => {
     expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
   });
 
-  it('gives the current box as the input', () => {
-    const steps = [...wrap(1)('4x3x2\r\n')];
-    expect(draw(steps[1].view).input).toBe('4x3x2');
-    expect(draw(undefined).input).toBe('0 boxes');
+  it('highlights the line of the current box', () => {
+    const input = '\n  4x3x2\r\n\nnot a box\n \n1x1x1\n';
+    const frames = [...wrap(1)(input)].map(({ view }) => draw(view, input));
+    const seen = frames.map(({ focus }) =>
+      focus && focus !== 'all' ? input.slice(...focus.ranges[0]).trim() : '',
+    );
+    expect(seen).toEqual(['', ...Array(4).fill('4x3x2'), ...Array(4).fill('1x1x1'), '']);
+    expect(frames[1].input).toBeUndefined();
+    expect(draw(undefined, input).input).toBe('0 boxes');
   });
 });

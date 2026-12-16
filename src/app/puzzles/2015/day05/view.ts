@@ -1,4 +1,4 @@
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { StringView } from './solver';
 
 /** Letters of the string that fit on a line. */
@@ -38,6 +38,14 @@ function note({ line, at, first }: StringView): string {
   return at - first! < 2 ? 'overlaps: does not count' : 'seen before, no overlap';
 }
 
+/** The letters marked under the string, or else the whole string. */
+function focus(view: StringView): Focus | undefined {
+  const { index, count, start, end } = view;
+  if (index < 0 || index >= count) return undefined;
+  const letters = [...marks(view).keys()].map((i) => [start + i, start + i + 1] as const);
+  return { ranges: letters.length ? letters : [[start, end]] };
+}
+
 export function draw(view: StringView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { index, count, start, end, at, isNice, nice } = view;
@@ -66,6 +74,7 @@ export function draw(view: StringView | undefined, input: string): Frame {
   ];
   return {
     panels: [{ text: text.join('\n') }],
-    input: current ? shown.trim() : `${count} strings`,
+    input: current ? undefined : `${count} strings`,
+    focus: focus(view),
   };
 }

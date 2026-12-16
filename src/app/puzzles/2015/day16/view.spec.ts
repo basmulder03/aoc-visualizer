@@ -3,7 +3,7 @@ import { example } from './example';
 import { whichSue } from './solver';
 import { draw } from './view';
 
-const play = (part: Part, input: string) => [...whichSue(part)(input)].map(({ view }) => draw(view).panels[0].text);
+const play = (part: Part, input: string) => [...whichSue(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2015 day 16 view', () => {
   it('marks matches and mismatches against the target', () => {
@@ -20,6 +20,16 @@ describe('2015 day 16 view', () => {
     expect(texts[0]).toContain('ruled out  0 of 8');
     expect(texts.at(-1)).toContain('Sue 6  <- the one');
     expect(texts.at(-1)).toContain('ruled out  5 of 8');
+  });
+
+  it('highlights the line of the Sue, then each property checked', () => {
+    const input = '\n  Sue 1:  cats:   1\n\n Sue 2: cats: 7, cars: 2 \n';
+    const seen = [...whichSue(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    const [one, two] = ['  Sue 1:  cats:   1', ' Sue 2: cats: 7, cars: 2 '];
+    expect(seen).toEqual([one, 'cats:   1', one, two, 'cats: 7', 'cars: 2', two]);
   });
 
   it('shows the part 2 relations', () => {

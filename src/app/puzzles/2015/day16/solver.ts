@@ -34,6 +34,10 @@ export interface Aunt {
 
 export interface AuntView {
   part: Part;
+  /** Where the Sue is in the list, counted from 0. */
+  index: number;
+  /** The property being checked, on the step that checks it. */
+  checking?: string;
   /** The Sue being checked, and her listed properties. */
   sue: number;
   listed: Record<string, number>;
@@ -74,11 +78,11 @@ export function whichSue(part: Part): Solver<AuntView> {
   return function* (input) {
     const aunts = parse(input);
     let eliminated = 0;
-    const step = (line: string, aunt: Aunt, verdicts: Record<string, boolean>, found: boolean, vars: Step['vars']): Step<AuntView> => ({
+    const step = (line: string, aunt: Aunt, verdicts: Record<string, boolean>, found: boolean, vars: Step['vars'], checking?: string): Step<AuntView> => ({
       line,
       vars,
       view: {
-        part, sue: aunt.number, listed: Object.fromEntries(aunt.properties), verdicts: { ...verdicts },
+        part, index: eliminated - (line === 'eliminate' ? 1 : 0), checking, sue: aunt.number, listed: Object.fromEntries(aunt.properties), verdicts: { ...verdicts },
         eliminated, total: aunts.length, found,
       },
     });
@@ -90,7 +94,7 @@ export function whichSue(part: Part): Solver<AuntView> {
       for (const [name, value] of aunt.properties) {
         const fits = holds(relation(part, name), value, TARGET[name]);
         verdicts[name] = fits;
-        yield step('check', aunt, verdicts, false, { property: name, value, target: TARGET[name] });
+        yield step('check', aunt, verdicts, false, { property: name, value, target: TARGET[name] }, name);
         if (!fits) {
           matches = false;
           break;
