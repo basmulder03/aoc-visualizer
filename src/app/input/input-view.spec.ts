@@ -147,9 +147,11 @@ describe('InputView', () => {
     expect(list().scrollLeft).toBe(0);
   });
 
-  it('makes a tab one column wide in wrapped rows', async () => {
-    const { list } = await render('a\tb', undefined, 'wrapped');
-    expect(getComputedStyle(list()).getPropertyValue('tab-size')).toBe('1');
+  it('makes a tab one column wide in list and wrapped rows', async () => {
+    for (const display of ['list', 'wrapped'] as const) {
+      const { list } = await render('a\tb', undefined, display);
+      expect(getComputedStyle(list()).getPropertyValue('tab-size')).toBe('1');
+    }
   });
 
   it('wraps 5000 lines, highlighting and dimming whole lines', async () => {
