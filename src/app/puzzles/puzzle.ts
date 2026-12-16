@@ -34,6 +34,13 @@ export interface Image {
   pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 
+/**
+ * The part of the input to highlight: all of it, or `[start, end)` character offsets into the string
+ * given to the solver, which has LF line ends. Lines before the first range are dimmed unless `dim`
+ * is false.
+ */
+export type Focus = 'all' | { ranges: (readonly [number, number])[]; dim?: boolean };
+
 /** What the animation shows at one moment: blocks of ASCII art, top to bottom, then any image. */
 export interface Frame {
   /**
@@ -51,6 +58,8 @@ export interface Frame {
   image?: Image;
   /** The part of the input being read, shown with the input, apart from the animation. */
   input?: string;
+  /** Absent for no highlight. */
+  focus?: Focus;
   /** Anything the view wants back when drawing the next frame. */
   memo?: unknown;
 }

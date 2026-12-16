@@ -18,15 +18,7 @@
       (click)="use(draft.value)">Use this input</button>
     <button type="button" (click)="editing.set(false)">Cancel</button>
   } @else {
-    <div #list class="lines" tabindex="0" role="region" aria-label="Input lines"
-      (scroll)="scrolled(list)">
-      <ul [style.height.px]="total() * lineHeight" [style.padding-top.px]="first() * lineHeight"
-        [style.min-width.ch]="longest()">
-        @for (line of lines(); track line.index) {
-          <li [style.height.px]="lineHeight">{{ line.text }}</li>
-        }
-      </ul>
-    </div>
+    <app-input-view [text]="text()" [focus]="focus()" />
     <button type="button" class="edit" (click)="editing.set(true)">Edit</button>
   }
 </section>
