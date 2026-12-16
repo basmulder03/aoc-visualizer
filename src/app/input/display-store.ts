@@ -1,5 +1,6 @@
 /** The chosen display mode of the input, kept in localStorage. Storage may be disabled or full. */
 export const displays = [
+  { id: 'wheel', label: 'Wheel' },
   { id: 'list', label: 'Plain list' },
   { id: 'wrapped', label: 'Wrapped' },
 ] as const;
@@ -10,9 +11,9 @@ const KEY = 'aoc-input-display';
 export function loadDisplay(): Display {
   try {
     const stored = localStorage.getItem(KEY);
-    return displays.find(({ id }) => id === stored)?.id ?? 'list';
+    return displays.find(({ id }) => id === stored)?.id ?? 'wheel';
   } catch {
-    return 'list';
+    return 'wheel';
   }
 }
 

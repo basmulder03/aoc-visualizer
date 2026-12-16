@@ -1,0 +1,12 @@
+<div #box class="lines" [class.all]="focus() === 'all'" tabindex="0" role="region"
+  aria-label="Input lines" (wheel)="wheeled($event)" (touchstart)="touched($event)"
+  (touchmove)="dragged($event)" (keydown)="pressed($event)">
+  <span #ruler class="ruler" aria-hidden="true"></span>
+  <ul #drum>
+    @for (row of rows(); track row.index) {
+      <li [class.middle]="row.away === 0" [class.current]="row.current" [class.past]="row.past"
+        [style.transform]="row.transform" [style.opacity]="row.opacity"><span class="text"
+        [style.transform]="'translateX(' + -row.shift + 'ch)'">@for (s of row.segments; track $index) {@if (s.marked) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</span></li>
+    }
+  </ul>
+</div>
