@@ -54,7 +54,7 @@ export interface DuetView {
   /** Part 1: the last sound played, null before the first. */
   last: number | null;
   machines: readonly MachineView[];
-  /** Where in the input the line of the program that just ran starts, -1 if none. */
+  /** Where in the input the line of the instruction just run or waited at starts, -1 if none. */
   index: number;
 }
 
@@ -180,7 +180,7 @@ export function duet(part: Part): Solver<DuetView> {
         state: m.state,
       };
     };
-    const step = (line: string, head: string, note: string, active = 0): Step<DuetView> => {
+    const step = (line: string, head: string, note: string, active = 0, index = -1): Step<DuetView> => {
       const m = machines[active];
       const vars: Step['vars'] =
         part === 1
@@ -195,7 +195,7 @@ export function duet(part: Part): Solver<DuetView> {
           note,
           last: m.last,
           machines: machines.map(snap),
-          index: program[m.pc] && m.state !== 'done' ? program[m.pc].start : -1,
+          index,
         },
       };
     };
@@ -214,12 +214,12 @@ export function duet(part: Part): Solver<DuetView> {
         count();
         if (execute(1, m, ins) === 'recover') {
           m.state = 'done';
-          yield step('rcv', 'recovered', `${ins.text}: recovered`);
+          yield step('rcv', 'recovered', `${ins.text}: recovered`, 0, ins.start);
           return m.last;
         }
         if (ran <= SHOWN || ++since >= batch(ran)) {
           since = 0;
-          yield step(ran <= SHOWN ? LINE[ins.op] : 'fetch', `${ran} instructions run`, ins.text);
+          yield step(ran <= SHOWN ? LINE[ins.op] : 'fetch', `${ran} instructions run`, ins.text, 0, ins.start);
         }
       }
       m.state = 'done';
@@ -237,8 +237,10 @@ export function duet(part: Part): Solver<DuetView> {
         m.state = 'running';
         let here = 0;
         let note = ' ';
+        let used = -1;
         while (inside(m)) {
           const ins = program[m.pc];
+          used = ins.start;
           if (execute(2, m, ins, machines[1 - id]) === 'block') {
             m.state = 'waiting';
             note = `${ins.text}: queue empty`;
@@ -248,7 +250,7 @@ export function duet(part: Part): Solver<DuetView> {
           here++;
           if (ran <= SHOWN || ++since >= batch(ran)) {
             since = 0;
-            yield step(ran <= SHOWN ? LINE[ins.op] : 'switch', `program ${id}: ${ran} run`, ins.text, id);
+            yield step(ran <= SHOWN ? LINE[ins.op] : 'switch', `program ${id}: ${ran} run`, ins.text, id, used);
           }
         }
         if (!inside(m)) {
@@ -258,7 +260,7 @@ export function duet(part: Part): Solver<DuetView> {
         if (here) progress = true;
         if (since && (switches++ < SWITCHES || since >= batch(ran))) {
           since = 0;
-          yield step('switch', `program ${id} ${m.state === 'done' ? 'ended' : 'waits'}`, note, id);
+          yield step('switch', `program ${id} ${m.state === 'done' ? 'ended' : 'waits'}`, note, id, used);
         }
       }
     }

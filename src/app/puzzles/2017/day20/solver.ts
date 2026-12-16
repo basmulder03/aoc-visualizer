@@ -31,6 +31,10 @@ export interface CollideView {
   log: readonly string[];
   /** Positions in x and y at `time`: `o` a particle, `X` one that is hit now. */
   plot: readonly string[];
+  /** The particles hit now, ascending. */
+  ids: readonly number[];
+  /** Set on the step that has tried every pair. */
+  pairing: boolean;
 }
 
 /** Nine numbers per particle: p, v and a, each x, y, z. */
@@ -151,7 +155,7 @@ export const collide: Solver<CollideView> = function* (input) {
   const step = (line: string, hit: ReadonlySet<number>): Step<CollideView> => ({
     line,
     vars: { t: time, alive: left, hit: hit.size },
-    view: { part: 2, total: n, time, alive: left, hit: hit.size, log: log.slice(-WINDOW.lines), plot: left ? plot(hit) : [] },
+    view: { part: 2, total: n, time, alive: left, hit: hit.size, log: log.slice(-WINDOW.lines), plot: left ? plot(hit) : [], ids: [...hit].sort((x, y) => x - y), pairing: line === 'pairs' },
   });
 
   yield step('start', new Set());
