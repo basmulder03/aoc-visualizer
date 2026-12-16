@@ -4,7 +4,7 @@ import { gridData } from './solver';
 import { draw } from './view';
 
 const frames = (part: Part, input: string) =>
-  [...gridData(part)(input)].map(({ line, view }) => ({ line, panel: draw(view).panels[0] }));
+  [...gridData(part)(input)].map(({ line, view }) => ({ line, panel: draw(view, input).panels[0] }));
 
 /** A grid of data with the empty node in the bottom left corner. */
 const open = (width: number, height: number) =>
@@ -57,6 +57,23 @@ describe('2016 day 22 view', () => {
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined).panels).toHaveLength(1);
+    expect(draw(undefined, '').panels).toHaveLength(1);
+  });
+
+  it('highlights the node being counted in part 1, and in part 2 all of them', () => {
+    const [head, ...nodes] = open(3, 2).split('\n');
+    const input = 'root@ebhq-gridcenter# df -h\n' + [...nodes.reverse(), '', head].join('\n');
+    const seen = (part: Part) =>
+      [...gridData(part)(input)].map(({ line, view }) => {
+        const { focus } = draw(view, input);
+        return { line, focus: focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : focus };
+      });
+    const one = seen(1);
+    expect(one.slice(0, 2).map(({ focus }) => focus)).toEqual(['all', undefined]);
+    expect(one[2].focus).toMatch(/node-x0-y0 /);
+    expect(one.at(-1)!.focus).toBeUndefined();
+    const two = seen(2).map(({ focus }) => focus);
+    expect([two[0], two.at(-1)]).toEqual([undefined, undefined]);
+    expect(new Set(two.slice(1, -1))).toEqual(new Set(['all']));
   });
 });

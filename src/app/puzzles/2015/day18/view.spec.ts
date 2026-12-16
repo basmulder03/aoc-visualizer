@@ -58,4 +58,11 @@ describe('2015 day 18 view', () => {
     expect(draw(undefined)).toEqual({ panels: [] });
     expect(draw(steps(1, '')[0].view)).toEqual({ panels: [] });
   });
+
+  it.each([1, 2] as const)('highlights all of the input while part %i runs', (part) => {
+    const seen = steps(part, example).map(({ view }) => draw(view).focus);
+    expect(seen.at(0)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(new Set(['all']));
+  });
 });

@@ -3,7 +3,7 @@ import { example } from './example';
 import { containerCombinations } from './solver';
 import { draw } from './view';
 
-const play = (part: Part, input: string) => [...containerCombinations(part)(input)].map(({ view }) => draw(view).panels[0].text);
+const play = (part: Part, input: string) => [...containerCombinations(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2015 day 17 view', () => {
   it('shows the target and the containers in the combination', () => {
@@ -33,5 +33,16 @@ describe('2015 day 17 view', () => {
     const rows = play(part, input).map((t) => t.split('\n'));
     expect(new Set(rows.map((r) => r.length)).size).toBe(1);
     expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
+  });
+
+  it('highlights the containers of the combination, the last taken first', () => {
+    const input = `\n${example.replaceAll('\n', '\n\n')}`;
+    const seen = [...containerCombinations(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : focus;
+    });
+    expect(seen[0]).toBeUndefined();
+    expect(seen[1]).toEqual(['15', '10']);
+    expect(seen.at(-1)).toBeUndefined();
   });
 });

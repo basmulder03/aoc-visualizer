@@ -19,7 +19,7 @@ function labels(names: readonly string[]): string[] {
  */
 export function draw(view: LiftView | undefined): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { names, floors, lift, carried, replay, moves, seen, queued } = view;
+  const { names, floors, lift, carried, replay, moves, seen, queued, working } = view;
   const heads = replay ? labels(names) : names.map((_, i) => `p${i + 1}`);
   const rows = Array.from({ length: FLOORS }, (_, row) => {
     const floor = FLOORS - 1 - row;
@@ -46,5 +46,6 @@ export function draw(view: LiftView | undefined): Frame {
         fit: lines.length,
       },
     ],
+    focus: working ? 'all' : undefined,
   };
 }

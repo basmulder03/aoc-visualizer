@@ -25,6 +25,8 @@ export interface BalanceView {
   bestProduct: string;
   candidates: number;
   checks: number;
+  /** What the step reads: all packages, or these (counted from 0 as listed in the input). */
+  uses?: 'all' | readonly number[];
 }
 
 /** One whole weight per line, from 1 to MAX_WEIGHT, at most MAX_PACKAGES of them. */
@@ -113,7 +115,10 @@ function* groupsOf(weights: readonly number[], size: number, target: number): Ge
 export function balance(part: Part): Solver<BalanceView> {
   const groups = part === 1 ? 3 : 4;
   return function* (input) {
-    const weights = parse(input).sort((a, b) => b - a);
+    const listed = parse(input);
+    /** Where each of the sorted weights is in the input. */
+    const order = listed.map((_, i) => i).sort((a, b) => listed[b] - listed[a]);
+    const weights = order.map((i) => listed[i]);
     const total = weights.reduce((a, b) => a + b, 0);
     const target = total / groups;
     let best: number[] = [];
@@ -131,6 +136,12 @@ export function balance(part: Part): Solver<BalanceView> {
         part, groups, weights, target, size, group, product: String(product), others,
         best: best.map((i) => weights[i]), bestProduct: bestProduct === undefined ? '' : String(bestProduct),
         candidates, checks,
+        uses:
+          line === 'size' || line === 'check'
+            ? 'all'
+            : line === 'candidate' || line === 'best'
+              ? group.map((i) => order[i])
+              : undefined,
       },
     });
 

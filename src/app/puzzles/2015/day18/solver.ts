@@ -9,6 +9,8 @@ export interface LightsView {
   height: number;
   /** A copy of the grid at this moment, row by row: 1 is on, 0 is off. */
   grid: Uint8Array;
+  /** False at the start and the end. */
+  working: boolean;
 }
 
 export interface Grid {
@@ -61,7 +63,7 @@ export function lights(part: Part): Solver<LightsView> {
       line,
       weight,
       vars: { generation, 'lights on': count(cells) },
-      view: { part, generation, width: grid.width, height: grid.height, grid: cells.slice() },
+      view: { part, generation, width: grid.width, height: grid.height, grid: cells.slice(), working: line !== 'start' && line !== 'done' },
     });
 
     yield at('start');
