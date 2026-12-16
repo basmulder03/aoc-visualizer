@@ -24,6 +24,8 @@ export interface LiftView {
   moves: number;
   seen: number;
   queued: number;
+  /** True between the start and the end. */
+  working?: boolean;
 }
 
 const show = (text: string) => (text.length > 30 ? `${text.slice(0, 30)}…` : text);
@@ -159,6 +161,7 @@ export function lift(part: Part): Solver<LiftView> {
         vars: { moves: depth, known: counts.seen },
         view: {
           names, floors: Array.from(floors), lift, carried, replay, moves: depth, ...counts,
+          working: line !== 'start' && line !== 'done' && line !== 'none',
         },
       };
     };

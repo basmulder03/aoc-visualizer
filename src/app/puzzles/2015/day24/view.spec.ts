@@ -3,7 +3,7 @@ import { example } from './example';
 import { balance } from './solver';
 import { draw } from './view';
 
-const play = (part: Part, input: string) => [...balance(part)(input)].map(({ view }) => draw(view).panels[0].text);
+const play = (part: Part, input: string) => [...balance(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2015 day 24 view', () => {
   it('shows the target, the packages and the empty best at the start', () => {
@@ -41,5 +41,17 @@ describe('2015 day 24 view', () => {
       expect(new Set(rows.map((r) => r.length)).size).toBe(1);
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(40);
     }
+  });
+
+  it('highlights the packages of the candidate where they are listed', () => {
+    const input = '\n1\n2\n3\n\n4\n5\n6\n7\n8\n9\n';
+    const seen = [...balance(1)(input)].map(({ line, view }) => {
+      const { focus } = draw(view, input);
+      return { line, focus: focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : focus };
+    });
+    expect(seen[0].focus).toBeUndefined();
+    expect(seen.find(({ line }) => line === 'size')!.focus).toBe('all');
+    expect(seen.find(({ line }) => line === 'best')!.focus).toEqual(['9', '6']);
+    expect(seen.at(-1)!.focus).toBeUndefined();
   });
 });

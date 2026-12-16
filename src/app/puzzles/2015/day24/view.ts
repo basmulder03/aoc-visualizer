@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { BalanceView } from './solver';
 
@@ -7,9 +8,9 @@ const list = (weights: readonly number[]) => weights.join(' ');
 const fit = (text: string) => (text.length > 40 ? `${text.slice(0, 39)}…` : text);
 
 /** The packages with the candidate group marked, the groups it leaves, and the best group so far. */
-export function draw(view: BalanceView | undefined): Frame {
+export function draw(view: BalanceView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { groups, weights, target, size, group, product, others, best, bestProduct, candidates, checks } = view;
+  const { groups, weights, target, size, group, product, others, best, bestProduct, candidates, checks, uses } = view;
   const rows: string[] = [];
   for (let i = 0; i < weights.length; i += PER_ROW) {
     rows.push(weights.slice(i, i + PER_ROW).map((w, k) => cell(w, group.includes(i + k) ? '*' : ' ')).join(''));
@@ -29,5 +30,10 @@ export function draw(view: BalanceView | undefined): Frame {
     best.length ? `      product ${bestProduct}` : '',
     `candidates ${candidates}  checks ${checks}`,
   ].map(fit);
-  return { panels: [{ label: 'the sleigh', text: lines.join('\n'), fit: lines.length, columns: 40 }], input: `${weights.length} packages` };
+  return {
+    panels: [{ label: 'the sleigh', text: lines.join('\n'), fit: lines.length, columns: 40 }],
+    input: `${weights.length} packages`,
+    // A package is in many candidates, so no lines are dimmed.
+    focus: typeof uses === 'object' ? { ranges: uses.map((n) => line(input, n)), dim: false } : uses,
+  };
 }

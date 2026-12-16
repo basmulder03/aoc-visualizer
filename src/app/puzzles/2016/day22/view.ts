@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { GridView } from './solver';
 
@@ -38,11 +39,23 @@ function sorted(avail: number[], index: number): string {
   return `${first ? '… ' : ''}${shown.join(' ')}${first + AROUND < avail.length ? ' …' : ''}`;
 }
 
+let cached: { input: string; lines: Map<string, number> } | undefined;
+
+/** The line of the input describing the node at `x`, `y`. */
+function nodeLine(input: string, x: number, y: number) {
+  if (cached?.input !== input) {
+    const texts = input.split('\n').filter((text) => text.trim());
+    const lines = new Map(texts.map((text, n) => [/node-x(\d+)-y(\d+)/.exec(text)?.slice(1).map(Number).join(), n]));
+    cached = { input, lines: lines as Map<string, number> };
+  }
+  return line(input, cached.lines.get(`${x},${y}`)!);
+}
+
 /**
  * The grid, x across and y down, with a few lines on what is being looked at. 32 wide, more for a big
  * grid: the more columns, the smaller the text, so that the lines of a tall window fit too.
  */
-export function draw(view: GridView | undefined): Frame {
+export function draw(view: GridView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, width, height, walls, node, avail, index, count, steps, done } = view;
   const at = marks(view);
@@ -89,5 +102,12 @@ export function draw(view: GridView | undefined): Frame {
       },
     ],
     input: `${width} × ${height} nodes`,
+    // The nodes are counted in grid order, not as listed, so no lines are dimmed.
+    focus:
+      done || view.start
+        ? undefined
+        : node === undefined
+          ? 'all'
+          : { ranges: [nodeLine(input, node % width, Math.floor(node / width))], dim: false },
   };
 }

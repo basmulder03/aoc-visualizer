@@ -36,6 +36,8 @@ export interface GridView {
   trail?: number[];
   steps?: number;
   done: boolean;
+  /** True for the step that sets up, before anything is read. */
+  start?: boolean;
 }
 
 const NODE = /^\/dev\/grid\/node-x(\d+)-y(\d+)\s+(\d{1,9})T\s+(\d{1,9})T\s+(\d{1,9})T\s+\d+%$/;
@@ -86,7 +88,7 @@ function* pairs({ width, height, size, used }: Grid): Generator<Step<GridView>, 
   const at = (line: string, vars: Step['vars'] = {}): Step<GridView> => ({
     line,
     vars: { count, ...vars },
-    view: { part: 1, width, height, node, room, avail, index, count, done: line === 'done' },
+    view: { part: 1, width, height, node, room, avail, index, count, done: line === 'done', start: line === 'start' },
   });
 
   yield at('sort');
@@ -177,7 +179,7 @@ function* carry(grid: Grid): Generator<Step<GridView>, number, void> {
   const at = (line: string, vars: Step['vars'] = {}): Step<GridView> => ({
     line,
     vars: { ...vars },
-    view: { part: 2, width, height, walls, empty, goal, walk, trail, steps, done: line === 'done' },
+    view: { part: 2, width, height, walls, empty, goal, walk, trail, steps, done: line === 'done', start: line === 'start' },
   });
   const xy = (i: number) => `${i % width},${Math.floor(i / width)}`;
 

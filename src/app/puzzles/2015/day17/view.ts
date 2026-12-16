@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { ContainerView } from './solver';
 
@@ -5,7 +6,7 @@ const PER_ROW = 6;
 const CELL = 5;
 
 /** The containers six to a row, sizes above, `[#]` under the ones in the combination. */
-export function draw(view: ContainerView | undefined): Frame {
+export function draw(view: ContainerView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, sizes, chosen, sum, target, found, fewest, atFewest, done } = view;
   const rows: string[] = [];
@@ -23,8 +24,11 @@ export function draw(view: ContainerView | undefined): Frame {
     `combinations  ${found}${done ? '  (all)' : ''}`,
     ...(part === 2 ? [`fewest used  ${fewest || '-'}`, `with that few ${atFewest}`] : []),
   ];
+  // Container `i` is the `i`th line. The one taken last comes first.
+  const ranges = chosen.flatMap((taken, i) => (taken ? [line(input, i)] : [])).reverse();
   return {
     panels: [{ label: 'the containers', text: text.join('\n'), fit: text.length }],
     input: `${sizes.length} containers`,
+    focus: ranges.length ? { ranges, dim: false } : undefined,
   };
 }

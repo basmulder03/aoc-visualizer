@@ -11,7 +11,7 @@ const EDGE_FROM = 6;
 
 export function draw(view: LightsView | undefined): Frame {
   if (!view || !view.grid.length) return { panels: [] };
-  const { part, generation, width, height, grid } = view;
+  const { part, generation, width, height, grid, working } = view;
   const scale = Math.max(1, Math.floor(TARGET / Math.max(width, height)));
   const [w, h] = [width * scale, height * scale];
   const pixels = new Uint8ClampedArray(w * h * 4);
@@ -35,5 +35,6 @@ export function draw(view: LightsView | undefined): Frame {
       pixels,
     },
     input: `${width} × ${height} lights, generation ${generation}`,
+    focus: working ? 'all' : undefined,
   };
 }
