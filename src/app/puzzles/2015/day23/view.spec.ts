@@ -3,7 +3,7 @@ import { example } from './example';
 import { lock } from './solver';
 import { draw } from './view';
 
-const play = (part: Part, input: string) => [...lock(part)(input)].map(({ view }) => draw(view).panels[0].text);
+const play = (part: Part, input: string) => [...lock(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2015 day 23 view', () => {
   it('shows the registers, the program counter and the step count', () => {
@@ -34,5 +34,14 @@ describe('2015 day 23 view', () => {
       expect(new Set(rows.map((r) => r.length)).size).toBe(1);
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
     }
+  });
+
+  it('highlights the line of the instruction just run', () => {
+    const input = '\n  inc a\n\n jmp +1 \n';
+    const seen = [...lock(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : [];
+    });
+    expect(seen).toEqual([[], ['  inc a'], [' jmp +1 '], []]);
   });
 });

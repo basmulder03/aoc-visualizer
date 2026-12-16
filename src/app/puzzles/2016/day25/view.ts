@@ -1,3 +1,4 @@
+import { lines as inputLines } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { REGISTERS } from '../../../shared/algorithms/assembunny';
 import { ClockView, SignalView } from './solver';
@@ -38,7 +39,7 @@ function did({ added, multiplied, divided, wrong, period, sent, pc, listing }: S
  * The start being tried, the signal it has sent, the registers and a window of the program, where `>`
  * marks what was just run. At most 28 wide, and always the same height.
  */
-export function draw(view: ClockView | undefined): Frame {
+export function draw(view: ClockView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   if (view.part === 2) {
     const text = 'There is no part 2.\n\nDay 25 has one puzzle only:\nthe story just ends here.';
@@ -70,6 +71,8 @@ export function draw(view: ClockView | undefined): Frame {
   ].map(fit);
   return {
     panels: [{ label: 'the signal and the program', text: lines.join('\n'), fit: lines.length }],
-    input: `${listing.length} instructions`,
+    input: at === undefined ? `${listing.length} instructions` : undefined,
+    // Programs jump about, so the rest of the input stays as readable.
+    focus: at === undefined ? undefined : { ranges: inputLines(input, at, length), dim: false },
   };
 }

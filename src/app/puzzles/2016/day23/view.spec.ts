@@ -4,7 +4,7 @@ import { toggling } from './solver';
 import { draw } from './view';
 
 const frames = (part: Part, input: string) =>
-  [...toggling(part)(input)].map(({ line, view }) => ({ line, text: draw(view).panels[0].text.split('\n') }));
+  [...toggling(part)(input)].map(({ line, view }) => ({ line, text: draw(view, input).panels[0].text.split('\n') }));
 
 describe('2016 day 23 view', () => {
   it('shows where a starts and how to set it', () => {
@@ -30,7 +30,7 @@ describe('2016 day 23 view', () => {
 
   it('shows a count of up to 10 billion in full', () => {
     const { view } = [...toggling(1)(example)].find(({ line }) => line === 'multiply')!;
-    const big = draw({ ...view!, multiplied: { to: 'a', count: 1, times: 10_000_000_000 } }).panels[0].text.split('\n');
+    const big = draw({ ...view!, multiplied: { to: 'a', count: 1, times: 10_000_000_000 } }, example).panels[0].text.split('\n');
     expect(big).toContain('  60000000000 instrs at once');
     expect(big.every((line) => line.length <= 28)).toBe(true);
   });
@@ -45,6 +45,15 @@ describe('2016 day 23 view', () => {
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined).panels).toHaveLength(1);
+    expect(draw(undefined, '').panels).toHaveLength(1);
+  });
+
+  it('highlights the lines just run, passing over blank lines and starting values', () => {
+    const input = '\npart 1 a: 2\n  cpy a b\n\n part 2 a: 3\ninc c \n dec b\njnz b -2\n';
+    const seen = [...toggling(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : [];
+    });
+    expect(seen).toEqual([[], ['  cpy a b'], ['inc c ', ' dec b', 'jnz b -2'], []]);
   });
 });

@@ -3,7 +3,7 @@ import { example } from './example';
 import { bunny } from './solver';
 import { draw } from './view';
 
-const play = (part: Part, input: string) => [...bunny(part)(input)].map(({ view }) => draw(view).panels[0].text);
+const play = (part: Part, input: string) => [...bunny(part)(input)].map(({ view }) => draw(view, input).panels[0].text);
 
 describe('2016 day 12 view', () => {
   it('shows the registers, and c = 1 at the start of part 2', () => {
@@ -28,6 +28,15 @@ describe('2016 day 12 view', () => {
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined).panels).toHaveLength(1);
+    expect(draw(undefined, '').panels).toHaveLength(1);
+  });
+
+  it('highlights the line just run, or all of an add loop', () => {
+    const input = '\n  cpy 2 b\n\ninc a \n dec b\njnz b -2\n';
+    const seen = [...bunny(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : [];
+    });
+    expect(seen).toEqual([[], ['  cpy 2 b'], ['inc a ', ' dec b', 'jnz b -2'], []]);
   });
 });

@@ -19,6 +19,8 @@ export interface CoprocessorView {
   pc: number;
   executed: number;
   muls: number;
+  /** The instructions this step used: the last one run, or those of the set-up or the stride. */
+  used?: readonly number[];
   /** Part 2. */
   b: number;
   c: number;
@@ -71,12 +73,13 @@ function parse(input: string): Instruction[] {
 /** A small interpreter that can run a given number of instructions at a time. */
 function machine(program: readonly Instruction[], a: number) {
   const registers = [a, 0, 0, 0, 0, 0, 0, 0];
-  const state = { pc: 0, executed: 0, muls: 0, op: 'set' as Instruction['op'] };
+  const state = { pc: 0, at: 0, executed: 0, muls: 0, op: 'set' as Instruction['op'] };
   const read = (o: Operand) => (o.reg >= 0 ? registers[o.reg] : o.value);
   /** Runs up to `count` instructions, stopping early when pc leaves the program or reaches `stopAt`. */
   const run = (count: number, stopAt = -1) => {
     for (let n = 0; n < count && state.pc >= 0 && state.pc < program.length && state.pc !== stopAt; n++) {
       const { op, x, y } = program[state.pc];
+      state.at = state.pc;
       state.op = op;
       state.executed++;
       if (op === 'jnz') {
@@ -144,16 +147,16 @@ function* runProgram(program: readonly Instruction[]): Generator<Step<Coprocesso
     muls: state.muls,
     total: dry.state.executed,
   });
-  const step = (line: string): Step<CoprocessorView> => ({
+  const step = (line: string, used?: readonly number[]): Step<CoprocessorView> => ({
     line,
     vars: { pc: state.pc, muls: state.muls },
-    view: view(),
+    view: { ...view(), used },
   });
 
   yield step('start');
   while (inside()) {
     run(state.executed < SLOW_INSTRUCTIONS ? 1 : batch);
-    yield step(state.op === 'jnz' ? 'jump' : state.op);
+    yield step(state.op === 'jnz' ? 'jump' : state.op, [state.at]);
   }
   yield step('done');
   return state.muls;
@@ -172,7 +175,11 @@ function* countCandidates(program: readonly Instruction[]): Generator<Step<Copro
   const size = -stride.y.value;
 
   const setup = machine(program, 1);
-  setup.run(MAX_SETUP, start);
+  const ran = new Set<number>();
+  for (let n = 0; n < MAX_SETUP && setup.inside() && setup.state.pc !== start; n++) {
+    setup.run(1);
+    ran.add(setup.state.at);
+  }
   if (setup.state.pc !== start) throw new Error(`The set-up does not reach line ${start + 1} within ${MAX_SETUP} instructions`);
   const b = setup.registers[1];
   const c = setup.registers[2];
@@ -184,14 +191,14 @@ function* countCandidates(program: readonly Instruction[]): Generator<Step<Copro
   let index = 0;
   let candidate = b;
   let divisor = -1;
-  const step = (line: string): Step<CoprocessorView> => ({
+  const step = (line: string, used?: readonly number[]): Step<CoprocessorView> => ({
     line,
     vars: { n: candidate, h },
-    view: { ...blank(2), b, c, step: size, candidate, divisor, index, total, h },
+    view: { ...blank(2), used, b, c, step: size, candidate, divisor, index, total, h },
   });
 
-  yield step('setup');
-  yield step('stride');
+  yield step('setup', [...ran].sort((x, y) => x - y));
+  yield step('stride', [program.lastIndexOf(stride)]);
   const batch = Math.max(1, Math.ceil((total - SLOW_CANDIDATES) / BATCHES));
   while (index < total) {
     const slow = index < SLOW_CANDIDATES;

@@ -19,3 +19,7 @@ export function line(input: string, n: number): Range {
 
 /** The character at offset `i`. */
 export const char = (_input: string, i: number): Range => [i, i + 1];
+
+/** `count` lines that are not blank, from the `n`th on. */
+export const lines = (input: string, n: number, count = 1): Range[] =>
+  Array.from({ length: count }, (_, i) => line(input, n + i));

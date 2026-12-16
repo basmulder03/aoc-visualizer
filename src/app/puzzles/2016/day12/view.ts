@@ -1,3 +1,4 @@
+import { lines as inputLines } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { BunnyView, REGISTERS } from './solver';
 
@@ -5,7 +6,7 @@ const ROWS = 9;
 const fit = (text: string) => (text.length > 28 ? `${text.slice(0, 27)}…` : text);
 
 /** The registers, and a window of the program with what was just run marked. */
-export function draw(view: BunnyView | undefined): Frame {
+export function draw(view: BunnyView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { listing, at, pc, regs, executed, added } = view;
   const length = added ? 3 : 1;
@@ -29,6 +30,8 @@ export function draw(view: BunnyView | undefined): Frame {
   ].map(fit);
   return {
     panels: [{ label: 'assembunny computer', text: lines.join('\n'), fit: lines.length }],
-    input: `${listing.length} instructions`,
+    input: at === undefined ? `${listing.length} instructions` : undefined,
+    // Programs jump about, so the rest of the input stays as readable.
+    focus: at === undefined ? undefined : { ranges: inputLines(input, at, length), dim: false },
   };
 }

@@ -1,10 +1,25 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { REGISTERS } from '../../../shared/algorithms/assembunny';
-import { KEYS, ToggleView } from './solver';
+import { KEYS, SETTING, ToggleView } from './solver';
 
 const ROWS = 9;
 const WIDTH = 28;
 const fit = (text: string) => (text.length > WIDTH ? `${text.slice(0, WIDTH - 1)}…` : text);
+
+let cached: { input: string; ranges: (readonly [number, number])[] } | undefined;
+
+/** Where each instruction is in the input: the lines that are neither blank nor a starting value. */
+function instructions(input: string) {
+  if (cached?.input !== input) {
+    const ranges = [];
+    for (let n = 0, range = line(input, n); range[0] < input.length; range = line(input, ++n)) {
+      if (!SETTING.test(input.slice(...range))) ranges.push(range);
+    }
+    cached = { input, ranges };
+  }
+  return cached.ranges;
+}
 
 /** What the step did, in two lines. */
 function did({ added, multiplied, toggled, skipped, listing }: ToggleView): [string, string] {
@@ -21,7 +36,7 @@ function did({ added, multiplied, toggled, skipped, listing }: ToggleView): [str
  * The registers and a window of the program: `>` marks what was just run, `*` an instruction that
  * toggling has changed. At most 28 wide, and always the same height.
  */
-export function draw(view: ToggleView | undefined): Frame {
+export function draw(view: ToggleView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, start, given, original, listing, at, pc, regs, executed, added, multiplied, toggled } = view;
   const length = multiplied ? 6 : added ? 3 : 1;
@@ -50,6 +65,11 @@ export function draw(view: ToggleView | undefined): Frame {
   ].map(fit);
   return {
     panels: [{ label: '> run   * toggled', text: lines.join('\n'), fit: lines.length }],
-    input: `${listing.length} instructions`,
+    input: at === undefined ? `${listing.length} instructions` : undefined,
+    // Programs jump about, so the rest of the input stays as readable.
+    focus:
+      at === undefined
+        ? undefined
+        : { ranges: instructions(input).slice(at, at + length), dim: false },
   };
 }

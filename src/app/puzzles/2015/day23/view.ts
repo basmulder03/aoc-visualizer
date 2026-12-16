@@ -1,3 +1,4 @@
+import { lines as inputLines } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { LockView } from './solver';
 
@@ -5,7 +6,7 @@ const ROWS = 7;
 const fit = (text: string) => (text.length > 30 ? `${text.slice(0, 29)}…` : text);
 
 /** The registers, and a window of the program with the instruction just run marked. */
-export function draw(view: LockView | undefined): Frame {
+export function draw(view: LockView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { listing, at, pc, a, b, executed } = view;
   const centre = at ?? pc;
@@ -25,6 +26,8 @@ export function draw(view: LockView | undefined): Frame {
   ].map(fit);
   return {
     panels: [{ label: 'the turing lock', text: lines.join('\n'), fit: lines.length }],
-    input: `${listing.length} instructions`,
+    input: at === undefined ? `${listing.length} instructions` : undefined,
+    // Programs jump about, so the rest of the input stays as readable.
+    focus: at === undefined ? undefined : { ranges: inputLines(input, at), dim: false },
   };
 }

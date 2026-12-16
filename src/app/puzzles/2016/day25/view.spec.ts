@@ -4,7 +4,7 @@ import { clockSignal } from './solver';
 import { draw } from './view';
 
 const frames = (part: Part, input: string) =>
-  [...clockSignal(part)(input)].map(({ line, view }) => ({ line, text: draw(view).panels[0].text.split('\n') }));
+  [...clockSignal(part)(input)].map(({ line, view }) => ({ line, text: draw(view, input).panels[0].text.split('\n') }));
 
 describe('2016 day 25 view', () => {
   const all = frames(1, example);
@@ -51,6 +51,15 @@ describe('2016 day 25 view', () => {
   });
 
   it('draws the start before the first step', () => {
-    expect(draw(undefined).panels).toHaveLength(1);
+    expect(draw(undefined, '').panels).toHaveLength(1);
+  });
+
+  it('highlights the line just run', () => {
+    const input = '\n  out 0\n\n out 1 \njnz 1 -2\n';
+    const seen = [...clockSignal(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)) : [];
+    });
+    expect(seen.slice(0, 4)).toEqual([[], ['  out 0'], [' out 1 '], ['jnz 1 -2']]);
   });
 });

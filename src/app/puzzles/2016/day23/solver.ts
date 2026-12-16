@@ -31,6 +31,9 @@ export interface ToggleView {
   skipped: boolean;
 }
 
+/** A line giving a starting value rather than an instruction. */
+export const SETTING = /^\s*(part [12] a)\s*:(.*?)\s*$/;
+
 /**
  * The program, and optionally `part 1 a: <number>` and `part 2 a: <number>`, the starting values of
  * register a.
@@ -38,7 +41,7 @@ export interface ToggleView {
 export function parse(input: string, part: Part) {
   const starts: Partial<Record<string, number>> = {};
   const lines = input.split('\n').filter((line) => {
-    const setting = /^\s*(part [12] a)\s*:(.*?)\s*$/.exec(line);
+    const setting = SETTING.exec(line);
     if (!setting) return true;
     const [, key, value] = setting;
     if (starts[key] !== undefined) throw new Error(`"${key}:" is given again`);
