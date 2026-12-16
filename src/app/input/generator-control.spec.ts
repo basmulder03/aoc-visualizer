@@ -65,7 +65,7 @@ describe('GeneratorControl', () => {
   it('is shown only for days with a generator', async () => {
     const { page, click } = await render();
     expect(page.querySelector('app-generator-control')).not.toBeNull();
-    await click('.days button:nth-of-type(2)');
+    await click('.days button:nth-of-type(3)');
     expect(page.querySelector('app-generator-control')).toBeNull();
   });
 
