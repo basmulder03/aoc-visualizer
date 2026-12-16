@@ -28,4 +28,13 @@ describe('2017 day 11 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });
+
+  it('highlights the step being taken', () => {
+    const input = 'ne, s,\nsw';
+    const seen = [...walk(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen).toEqual(['', 'ne', 's', 'sw', '']);
+  });
 });

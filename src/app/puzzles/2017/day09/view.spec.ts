@@ -27,4 +27,13 @@ describe('2017 day 9 view', () => {
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });
+
+  it('highlights the characters being read', () => {
+    const input = '\n {<!>>}\n';
+    const seen = [...stream(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen).toEqual(['', '{', '<', '!>', '>', '}', '']);
+  });
 });

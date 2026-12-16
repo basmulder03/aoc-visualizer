@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { BLOCK, KnotView, ROUNDS, WIDTH } from './solver';
 
 /** At most this many characters across. */
@@ -7,9 +6,20 @@ const COLUMNS = 28;
 
 const clip = (text: string) => (text.length > COLUMNS ? `${text.slice(0, COLUMNS - 1)}…` : text);
 
+/** The length being used, or everything when a step reads the whole line of lengths. */
+function focus({ part, line, index }: KnotView, input: string): Focus | undefined {
+  if (line === 'codes' || line === 'round') return 'all';
+  if (index < 0) return undefined;
+  // Part 1 reads a number, part 2 one character.
+  const length = part === 1 ? /\d+/y : /./y;
+  length.lastIndex = index;
+  length.test(input);
+  return { ranges: [[index, length.lastIndex]] };
+}
+
 /** The list in rows: `>` before the position or the span's first number, `*` before its rest. */
 export function draw(view: KnotView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const { part, size, suffix, given, round, number, count, pos, span, from, cells } = view;
   const mark = (i: number) => {
     if (i === (span?.start ?? pos)) return '>';
@@ -48,6 +58,6 @@ export function draw(view: KnotView | undefined, input: string): Frame {
   }
   return {
     panels: [{ label: 'the list', text: lines.join('\n'), fit: lines.length }],
-    input: drawContext(input, view.index),
+    focus: focus(view, input),
   };
 }

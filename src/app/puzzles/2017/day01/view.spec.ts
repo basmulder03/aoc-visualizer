@@ -22,4 +22,13 @@ describe('2017 day 1 view', () => {
       expect(Math.max(...rows.flat().map((r) => r.length))).toBeLessThanOrEqual(30);
     }
   });
+
+  it('highlights the digit and its partner', () => {
+    const input = ' 1231\n';
+    const seen = [...matching(1)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? focus.ranges.map((r) => input.slice(...r)).join('+') : (focus ?? '');
+    });
+    expect(seen.filter((text, i) => text !== seen[i - 1])).toEqual(['', '1+2', '2+3', '3+1', '1+1', '']);
+  });
 });

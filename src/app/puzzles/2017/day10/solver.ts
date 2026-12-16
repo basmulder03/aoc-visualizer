@@ -12,6 +12,8 @@ export const ROWS = 10;
 
 export interface KnotView {
   part: Part;
+  /** The pseudocode line of this step. */
+  line: string;
   size: number;
   suffix: readonly number[];
   /** Whether the input gave the size and the suffix. */
@@ -131,6 +133,7 @@ export function knot(part: Part): Solver<KnotView> {
       if (current) vars['length'] = current.length;
       const view: KnotView = {
         part,
+        line,
         size,
         suffix,
         given,

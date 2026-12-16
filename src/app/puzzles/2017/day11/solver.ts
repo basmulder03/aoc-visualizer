@@ -40,7 +40,7 @@ export interface HexView {
   furthest: number;
   /** Whether neighbouring hexes may share a character. */
   shrunk: boolean;
-  /** Where the last step is in the input, -1 before the first. */
+  /** Where the last step is in the input, -1 before the first and at the end. */
   index: number;
 }
 
@@ -128,7 +128,7 @@ export function walk(part: Part): Solver<HexView> {
         distance,
         furthest,
         shrunk,
-        index: last?.index ?? -1,
+        index: line === 'done' ? -1 : (last?.index ?? -1),
       };
       return { line, vars, view };
     };

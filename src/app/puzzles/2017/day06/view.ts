@@ -1,5 +1,4 @@
-import { drawContext } from '../../../shared/renderers/input-context';
-import { Frame } from '../../puzzle';
+import { Focus, Frame } from '../../puzzle';
 import { BankView } from './solver';
 
 const BAR = 16;
@@ -26,11 +25,22 @@ function note({ part, banks, cycles, line, picked, blocks, first }: BankView): s
   return part === 1 ? `seen before: ${cycles} cycles` : `from ${first}: loop of ${cycles - first!}`;
 }
 
+/** The picked bank's count, or everything while the whole configuration is recorded. */
+function focus({ line, index }: BankView, input: string): Focus | undefined {
+  if (line === 'start' || line === 'done') return undefined;
+  if (line === 'record') return 'all';
+  const count = /\d+/y;
+  count.lastIndex = index;
+  count.test(input);
+  // Banks are picked in any order.
+  return { ranges: [[index, count.lastIndex]], dim: false };
+}
+
 export function draw(view: BankView | undefined, input: string): Frame {
-  if (!view) return { panels: [{ text: '' }], input: drawContext(input, -1) };
+  if (!view) return { panels: [{ text: '' }] };
   const text = [`cycles ${view.cycles}`, ...rows(view, view.blocks), note(view)];
   return {
     panels: [{ label: '> picked, + one more', text: text.join('\n'), fit: text.length }],
-    input: drawContext(input, view.index),
+    focus: focus(view, input),
   };
 }
