@@ -17,7 +17,52 @@ const corner = (input: string, width: number, height: number) =>
     .slice(0, height)
     .map((row) => row.slice(0, width));
 
+/** Instructions that draw `word`, a letter in each cell of the screen. */
+function write(word: string): string {
+  const glyphs: Record<string, string> = {
+    A: '.##. #..# #..# #### #..# #..#',
+    B: '###. #..# ###. #..# #..# ###.',
+    C: '.##. #..# #... #... #..# .##.',
+    E: '#### #... ###. #... #... ####',
+    F: '#### #... ###. #... #... #...',
+    G: '.##. #..# #... #.## #..# .###',
+    H: '#..# #..# #### #..# #..# #..#',
+    I: '.### ..#. ..#. ..#. ..#. .###',
+    J: '..## ...# ...# ...# #..# .##.',
+    K: '#..# #.#. ##.. #.#. #.#. #..#',
+    L: '#... #... #... #... #... ####',
+    O: '.##. #..# #..# #..# #..# .##.',
+    P: '###. #..# #..# ###. #... #...',
+    R: '###. #..# #..# ###. #.#. #..#',
+    S: '.### #... #... .##. ...# ###.',
+    U: '#..# #..# #..# #..# #..# .##.',
+    Y: '#...# #...# .#.#. ..#.. ..#.. ..#..',
+    Z: '#### ...# ..#. .#.. #... ####',
+  };
+  const cells = [...word].map((letter) => glyphs[letter].split(' '));
+  const lines: string[] = [];
+  // From the bottom row up: move what is drawn down one, then push the next row in from the left.
+  for (let y = 5; y >= 0; y--) {
+    for (let x = 0; x < 50; x++) lines.push(`rotate column x=${x} by 1`);
+    const row = cells.map((cell) => cell[y].padEnd(5, '.')).join('');
+    for (let x = 49; x >= 0; x--) {
+      lines.push('rotate row y=0 by 1');
+      if (row[x] === '#') lines.push('rect 1x1');
+    }
+  }
+  return lines.join('\n');
+}
+
 describe('2016 day 8', () => {
+  it.each(['PUZZLEFROG', 'BACKSHIJOY'])('reads the letters of %s', (word) => {
+    expect(run(2, write(word)).answer).toBe(word);
+  });
+
+  it('keeps the picture when any cell is not a known letter', () => {
+    const answer = run(2, `${write('PUZZLEFROG')}\nrect 5x1`).answer;
+    expect(String(answer).split('\n')).toHaveLength(6);
+  });
+
   it('counts the lit pixels of the example and draws its letters', () => {
     expect(run(1, example).answer).toBe(26);
     expect(corner(example, 12, 6)).toEqual([

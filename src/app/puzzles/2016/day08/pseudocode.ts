@@ -21,5 +21,5 @@ export const part2 = pseudocode`
           move row y right by n, wrapping around          @row
       else it rotates column x by n
           move column x down by n, wrapping around        @column
-  return screen, to be read as letters                    @done
+  return the letters shown on the screen                  @done
 `;
