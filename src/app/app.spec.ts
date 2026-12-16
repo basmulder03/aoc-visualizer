@@ -221,6 +221,30 @@ describe('App', () => {
     expect(text('.answer')).toBe('Answer: 2');
   });
 
+  it('saves unchanged input again after a failed save', async () => {
+    const { page, settle } = await render();
+    const click = async (selector: string) => {
+      page.querySelector<HTMLButtonElement>(selector)!.click();
+      await settle();
+    };
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    await click('.edit');
+    const draft = page.querySelector('textarea')!;
+    draft.value = '((';
+    draft.dispatchEvent(new Event('input'));
+    await settle();
+    await click('.use');
+    expect(page.querySelector('.input [role=alert]')).not.toBeNull();
+
+    setItem.mockRestore();
+    await click('.edit');
+    await click('.use');
+    expect(localStorage.getItem('aoc-input:2015-1')).toBe('((');
+    expect(page.querySelector('.input [role=alert]')).toBeNull();
+  });
+
   it('does not store the example when it is used unchanged', async () => {
     const { page, text, settle } = await render();
     page.querySelector<HTMLButtonElement>('.edit')!.click();

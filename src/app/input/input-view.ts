@@ -13,6 +13,8 @@ import { lineAt, lineOf, lineStarts } from './line-index';
 /** In pixels, as is the height of the list, which input-view.css repeats. */
 const LINE_HEIGHT = 20;
 const LIST_HEIGHT = 240;
+/** The list's left padding, 0.5rem in input-view.css. */
+const PADDING = 8;
 /** Lines rendered beyond each edge of the list, so that scrolling shows no gap. */
 const OVERSCAN = 10;
 /** Characters rendered of each line, and how many of them are left of the list's left edge. */
@@ -115,8 +117,8 @@ export class InputView {
           top = Math.max(0, y - (height - LINE_HEIGHT) / 2);
         }
         const start = lineStarts(text)[row];
-        const x = (target[0] - start) * ch;
-        const xEnd = Math.min((target[1] - start) * ch, x + width / 2);
+        const x = PADDING + (target[0] - start) * ch;
+        const xEnd = Math.min(PADDING + (target[1] - start) * ch, x + width / 2);
         if (x < left || xEnd > left + width) left = Math.max(0, x - width / 2);
       }
       // Only the list itself scrolls, never the page.

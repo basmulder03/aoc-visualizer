@@ -65,6 +65,12 @@ describe('InputView', () => {
     expect(list().scrollTop).toBeGreaterThan(3980 * 20);
   });
 
+  it('counts the left padding when scrolling sideways to a focus', async () => {
+    // The last of 40 characters of 8px ends at the right edge of 320px, before the padding.
+    const { list } = await render('.'.repeat(100), { ranges: [[39, 40]] });
+    expect(list().scrollLeft).toBeGreaterThan(0);
+  });
+
   it('renders only a slice of a long line, around the focus', async () => {
     const text = `${'.'.repeat(15_000)}X${'.'.repeat(5000)}`;
     const { list, texts } = await render(text, { ranges: [[15_000, 15_001]] });

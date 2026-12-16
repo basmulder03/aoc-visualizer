@@ -53,7 +53,9 @@ export class InputBox {
   protected use(text: string | null): void {
     this.editing.set(false);
     // Using what is already in use must not store the example as the user's own.
-    if (text === null || toLf(text) !== this.text()) this.used.emit(text);
+    // Unchanged own input that could not be saved is used again, to retry the save.
+    const retry = this.own() && this.unsaved();
+    if (text === null || retry || toLf(text) !== this.text()) this.used.emit(text);
   }
 
   protected paste(event: ClipboardEvent): void {
