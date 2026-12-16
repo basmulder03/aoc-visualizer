@@ -24,6 +24,18 @@ describe('2016 day 20 view', () => {
       }
   });
 
+  it.each([
+    [1, ['', ' 0-4', ' 0-4', '9-9', '9-9', '']],
+    [2, ['', ' 0-4', ' 0-4', '9-9', '9-9', '9-9', '20-30', '20-30', '20-30', '']],
+  ] as const)('highlights the ranges in sorted order in part %i', (part, expected) => {
+    const input = '\n20-30\n\n 0-4\n9-9\n';
+    const seen = [...blocklist(part)(input)].map(({ view }) => {
+      const { focus } = draw(view, input);
+      return focus && focus !== 'all' ? input.slice(...focus.ranges[0]) : '';
+    });
+    expect(seen).toEqual(expected);
+  });
+
   it('draws the start before the first step', () => {
     expect(draw(undefined, 'nonsense').panels).toHaveLength(1);
   });

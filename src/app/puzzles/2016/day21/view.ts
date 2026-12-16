@@ -1,4 +1,5 @@
-import { Frame } from '../../puzzle';
+import { lineAt, lineStarts } from '../../../input/line-index';
+import { Focus, Frame } from '../../puzzle';
 import { Instruction, KEYS, ScrambleView } from './solver';
 
 /** Width of the label before each word. */
@@ -26,8 +27,16 @@ function short(step: Instruction): string {
   }
 }
 
+/** The line of the instruction. Part 2 reads them backwards, so nothing is dimmed there. */
+function focus({ part, instruction, done }: ScrambleView, input: string): Focus | undefined {
+  if (!instruction || done || !input) return undefined;
+  const start = lineStarts(input)[instruction.line - 1];
+  const end = start + lineAt(input, instruction.line - 1).length;
+  return { ranges: [[start, end]], dim: part === 1 };
+}
+
 /** The word in use and how to set it, then the word before and after the instruction. At most 32 wide. */
-export function draw(view: ScrambleView | undefined): Frame {
+export function draw(view: ScrambleView | undefined, input = ''): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { part, start, given, number, total, instruction, before, word, trial, done } = view;
   const key = KEYS[part];
@@ -53,6 +62,6 @@ export function draw(view: ScrambleView | undefined): Frame {
   ].map((line) => line.trimEnd());
   return {
     panels: [{ label: 'the word', text: lines.join('\n'), fit: lines.length, columns: 32 }],
-    input: instruction?.text.replace(/ (with|to|through|of) /, '\n$1 ') ?? `${total} instructions`,
+    focus: focus(view, input),
   };
 }

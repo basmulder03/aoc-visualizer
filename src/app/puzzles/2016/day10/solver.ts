@@ -37,6 +37,8 @@ export interface BotsView {
   compared: number;
   bots: number;
   rule?: string;
+  /** Set on the closing step, when no rule is in use. */
+  done?: boolean;
 }
 
 /** The starting chips and each bot's rule. Blank lines are skipped. */
@@ -117,6 +119,7 @@ export function bots(part: Part): Solver<BotsView> {
           compared: head,
           bots: rules.size,
           rule: turn?.rule.text,
+          done: line === 'done' || undefined,
         },
       };
     };

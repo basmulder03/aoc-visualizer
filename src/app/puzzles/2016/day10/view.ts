@@ -1,6 +1,23 @@
 import { Frame } from '../../puzzle';
 import { BotsView } from './solver';
 
+let cached: { input: string; rules: Map<number, [number, number]> } | undefined;
+
+/** Where each bot's rule is in the input. */
+function ruleRanges(input: string): Map<number, [number, number]> {
+  if (cached?.input !== input) {
+    const found = input.matchAll(/^[^\S\n]*bot\s+(\d+)\s.*$/gm);
+    const rules = new Map(
+      Array.from(found, (m): [number, [number, number]] => [
+        Number(m[1]),
+        [m.index, m.index + m[0].length],
+      ]),
+    );
+    cached = { input, rules };
+  }
+  return cached.rules;
+}
+
 /** Characters for each of the two receivers, side by side. */
 const HALF = 14;
 
@@ -29,9 +46,10 @@ function hand(turn: BotsView['turn'], product: string): string[] {
   ].map((line) => line.trimEnd());
 }
 
-export function draw(view: BotsView | undefined): Frame {
+export function draw(view: BotsView | undefined, input = ''): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { turn, ready, waiting, outputs, compared, bots, rule } = view;
+  const { turn, ready, waiting, outputs, compared, bots, done } = view;
+  const range = turn && !done ? ruleRanges(input).get(turn.bot) : undefined;
   // Only the last step of part 2 has no bot after some have compared.
   const product = !turn && compared ? outputs.join(' x ') : '';
   const lines = [
@@ -46,6 +64,6 @@ export function draw(view: BotsView | undefined): Frame {
   ];
   return {
     panels: [{ label: 'chips changing hands', text: lines.join('\n'), fit: lines.length }],
-    input: rule?.replace(' and high', '\nand high') ?? `${bots} bot rules`,
+    focus: range && { ranges: [range], dim: false },
   };
 }

@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { DiscsView, arrival } from './solver';
 
@@ -12,7 +13,7 @@ function track(size: number, at: number): string {
 }
 
 /** Every disc as the capsule would meet it if the button were pressed at time t. */
-export function draw(view: DiscsView | undefined): Frame {
+export function draw(view: DiscsView | undefined, input = ''): Frame {
   if (!view) return { panels: [{ text: '' }] };
   const { discs, time, step, aligned, tries } = view;
   const current = Math.min(aligned, discs.length - 1);
@@ -34,9 +35,10 @@ export function draw(view: DiscsView | undefined): Frame {
     status,
     tries ? `moved ${tries} time${tries > 1 ? 's' : ''} by step` : '',
   ];
-  const { size, position } = discs[current];
+  // The extra disc of part 2 has no line: its range is empty.
+  const [from, to] = view.disc === undefined ? [0, 0] : line(input, view.disc);
   return {
     panels: [{ label: 'falling capsule', text: lines.join('\n'), fit: lines.length }],
-    input: `disc ${current + 1}: ${size} positions, at ${position}`,
+    focus: from < to ? { ranges: [[from, to]] } : undefined,
   };
 }
