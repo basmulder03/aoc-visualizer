@@ -29,6 +29,8 @@ export interface RaceView {
   flying: boolean[];
   /** Points of each reindeer; empty in part 1. */
   points: number[];
+  /** What the step reads: one reindeer, or all of them. Absent at start and end. */
+  reading?: number | 'all';
 }
 
 const LINE = /^(\w+) can fly (\d{1,3}) km\/s for (\d{1,4}) seconds, but then must rest for (\d{1,4}) seconds\.$/;
@@ -64,12 +66,13 @@ export function race(part: Part, seconds: number = RACE): Solver<RaceView> {
     const names = deer.map((r) => r.name);
     const distance: (number | undefined)[] = part === 1 ? deer.map(() => undefined) : deer.map(() => 0);
     const points = deer.map(() => 0);
-    const step = (line: string, second: number, flying: boolean[], vars: Step['vars']): Step<RaceView> => ({
+    const step = (line: string, second: number, flying: boolean[], vars: Step['vars'], reading?: RaceView['reading']): Step<RaceView> => ({
       line,
       vars,
       view: {
         part, seconds, second, names, distance: [...distance], flying,
         points: part === 1 ? [] : [...points],
+        reading,
       },
     });
 
@@ -80,7 +83,7 @@ export function race(part: Part, seconds: number = RACE): Solver<RaceView> {
         const d = distanceAfter(r, seconds);
         distance[i] = d;
         best = Math.max(best, d);
-        yield step('measure', seconds, [], { r: r.name, d, best });
+        yield step('measure', seconds, [], { r: r.name, d, best }, i);
       }
       yield step('done', seconds, [], { best });
       return best;
@@ -95,7 +98,7 @@ export function race(part: Part, seconds: number = RACE): Solver<RaceView> {
         flying[i] = (s - 1) % (r.fly + r.rest) < r.fly;
         if (flying[i]) distance[i]! += r.speed;
       }
-      if (detail) yield step('move', s, [...flying], { s });
+      if (detail) yield step('move', s, [...flying], { s }, 'all');
       const lead = Math.max(...(distance as number[]));
       const now: number[] = [];
       for (let i = 0; i < deer.length; i++) {
@@ -109,7 +112,7 @@ export function race(part: Part, seconds: number = RACE): Solver<RaceView> {
       if (changed) changes++;
       leaders = key;
       if (detail || changed || s % SAMPLE === 0 || s === seconds) {
-        yield step('award', s, [...flying], { s, lead });
+        yield step('award', s, [...flying], { s, lead }, 'all');
       }
     }
     const best = Math.max(...points);

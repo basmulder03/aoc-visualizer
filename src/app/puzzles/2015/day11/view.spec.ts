@@ -19,6 +19,13 @@ describe('2015 day 11 view', () => {
     expect(last.text).toContain('valid');
   });
 
+  it.each([1, 2] as const)('highlights all of the input while part %i searches', (part) => {
+    const seen = [...rotate(part)(example)].map(({ view }) => draw(view).focus);
+    expect(seen.at(0)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(new Set(['all']));
+  });
+
   it.each([1, 2] as const)('keeps part %i the same height', (part) => {
     const rows = play(part, 'zzzzzzzz').map(({ text }) => text.split('\n'));
     expect(new Set(rows.map((r) => r.length)).size).toBe(1);

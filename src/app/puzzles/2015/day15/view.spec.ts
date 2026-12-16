@@ -19,6 +19,13 @@ describe('2015 day 15 view', () => {
     expect(text).toContain('Nut    ########## 100');
   });
 
+  it('highlights all of the input while splits are tried', () => {
+    const seen = [...recipe(1)(example)].map(({ view }) => draw(view).focus);
+    expect(seen.at(0)).toBeUndefined();
+    expect(seen.at(-1)).toBeUndefined();
+    expect(new Set(seen.slice(1, -1))).toEqual(new Set(['all']));
+  });
+
   it.each([1, 2] as const)('keeps part %i the same height and at most 30 columns', (part) => {
     const big = Array.from({ length: MAX_INGREDIENTS }, (_, i) =>
       `${'n'.repeat(60)}${i}: capacity 90, durability 90, flavor 90, texture 90, calories 999`).join('\n');

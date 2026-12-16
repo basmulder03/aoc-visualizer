@@ -1,3 +1,4 @@
+import { line } from '../../../input/focus';
 import { Frame } from '../../puzzle';
 import { RaceView } from './solver';
 
@@ -7,9 +8,9 @@ const BAR = 10;
 const DISTANCE = 7;
 const POINTS = 4;
 
-export function draw(view: RaceView | undefined): Frame {
+export function draw(view: RaceView | undefined, input: string): Frame {
   if (!view) return { panels: [{ text: '' }] };
-  const { part, seconds, second, names, distance, flying, points } = view;
+  const { part, seconds, second, names, distance, flying, points, reading } = view;
   const known = distance.filter((d) => d !== undefined);
   const lead = Math.max(0, ...known);
   const rows = names.map((name, i) => {
@@ -30,5 +31,6 @@ export function draw(view: RaceView | undefined): Frame {
   return {
     panels: [{ label: 'the race', text: text.join('\n'), fit: text.length }],
     input: `${names.length} reindeer`,
+    focus: typeof reading === 'number' ? { ranges: [line(input, reading)] } : reading,
   };
 }
