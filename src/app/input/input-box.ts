@@ -10,8 +10,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { toLf } from '../player/input-store';
-import { Focus, Puzzle } from '../puzzles/puzzle';
+import { Focus, Part, Puzzle } from '../puzzles/puzzle';
 import { Display, displays, loadDisplay, saveDisplay } from './display-store';
+import { GeneratorControl } from './generator-control';
 import { InputView } from './input-view';
 import { Wheel } from './wheel';
 
@@ -20,7 +21,7 @@ const LONG_PASTE = 10_000;
 /** The input in use, shown by `Wheel` or `InputView`, and the textarea to replace it. */
 @Component({
   selector: 'app-input-box',
-  imports: [InputView, Wheel],
+  imports: [GeneratorControl, InputView, Wheel],
   templateUrl: './input-box.html',
   styleUrl: './input-box.css',
 })
@@ -30,6 +31,7 @@ export class InputBox {
   readonly own = input.required<boolean>();
   readonly puzzle = input.required<Puzzle | undefined>();
   readonly loading = input.required<boolean>();
+  readonly part = input.required<Part>();
   readonly unsaved = input.required<boolean>();
   /** The part of the input being read, if the day shows one. */
   readonly reading = input<string>();

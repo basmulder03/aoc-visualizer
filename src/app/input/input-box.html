@@ -32,4 +32,10 @@
     }
     <button type="button" class="edit" (click)="editing.set(true)">Edit</button>
   }
+  @if (puzzle(); as puzzle) {
+    @if (puzzle.generator) {
+      <app-generator-control [puzzle]="puzzle" [part]="part()" [own]="own()" [loading]="loading()"
+        (generated)="use($event)" />
+    }
+  }
 </section>

@@ -1,0 +1,33 @@
+<details>
+  <summary>Make your own input</summary>
+  <form (submit)="$event.preventDefault(); generate()" novalidate>
+    @for (field of fields(); track field.name) {
+      <label>{{ field.label }}
+        <input #number type="number" [name]="field.name" [min]="field.min" [max]="field.max"
+          [value]="values()[field.name]" (input)="set(field.name, number.valueAsNumber)" />
+      </label>
+    }
+    <label>Seed
+      <input #seedInput type="number" name="seed" min="0" [value]="seed()"
+        (input)="seed.set(seedInput.valueAsNumber)" />
+    </label>
+    <button type="submit" class="generate" [disabled]="running() || loading()">Generate</button>
+    @if (running()) {
+      <button type="button" class="cancel" (click)="cancel()">Cancel</button>
+    }
+  </form>
+  @if (running()) {
+    <p role="status">Generating…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (waiting(); as input) {
+    <p role="alert">This will replace your own input.
+      <button type="button" class="replace" [disabled]="loading()" (click)="replace(input)">
+        Replace it
+      </button>
+      <button type="button" class="keep" (click)="cancel()">Keep mine</button>
+    </p>
+  }
+</details>
