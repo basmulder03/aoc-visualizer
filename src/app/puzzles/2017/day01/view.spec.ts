@@ -23,6 +23,11 @@ describe('2017 day 1 view', () => {
     }
   });
 
+  it('puts the digit before a partner that wraps to the start', () => {
+    const { focus } = draw([...matching(1)('1234')].at(-2)!.view, '1234');
+    expect(focus && focus !== 'all' && focus.ranges).toEqual([[3, 4], [0, 1]]);
+  });
+
   it('highlights the digit and its partner', () => {
     const input = ' 1231\n';
     const seen = [...matching(1)(input)].map(({ view }) => {

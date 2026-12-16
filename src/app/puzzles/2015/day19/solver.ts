@@ -24,7 +24,7 @@ export interface MedicineView {
   longest: number;
   done: boolean;
   stuck: boolean;
-  /** Where in the input the rule's line is, and in part 1 also the match. */
+  /** Where in the input the rule's line is, after the match in part 1. */
   used: (readonly [number, number])[];
 }
 
@@ -95,7 +95,7 @@ export function medicine(part: Part): Solver<MedicineView> {
           seen.add(molecule.slice(0, pos) + to + molecule.slice(pos + from.length));
           const fresh = seen.size > size;
           const match = [moleculeAt + pos, moleculeAt + pos + from.length] as const;
-          yield step('match', { used: [lineOf.get(rule)!, match], at: pos, length: from.length, rule: text(rule), distinct: seen.size, fresh }, { rule: text(rule), pos: pos + 1, distinct: seen.size });
+          yield step('match', { used: [match, lineOf.get(rule)!], at: pos, length: from.length, rule: text(rule), distinct: seen.size, fresh }, { rule: text(rule), pos: pos + 1, distinct: seen.size });
         }
       }
       yield step('done', { distinct: seen.size, done: true }, { distinct: seen.size });

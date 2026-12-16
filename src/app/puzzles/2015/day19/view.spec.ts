@@ -43,7 +43,7 @@ describe('2015 day 19 view', () => {
   });
 
   it.each([
-    [1, ['', 'a => b+a', 'a => b+a', '']],
+    [1, ['', 'a+a => b', 'a+a => b', '']],
     [2, ['', 'x => cb', '']],
   ] as const)('highlights the rule, and in part 1 the match, in part %i', (part, expected) => {
     const input = part === 1 ? '\n  a => b\n\n aa \n' : 'a => b\n  x => cb\n\ncb';

@@ -58,6 +58,12 @@ describe('Wheel', () => {
     expect(texts('li.past')).toEqual([]);
   });
 
+  it('follows the first range given, not the lowest', async () => {
+    const { texts } = await render(numbered, { ranges: [line(numbered, 4000), line(numbered, 3999)] });
+    expect(texts('li.middle')).toEqual(['line 4000']);
+    expect(texts('li.current mark')).toEqual(['line 3999', 'line 4000']);
+  });
+
   it('starts at the first line without a focus, and tints the box for all', async () => {
     const { box, show, texts } = await render(numbered);
     expect(texts('li.middle')).toEqual(['line 0']);

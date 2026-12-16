@@ -9,12 +9,12 @@ function marked(label: string, digits: string): string[] {
   return [`${label.padEnd(7)}${digits || ' '}`, digits ? `${' '.repeat(7 + middle)}^` : ' '];
 }
 
-/** The digit and its partner. */
+/** The digit, first so that the box follows it, and its partner. */
 function focus({ n, offset, i, index }: RingView, input: string): Focus | undefined {
   if (i === undefined) return undefined;
   const partner = index - i + ((i + offset) % n);
   // The partner wraps around to the start, so nothing is dimmed.
-  return { ranges: [index, partner].sort((a, b) => a - b).map((at) => char(input, at)), dim: false };
+  return { ranges: [index, partner].map((at) => char(input, at)), dim: false };
 }
 
 export function draw(view: RingView | undefined, input: string): Frame {

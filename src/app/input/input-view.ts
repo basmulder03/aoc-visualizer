@@ -76,13 +76,15 @@ export class InputView {
   );
   protected readonly skipped = computed(() => Math.max(0, this.column() - SLICE_BEFORE));
 
-  private readonly ranges = computed(() => {
+  /** As the day gave them: the first is the one followed. */
+  private readonly given = computed(() => {
     const focus = this.focus();
     if (!focus || focus === 'all') return [];
-    return focus.ranges.filter(([start, end]) => end > start).sort((a, b) => a[0] - b[0]);
+    return focus.ranges.filter(([start, end]) => end > start);
   });
-  /** The first range: a new frame with the same one must not scroll the list again. */
-  private readonly target = computed(() => this.ranges().at(0), {
+  private readonly ranges = computed(() => [...this.given()].sort((a, b) => a[0] - b[0]));
+  /** The first range given: a new frame with the same one must not scroll the list again. */
+  private readonly target = computed(() => this.given().at(0), {
     equal: (a, b) => a?.[0] === b?.[0] && a?.[1] === b?.[1],
   });
   /** Lines before this one are dimmed. */
