@@ -19,6 +19,60 @@ type Random = (bound: number) => number;
 const ARROWS = Object.keys(DIRECTIONS);
 
 /**
+ * A persistent random walk of one courier with `fresh` new houses and `wasted` moves onto houses it has
+ * been to. Each move is new or wasted by chance, in proportion to what is left of each, and keeps the
+ * heading most of the time. New houses drift towards `up`; with `confined` the courier never leaves its
+ * own side of the start row, so two couriers cannot meet. Gives undefined when it boxes itself in.
+ */
+function roam(
+  fresh: number,
+  wasted: number,
+  up: 1 | -1,
+  confined: boolean,
+  random: Random,
+): string | undefined {
+  const drift = up === 1 ? '^' : 'v';
+  const own = new Set([key(0, 0)]);
+  let [x, y] = [0, 0];
+  let heading = drift;
+  let text = '';
+  const pick = (options: string[], weight: (a: string) => number) => {
+    if (options.includes(heading) && random(100) < 45) return heading;
+    const total = options.reduce((sum, a) => sum + weight(a), 0);
+    let at = random(total);
+    for (const a of options) if ((at -= weight(a)) < 0) return a;
+    return options[0];
+  };
+  const at = (a: string) => [x + DIRECTIONS[a][0], y + DIRECTIONS[a][1]];
+  while (fresh + wasted > 0) {
+    let isFresh = wasted === 0 || (fresh > 0 && random(fresh + wasted) < fresh);
+    let options = ARROWS.filter((a) => {
+      const [nx, ny] = at(a);
+      const seen = own.has(key(nx, ny));
+      return isFresh ? !seen && (!confined || ny * up > 0) : seen;
+    });
+    if (options.length === 0) {
+      if (isFresh && wasted > 0 && text) {
+        isFresh = false;
+        options = ARROWS.filter((a) =>
+          own.has(key(...(at(a) as [number, number]))),
+        );
+      } else return undefined;
+    }
+    const arrow = pick(options, (a) =>
+      a === drift && isFresh && confined ? 2 : 1,
+    );
+    [x, y] = at(arrow);
+    own.add(key(x, y));
+    heading = arrow;
+    text += arrow;
+    if (isFresh) fresh--;
+    else wasted--;
+  }
+  return text;
+}
+
+/**
  * The moves of one courier that reaches `fresh` new houses and makes `wasted` moves onto houses it has
  * already been to. `up` is 1 for a courier that works its way up from the start, -1 for one going down.
  *
@@ -27,7 +81,7 @@ const ARROWS = Object.keys(DIRECTIONS);
  * moves are excursions: a few steps over the courier's own houses and the same steps back, plus, if the
  * count is odd, one last step onto a neighbouring own house.
  */
-function walk(
+function tidyWalk(
   fresh: number,
   wasted: number,
   up: 1 | -1,
@@ -93,6 +147,22 @@ function walk(
   return text;
 }
 
+function walk(
+  fresh: number,
+  wasted: number,
+  up: 1 | -1,
+  confined: boolean,
+  random: Random,
+): string {
+  if (fresh > 0) {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const text = roam(fresh, wasted, up, confined, random);
+      if (text !== undefined) return text;
+    }
+  }
+  return tidyWalk(fresh, wasted, up, random);
+}
+
 export const generator: InputGenerator = {
   fields: () => fields,
   generate(part: Part, values, seed) {
@@ -117,7 +187,8 @@ export const generator: InputGenerator = {
       );
     const random = seededRandom(seed);
     const fresh = houses - 1;
-    if (part === 1) return { input: walk(fresh, moves - fresh, 1, random) };
+    if (part === 1)
+      return { input: walk(fresh, moves - fresh, 1, false, random) };
     // Courier 1 takes the odd moves and goes up, courier 2 takes the even ones and goes down: they only
     // share the start house. Courier 1 always has a new house; courier 2 too, unless only one is wanted.
     const first = Math.ceil(moves / 2);
@@ -125,8 +196,8 @@ export const generator: InputGenerator = {
     const low = Math.max(1, fresh - second);
     const high = fresh === 1 ? 1 : Math.min(first, fresh - 1);
     const one = low + random(high - low + 1);
-    const a = walk(one, first - one, 1, random);
-    const b = walk(fresh - one, second - (fresh - one), -1, random);
+    const a = walk(one, first - one, 1, true, random);
+    const b = walk(fresh - one, second - (fresh - one), -1, true, random);
     return {
       input: Array.from(
         { length: moves },

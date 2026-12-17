@@ -70,6 +70,33 @@ describe('2015 day 3 generator', () => {
     expect(input).not.toMatch(/^(\^+|v+|<+|>+)$/);
   });
 
+  it.each([
+    [1, 2000, 8000],
+    [2, 2000, 8000],
+    [1, 300, 800],
+    [2, 300, 800],
+  ] as const)(
+    'part %i with %i houses and %i moves is not dominated by repeats',
+    (part, houses, moves) => {
+      for (const seed of [1, 2, 3]) {
+        const s = make(part, houses, moves, seed);
+        for (const arrow of '^v<>')
+          expect(
+            [...s].filter((c) => c === arrow).length / s.length,
+          ).toBeLessThan(0.45);
+        for (let p = 1; p <= 8; p++) {
+          let same = 0;
+          for (let i = p; i < s.length; i++) if (s[i] === s[i - p]) same++;
+          expect(same / (s.length - p)).toBeLessThan(0.6);
+        }
+        const grams = new Map<string, number>();
+        for (let i = 0; i + 4 <= s.length; i++)
+          grams.set(s.slice(i, i + 4), (grams.get(s.slice(i, i + 4)) ?? 0) + 1);
+        expect(Math.max(...grams.values()) / (s.length - 3)).toBeLessThan(0.05);
+      }
+    },
+  );
+
   it.each([1, 2] as const)(
     'agrees with brute force for part %i on up to 8 moves',
     (part) => {
