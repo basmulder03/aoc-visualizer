@@ -14,21 +14,28 @@ const answer = (input: string, part: Part = 1) => run(part, input).answer;
 /** Independent: one search over (cell, points visited). Undefined if there is no tour. */
 function reference(input: string, part: Part) {
   const rows = input.split('\n');
+  const width = rows[0].length;
   const all = [...input.matchAll(/\d/g)].reduce((mask, [digit]) => mask | (1 << Number(digit)), 0);
   const y0 = rows.findIndex((row) => row.includes('0'));
-  const queue = [{ x: rows[y0].indexOf('0'), y: y0, mask: 1, d: 0 }];
-  const seen = new Set<string>();
+  // Cells and visited sets as numbers in flat arrays, which is much quicker than string keys.
+  const masks = all + 1;
+  const cell = (c: number, mask: number) => c * masks + mask;
+  const seen = new Uint8Array(width * rows.length * masks);
+  const queue = [cell(y0 * width + rows[y0].indexOf('0'), 1)];
+  const dist = [0];
   for (let head = 0; head < queue.length; head++) {
-    const { x, y, mask, d } = queue[head];
+    const c = Math.floor(queue[head] / masks);
+    const mask = queue[head] % masks;
+    const [x, y, d] = [c % width, Math.floor(c / width), dist[head]];
     if (mask === all && (part === 1 || rows[y][x] === '0')) return d;
     for (const [i, j] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-      const c = rows[j]?.[i];
-      if (!c || c === '#') continue;
-      const next = c === '.' ? mask : mask | (1 << Number(c));
-      const key = `${i},${j},${next}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      queue.push({ x: i, y: j, mask: next, d: d + 1 });
+      const ch = rows[j]?.[i];
+      if (!ch || ch === '#') continue;
+      const next = cell(j * width + i, ch === '.' ? mask : mask | (1 << Number(ch)));
+      if (seen[next]) continue;
+      seen[next] = 1;
+      queue.push(next);
+      dist.push(d + 1);
     }
   }
   return undefined;
@@ -78,16 +85,18 @@ describe('2016 day 24', () => {
         }
         const { steps, answer } = run(part, input);
         const { width, walls, points, route } = steps.at(-1)!.view;
-        expect([input, answer]).toEqual([input, expected]);
+        if (answer !== expected) expect([input, answer]).toEqual([input, expected]);
         // The route is that long, goes from neighbour to neighbour around the walls and visits every point.
-        expect(route).toHaveLength(expected + 1);
-        route!.slice(1).forEach((cell, i) => {
+        if (route!.length !== expected + 1) expect(route).toHaveLength(expected + 1);
+        // One expectation for all the cells: an expect call for each is what made this test slow.
+        const walked = route!.slice(1).every((cell, i) => {
           const from = route![i];
-          expect(Math.abs((cell % width) - (from % width)) + Math.abs(Math.floor(cell / width) - Math.floor(from / width))).toBe(1);
-          expect(walls[cell]).toBe('.');
+          const apart = Math.abs((cell % width) - (from % width)) + Math.abs(Math.floor(cell / width) - Math.floor(from / width));
+          return apart === 1 && walls[cell] === '.';
         });
-        expect(points.every((p) => route!.includes(p.cell))).toBe(true);
-        expect(route!.at(-1) === points[0].cell || part === 1).toBe(true);
+        if (!walked) expect(input).toBe('a route that walks from neighbour to neighbour');
+        const visits = points.every((p) => route!.includes(p.cell)) && (route!.at(-1) === points[0].cell || part === 1);
+        if (!visits) expect(input).toBe('a route through every point');
         solved++;
       }
     }

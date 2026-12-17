@@ -10,6 +10,10 @@ function run(part: Part, input: string, pairs?: number) {
   return { steps, answer: next.value };
 }
 
+/** The example at full size, run once per part: it is tens of millions of pairs. */
+const fullRuns = new Map<Part, ReturnType<typeof run>>();
+const full = (part: Part) => fullRuns.get(part) ?? (fullRuns.set(part, run(part, example)), fullRuns.get(part)!);
+
 const text = (a: number, b: number) => `Generator A starts at ${a}\nGenerator B starts at ${b}`;
 
 /** The plain way, with BigInt so that nothing depends on the size of the products. */
@@ -45,8 +49,8 @@ describe('2017 day 15', () => {
 
   it('solves the example at full size in good time', { timeout: 15_000 }, () => {
     const start = performance.now();
-    expect(run(1, example).answer).toBe(601);
-    expect(run(2, example).answer).toBe(285);
+    expect(full(1).answer).toBe(601);
+    expect(full(2).answer).toBe(285);
     expect(performance.now() - start).toBeLessThan(5000);
   });
 
@@ -57,8 +61,8 @@ describe('2017 day 15', () => {
   });
 
   it('keeps the number of steps modest', () => {
-    expect(run(1, example).steps.length).toBeLessThan(400);
-    expect(run(2, example).steps.length).toBeLessThan(400);
+    expect(full(1).steps.length).toBeLessThan(400);
+    expect(full(2).steps.length).toBeLessThan(400);
   });
 
   it('refers to lines of the pseudocode that exist', () => {
