@@ -3,7 +3,7 @@
   (touchstart)="stop()" (pointerdown)="stop()" (keydown)="stop()">
   <span #ruler class="ruler" aria-hidden="true"></span>
   <ul [style.height.px]="total() * lineHeight" [style.padding-top.px]="first() * lineHeight"
-    [style.min-width.ch]="display() === 'list' ? longest() : null">
+    [style.min-width]="display() === 'list' ? 'calc(' + longest() + 'ch + 1rem)' : null">
     @for (line of lines(); track line.index) {
       <li [class.current]="line.current" [class.past]="line.past" [style.height.px]="lineHeight"
         [style.padding-left.ch]="display() === 'list' ? skipped() : null">@for (s of line.segments; track $index) {@if (s.marked) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</li>
