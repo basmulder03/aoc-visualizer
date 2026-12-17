@@ -55,6 +55,13 @@ function lit(wanted: number, count: number, random: Random): Generated {
       between = random(count - 1);
       const grid = Array.from({ length: HEIGHT }, (_, y) => Array.from({ length: WIDTH }, (_, x) => x < rest && y <= full));
       for (let i = 0; i < between; i++) {
+        // A rect of whole rows above the partial one is lit again by the last rect, so it changes nothing.
+        if (random(3) === 0) {
+          const line = `rect ${1 + random(WIDTH)}x${1 + random(full)}`;
+          apply(grid, line);
+          lines.push(line);
+          continue;
+        }
         const x = random(WIDTH);
         if (random(2) && grid.every((row) => row[x] === grid[0][x])) {
           lines.push(rotateColumn(x, 1 + random(HEIGHT - 1)));
@@ -68,8 +75,52 @@ function lit(wanted: number, count: number, random: Random): Generated {
       lines.push(`rect ${WIDTH}x${full}`);
     }
   }
-  while (lines.length < count) lines.push(anyRotation(random));
+  if (lines.length < count) padWithoutChange(lines, count, random);
   return { input: lines.join('\n') };
+}
+
+/** Runs one instruction on a screen of lit flags. */
+function apply(grid: boolean[][], line: string): void {
+  const [a, b] = line.match(/\d+/g)!.map(Number);
+  if (line.startsWith('rect')) {
+    for (let y = 0; y < b; y++) grid[y].fill(true, 0, a);
+  } else if (line.startsWith('rotate row')) {
+    grid[a] = [...grid[a].slice(WIDTH - b), ...grid[a].slice(0, WIDTH - b)];
+  } else {
+    const column = grid.map((row) => row[a]);
+    grid.forEach((row, y) => (row[a] = column[(y - b + HEIGHT) % HEIGHT]));
+  }
+}
+
+const after = (grid: boolean[][], line: string) => {
+  const copy = grid.map((row) => [...row]);
+  apply(copy, line);
+  return copy;
+};
+
+/** Fills up to `count` lines without changing the lit pixels: rotations, and about one in three a rect over lit ones. */
+function padWithoutChange(lines: string[], count: number, random: Random): void {
+  const grid = Array.from({ length: HEIGHT }, () => Array<boolean>(WIDTH).fill(false));
+  for (const line of lines) apply(grid, line);
+  while (lines.length < count) {
+    let line = '';
+    if (random(3) === 0) {
+      let height = 0;
+      while (height < HEIGHT && grid[height][0]) height++;
+      if (height) {
+        const high = 1 + random(height);
+        let width = 0;
+        while (width < WIDTH && grid.slice(0, high).every((row) => row[width])) width++;
+        line = `rect ${1 + random(width)}x${high}`;
+      }
+    }
+    // A rotation that keeps the top left corner lit (when it is) leaves room for the next rect.
+    for (let tries = 0; !line || (tries < 6 && grid[0][0] && !after(grid, line)[0][0]); tries++) {
+      line = anyRotation(random);
+    }
+    apply(grid, line);
+    lines.push(line);
+  }
 }
 
 const LETTERS = Object.keys(FONT) as (keyof typeof FONT)[];
