@@ -76,10 +76,10 @@ function roam(
  * The moves of one courier that reaches `fresh` new houses and makes `wasted` moves onto houses it has
  * already been to. `up` is 1 for a courier that works its way up from the start, -1 for one going down.
  *
- * New houses come in rows: step up (or down) onto a row nobody has been to, walk a few houses sideways
- * in one direction, step on to the next row. So a new house is never visited twice by accident. Wasted
- * moves are excursions: a few steps over the courier's own houses and the same steps back, plus, if the
- * count is odd, one last step onto a neighbouring own house.
+ * New houses are found by random steps up (or down) onto a row nobody has been to, or sideways onto an
+ * unseen house, so a new house is never visited twice by accident. Wasted moves are excursions: a few
+ * steps over the courier's own houses and the same steps back, plus, if the count is odd, one last step
+ * onto a neighbouring own house.
  */
 function tidyWalk(
   fresh: number,
@@ -106,15 +106,25 @@ function tidyWalk(
       own.has(key(x + DIRECTIONS[a][0], y + DIRECTIONS[a][1])),
     );
   let text = '';
-  let sideways = '>';
-  let run = 0;
   for (let i = 1; i <= fresh; i++) {
-    let arrow = vertical;
-    if (i > 1 && run > 0) arrow = sideways;
-    if (arrow === vertical) {
-      sideways = '<>'[random(2)];
-      run = random(6);
-    } else run--;
+    // The courier never steps back down, so it is always on the newest row and the step up is always
+    // onto an unseen house. Sideways steps are only taken onto unseen houses, so a row is never walked
+    // back over. That makes every new house fresh and keeps the courier on its own side of the start row.
+    let options = [vertical];
+    if (i > 1)
+      for (const a of '<>')
+        if (!own.has(key(x + DIRECTIONS[a][0], y))) options.push(a);
+    // Not the same step again too often: after an up, half as likely; after three the same sideways, too.
+    const tail = text.slice(-3);
+    const again =
+      tail[2] === vertical
+        ? 2
+        : tail[0] === tail[1] && tail[1] === tail[2]
+          ? 2
+          : 0;
+    if (options.length > 1 && again && random(again) > 0)
+      options = options.filter((a) => a !== tail[2]);
+    const arrow = i === 1 ? vertical : options[random(options.length)];
     step(arrow);
     own.add(key(x, y));
     text += arrow;
