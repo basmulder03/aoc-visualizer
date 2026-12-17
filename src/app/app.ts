@@ -103,6 +103,16 @@ export class App {
   /** `null` means the example is in use. */
   protected readonly ownInput = signal<string | null>(null);
   protected readonly unsaved = signal(false);
+  /** The last input made by a generator, and the day it is for: replacing it needs no question. */
+  private readonly generatedInput = signal<{ day: string; text: string } | undefined>(undefined);
+  /** Whether the input in use was pasted, not generated. */
+  protected readonly pasted = computed(() => {
+    const own = this.ownInput();
+    const made = this.generatedInput();
+    return own !== null && !(made?.day === `${this.year()}/${this.day()}` && made.text === own);
+  });
+  /** Set when generating was refused because another tab had saved an input for this day. */
+  protected readonly elsewhere = signal(false);
   protected readonly input = computed(() => this.ownInput() ?? this.puzzle()?.example ?? '');
 
   protected readonly frame = linkedSignal({
@@ -174,15 +184,22 @@ export class App {
     const text = input === null ? null : toLf(input);
     this.unsaved.set(!saveInput(this.year(), this.day(), text));
     this.ownInput.set(text);
+    this.elsewhere.set(false);
     this.load();
   }
 
   /** Checked against the live signals, as the component that made it may not have caught up. */
   protected useGenerated({ year, day, part, input, confirmed }: Made): void {
     if (year !== this.year() || day !== this.day() || part !== this.part()) return;
-    const own = this.ownInput() ?? loadInput(year, day);
-    if (own !== null && !confirmed) return;
-    if (input !== this.input() || this.unsaved()) this.useInput(input);
+    if (this.ownInput() === null && loadInput(year, day) !== null) {
+      this.elsewhere.set(true);
+      return;
+    }
+    if (this.pasted() && !confirmed) return;
+    if (input !== this.input() || this.unsaved()) {
+      this.useInput(input);
+      this.generatedInput.set({ day: `${year}/${day}`, text: toLf(input) });
+    }
   }
 
   protected async copyAnswer(): Promise<void> {
@@ -218,6 +235,7 @@ export class App {
       this.day.set(day);
       this.puzzle.set(puzzle);
       this.ownInput.set(loadInput(year, day));
+      this.elsewhere.set(false);
       this.unsaved.set(false);
       this.load();
     } catch {

@@ -143,9 +143,12 @@
       }
     </section>
   }
-  <app-input-box [text]="input()" [own]="ownInput() !== null" [puzzle]="puzzle()" [loading]="loading()"
+  <app-input-box [text]="input()" [own]="ownInput() !== null" [pasted]="pasted()" [puzzle]="puzzle()" [loading]="loading()"
     [part]="part()" (made)="useGenerated($event)" [unsaved]="unsaved()" [reading]="frame().input"
     [focus]="frame().focus" (used)="useInput($event)" />
+  @if (elsewhere()) {
+    <p class="error" role="alert">Another tab saved an input for this day. Reload to use it.</p>
+  }
 </main>
 <footer>
   Unofficial fan project, not affiliated with Advent of Code.
