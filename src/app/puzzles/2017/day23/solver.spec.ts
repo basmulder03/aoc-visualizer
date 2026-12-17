@@ -11,22 +11,29 @@ function run(solver: Solver<unknown>, input: string) {
   return { steps, answer: next.value as Answer };
 }
 
-/** Runs the whole program literally. */
+/** Runs the whole program literally. Parsed once into numbers, so that millions of steps stay quick. */
 function reference(input: string, a: number) {
-  const program = input.split('\n').filter(Boolean).map((l) => l.split(' '));
-  const r: Record<string, number> = { a, b: 0, c: 0, d: 0, e: 0, f: 0, g: 0, h: 0 };
-  const val = (t: string) => (/^-?\d+$/.test(t) ? Number(t) : r[t]);
+  const registers = 'abcdefgh';
+  const program = input.split('\n').filter(Boolean).map((l) => {
+    const [op, x, y] = l.split(' ');
+    // An operand is a register index, or a number when it is not a letter (flagged by `reg`).
+    const operand = (t: string) => (/^-?\d+$/.test(t) ? { reg: -1, n: Number(t) } : { reg: registers.indexOf(t), n: 0 });
+    return { op, x: operand(x), y: y === undefined ? { reg: -1, n: 0 } : operand(y) };
+  });
+  const r = new Float64Array(8);
+  r[0] = a;
   let pc = 0;
   let muls = 0;
   while (pc >= 0 && pc < program.length) {
-    const [op, x, y] = program[pc];
-    if (op === 'set') r[x] = val(y);
-    else if (op === 'sub') r[x] -= val(y);
-    else if (op === 'mul') (r[x] *= val(y), muls++);
-    if (op === 'jnz' && val(x) !== 0) pc += val(y);
+    const { op, x, y } = program[pc];
+    const yv = y.reg < 0 ? y.n : r[y.reg];
+    if (op === 'set') r[x.reg] = yv;
+    else if (op === 'sub') r[x.reg] -= yv;
+    else if (op === 'mul') (r[x.reg] *= yv, muls++);
+    if (op === 'jnz' && (x.reg < 0 ? x.n : r[x.reg]) !== 0) pc += yv;
     else pc++;
   }
-  return { muls, h: r['h'] };
+  return { muls, h: r[7] };
 }
 
 const isComposite = (n: number) => n > 3 && Array.from({ length: n - 2 }, (_, i) => i + 2).some((d) => n % d === 0);

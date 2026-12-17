@@ -40,9 +40,13 @@ function picture({ width, height, points }: DuctView, at: string[]): Image {
   const pixels = new Uint8ClampedArray(size.width * size.height * 4);
   const fill = (x: number, y: number, colour: string) => {
     if (x < 0 || x >= width || y < 0 || y >= height) return;
+    const [r, g, b] = COLOURS[colour];
     for (let row = y * CELL; row < (y + 1) * CELL; row++) {
-      for (let column = x * CELL; column < (x + 1) * CELL; column++) {
-        pixels.set([...COLOURS[colour], 255], (row * size.width + column) * 4);
+      for (let at = (row * size.width + x * CELL) * 4, end = at + CELL * 4; at < end; at += 4) {
+        pixels[at] = r;
+        pixels[at + 1] = g;
+        pixels[at + 2] = b;
+        pixels[at + 3] = 255;
       }
     }
   };
