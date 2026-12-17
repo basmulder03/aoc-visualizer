@@ -27,7 +27,7 @@ export interface ScreenView {
 }
 
 /** The letters of the screen's font, rows from the top; each stands in a cell 5 pixels wide. */
-const FONT = {
+export const FONT = {
   A: '.##. #..# #..# #### #..# #..#',
   B: '###. #..# ###. #..# #..# ###.',
   C: '.##. #..# #... #... #..# .##.',
@@ -47,7 +47,7 @@ const FONT = {
   Y: '#...# #...# .#.#. ..#.. ..#.. ..#..',
   Z: '#### ...# ..#. .#.. #... ####',
 };
-const CELL = 5;
+export const CELL = 5;
 const LETTERS = new Map(
   Object.entries(FONT).map(([letter, rows]) => [
     rows
