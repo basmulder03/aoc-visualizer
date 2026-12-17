@@ -75,6 +75,9 @@ describe('2015 day 3 generator', () => {
     [2, 2000, 8000],
     [1, 300, 800],
     [2, 300, 800],
+    [1, 2001, 2000],
+    [2, 4001, 4000],
+    [2, 5001, 5000],
   ] as const)(
     'part %i with %i houses and %i moves is not dominated by repeats',
     (part, houses, moves) => {
@@ -96,6 +99,26 @@ describe('2015 day 3 generator', () => {
       }
     },
   );
+
+  it('makes a varied walk when every move reaches a new house', () => {
+    for (const seed of [1, 2, 3]) {
+      const input = make(1, 2001, 2000, seed);
+      expect(new Set(input).size).toBeGreaterThanOrEqual(3);
+      expect(solve(1, input)).toBe(2001);
+    }
+  });
+
+  it('generates all-fresh confined part 2 walks quickly', () => {
+    for (const [houses, moves] of [
+      [4001, 4000],
+      [5001, 5000],
+    ]) {
+      const start = Date.now();
+      for (let seed = 1; seed <= 10; seed++)
+        expect(solve(2, make(2, houses, moves, seed))).toBe(houses);
+      expect((Date.now() - start) / 10).toBeLessThan(1000);
+    }
+  });
 
   it.each([1, 2] as const)(
     'agrees with brute force for part %i on up to 8 moves',
