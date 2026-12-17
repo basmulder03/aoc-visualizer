@@ -85,6 +85,12 @@ describe('InputView', () => {
     expect(list().scrollLeft).toBeGreaterThan(0);
   });
 
+  it('makes the list as wide as its longest line plus the padding on both sides', async () => {
+    // The box is border-box, so a width of only the characters would leave the last one unreachable.
+    const { page } = await render('.'.repeat(100));
+    expect(page.querySelector('ul')!.style.minWidth).toBe('calc(100ch + 1rem)');
+  });
+
   it('renders only a slice of a long line, around the focus', async () => {
     const text = `${'.'.repeat(15_000)}X${'.'.repeat(5000)}`;
     const { list, texts } = await render(text, { ranges: [[15_000, 15_001]] });
