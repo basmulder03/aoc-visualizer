@@ -100,15 +100,16 @@ function apply(screen: readonly string[], { op, a, b }: Instruction): string[] {
   return screen.map((row, y) => row.slice(0, a) + column[y] + row.slice(a + 1));
 }
 
-/** The letters on the screen, if every cell holds one that is known. */
+/** The letters on the screen, if every cell holds one that is known; blank cells are spaces, none at the end. */
 function read(screen: readonly string[]): string | undefined {
   let word = '';
   for (let x = 0; x < WIDTH; x += CELL) {
-    const letter = LETTERS.get(screen.map((row) => row.slice(x, x + CELL)).join(' '));
+    const cell = screen.map((row) => row.slice(x, x + CELL));
+    const letter = cell.some((row) => row.includes('#')) ? LETTERS.get(cell.join(' ')) : ' ';
     if (!letter) return undefined;
     word += letter;
   }
-  return word;
+  return word.trimEnd() || undefined;
 }
 
 export function display(part: Part): Solver<ScreenView> {

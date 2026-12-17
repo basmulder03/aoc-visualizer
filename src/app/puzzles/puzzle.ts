@@ -82,6 +82,16 @@ export interface Field {
   default: number;
 }
 
+/** A short text the visitor may type for a generated input. */
+export interface TextField {
+  name: string;
+  label: string;
+  /** Shown beside the field: what is accepted and what an empty field does. */
+  hint: string;
+  maxLength: number;
+  default: string;
+}
+
 export type Generated =
   | { input: string }
   | { error: string; kind: 'impossible' | 'unsupported' | 'not-found' };
@@ -89,8 +99,14 @@ export type Generated =
 /** Builds an input with the wanted answer. */
 export interface InputGenerator {
   fields(part: Part): readonly Field[];
-  /** `values` are by field name. The same arguments must always give the same result. */
-  generate(part: Part, values: Record<string, number>, seed: number): Generated;
+  textFields?(part: Part): readonly TextField[];
+  /** `values` and `words` are by field name. The same arguments must always give the same result. */
+  generate(
+    part: Part,
+    values: Record<string, number>,
+    seed: number,
+    words?: Record<string, string>,
+  ): Generated;
 }
 
 export interface Puzzle<View = unknown> {

@@ -1,5 +1,5 @@
 import { seededRandom } from '../../../shared/algorithms/rng';
-import { Field, Generated, InputGenerator, Part } from '../../puzzle';
+import { Field, Generated, InputGenerator, Part, TextField } from '../../puzzle';
 import { CELL, FONT, HEIGHT, WIDTH } from './solver';
 
 const MAX_LIT = WIDTH * HEIGHT;
@@ -10,6 +10,19 @@ const fields = (part: Part): readonly Field[] =>
     ? [
         { name: 'lit', label: 'Lit pixels', min: 0, max: MAX_LIT, default: 120 },
         { name: 'instructions', label: 'Instructions', min: 1, max: MAX_INSTRUCTIONS, default: 150 },
+      ]
+    : [];
+
+const textFields = (part: Part): readonly TextField[] =>
+  part === 2
+    ? [
+        {
+          name: 'word',
+          label: 'Word on the screen (optional)',
+          hint: `Letters ${Object.keys(FONT).join(' ')} only; up to ${WIDTH / CELL} letters fit the screen width. Empty: the seed chooses the letters.`,
+          maxLength: WIDTH / CELL,
+          default: '',
+        },
       ]
     : [];
 
@@ -178,7 +191,8 @@ function letters(word: string, random: Random): string {
 
 export const generator: InputGenerator = {
   fields,
-  generate(part: Part, values, seed) {
+  textFields,
+  generate(part: Part, values, seed, words = {}) {
     for (const { name, label, min, max } of fields(part)) {
       const value = values[name];
       if (!Number.isInteger(value) || value < min || value > max) {
@@ -187,7 +201,16 @@ export const generator: InputGenerator = {
     }
     const random = seededRandom(seed);
     if (part === 1) return lit(values['lit'], values['instructions'], random);
-    // Part 2 has no field: the screen always has 10 letter cells, and the seed picks the letters (see lettersFor).
-    return { input: letters(lettersFor(seed, LETTER_CELLS), random) };
+    // Part 2: the screen has 10 letter cells; the word fills the leftmost, or the seed picks all (see lettersFor).
+    const word = (words['word'] ?? '').trim().toUpperCase();
+    if (!word) return { input: letters(lettersFor(seed, LETTER_CELLS), random) };
+    const unsupported = [...new Set([...word].filter((letter) => !LETTERS.includes(letter as never)))];
+    if (unsupported.length || word.length > LETTER_CELLS) {
+      const error = unsupported.length
+        ? `The letters ${unsupported.join(' ')} are not supported; use only ${LETTERS.join(' ')}.`
+        : `The word has ${word.length} letters, but only ${LETTER_CELLS} fit the screen.`;
+      return { error, kind: 'unsupported' };
+    }
+    return { input: letters(word, random) };
   },
 };
