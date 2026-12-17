@@ -27,8 +27,8 @@ describe('2016 day 8 generator', () => {
   });
 
   it('repeats part 2 for the same seed only', () => {
-    expect(make(2, { letters: 10 }, 5)).toBe(make(2, { letters: 10 }, 5));
-    expect(make(2, { letters: 10 }, 6)).not.toBe(make(2, { letters: 10 }, 5));
+    expect(make(2, {}, 5)).toBe(make(2, {}, 5));
+    expect(make(2, {}, 6)).not.toBe(make(2, {}, 5));
   });
 
   it.each([2, 3, 150, 500])('part 1 lights every count from 0 to 300 with %i instructions', (instructions) => {
@@ -67,7 +67,7 @@ describe('2016 day 8 generator', () => {
     const words = new Set<string>();
     for (const seed of [0, 1, 2, 3, 4294967295]) {
       const word = lettersFor(seed, 10);
-      const input = make(2, { letters: 10 }, seed);
+      const input = make(2, {}, seed);
       expect(word).toMatch(/^[A-Z]{10}$/);
       expect(solve(2, input)).toBe(word);
       expect(input.length).toBeLessThan(100_000);
@@ -76,14 +76,9 @@ describe('2016 day 8 generator', () => {
     expect(words.size).toBeGreaterThan(3);
   });
 
-  it.each([1, 5, 9])('part 2 cannot show %i letters, as the screen has 10 cells', (letters) => {
-    expect(attempt(2, { letters })).toEqual({ kind: 'impossible', error: expect.stringMatching(/10 letter cells/) });
-  });
-
   it.each([
     [1, { lit: -1, instructions: 5 }], [1, { lit: 301, instructions: 5 }], [1, { lit: 1.5, instructions: 5 }],
     [1, { lit: 10, instructions: 0 }], [1, { lit: 10, instructions: 501 }], [1, { lit: NaN, instructions: 5 }],
-    [2, { letters: 0 }], [2, { letters: 11 }], [2, {}],
   ] as const)('rejects part %i with %j as unsupported', (part, values) => {
     expect(attempt(part, values)).toEqual({ kind: 'unsupported', error: expect.any(String) });
   });

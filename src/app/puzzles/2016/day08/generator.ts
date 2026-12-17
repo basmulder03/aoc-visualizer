@@ -11,7 +11,7 @@ const fields = (part: Part): readonly Field[] =>
         { name: 'lit', label: 'Lit pixels', min: 0, max: MAX_LIT, default: 120 },
         { name: 'instructions', label: 'Instructions', min: 1, max: MAX_INSTRUCTIONS, default: 150 },
       ]
-    : [{ name: 'letters', label: 'Letters', min: 1, max: LETTER_CELLS, default: LETTER_CELLS }];
+    : [];
 
 type Random = (bound: number) => number;
 
@@ -74,7 +74,7 @@ function lit(wanted: number, count: number, random: Random): Generated {
 
 const LETTERS = Object.keys(FONT) as (keyof typeof FONT)[];
 
-/** The letters a part 2 input shows for this seed: all from the font, chosen by the seed (repeats are possible). */
+/** The `count` letters a part 2 input shows for this seed (ten, one per letter cell): from the font, chosen by the seed; repeats are possible. */
 export function lettersFor(seed: number, count: number): string {
   const random = seededRandom(seed);
   return Array.from({ length: count }, () => LETTERS[random(LETTERS.length)]).join('');
@@ -136,11 +136,7 @@ export const generator: InputGenerator = {
     }
     const random = seededRandom(seed);
     if (part === 1) return lit(values['lit'], values['instructions'], random);
-    // The screen always has 10 letter cells and the solver reads all of them, so fewer letters cannot be read.
-    // Which letters: chosen from the font by the seed (see lettersFor).
-    if (values['letters'] < LETTER_CELLS) {
-      return { error: `The screen has ${LETTER_CELLS} letter cells and the answer reads all of them: ask for ${LETTER_CELLS} letters.`, kind: 'impossible' };
-    }
+    // Part 2 has no field: the screen always has 10 letter cells, and the seed picks the letters (see lettersFor).
     return { input: letters(lettersFor(seed, LETTER_CELLS), random) };
   },
 };
