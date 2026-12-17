@@ -34,7 +34,7 @@
   }
   @if (puzzle(); as puzzle) {
     @if (puzzle.generator) {
-      <app-generator-control [puzzle]="puzzle" [part]="part()" [own]="own()" [loading]="loading()"
+      <app-generator-control [puzzle]="puzzle" [part]="part()" [pasted]="pasted()" [loading]="loading()"
         (generated)="made.emit($event)" />
     }
   }

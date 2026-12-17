@@ -37,8 +37,8 @@ export type Made = Pick<GenerateRequest, 'year' | 'day' | 'part'> & { input: str
 export class GeneratorControl {
   readonly puzzle = input.required<Puzzle>();
   readonly part = input.required<Part>();
-  /** Whether the input in use is the user's own, which is only replaced if they agree. */
-  readonly own = input.required<boolean>();
+  /** Whether the input in use was pasted by the user, which is only replaced if they agree. */
+  readonly pasted = input.required<boolean>();
   readonly loading = input.required<boolean>();
   readonly generated = output<Made>();
 
@@ -104,7 +104,7 @@ export class GeneratorControl {
   private receive(result: Generated, { year, day, part }: GenerateRequest): void {
     this.cancel();
     if ('error' in result) this.error.set(result.error);
-    else if (this.own()) this.waiting.set({ year, day, part, input: result.input });
+    else if (this.pasted()) this.waiting.set({ year, day, part, input: result.input });
     else this.generated.emit({ year, day, part, input: result.input });
   }
 }

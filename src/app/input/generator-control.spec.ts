@@ -69,8 +69,8 @@ describe('GeneratorControl', () => {
     expect(page.querySelector('app-generator-control')).toBeNull();
   });
 
-  it('uses the generated input, and asks before replacing input of your own', async () => {
-    const { click, answer, type, text } = await render();
+  it('replaces a generated input without asking', async () => {
+    const { click, answer, type, text, page } = await render();
     type('floor', '-4');
     await click('.generate');
     await answer();
@@ -80,9 +80,20 @@ describe('GeneratorControl', () => {
     type('floor', '6');
     await click('.generate');
     await answer();
-    expect(text('.answer')).toBe('Answer: -4');
+    expect(page.querySelector('.replace')).toBeNull();
+    expect(text('.answer')).toBe('Answer: 6');
+  });
+
+  it('asks before replacing a pasted input', async () => {
+    localStorage.setItem('aoc-input:2015-1', '((');
+    const { click, answer, type, text } = await render();
+    expect(text('.answer')).toBe('Answer: 2');
+    type('floor', '6');
+    await click('.generate');
+    await answer();
+    expect(text('.answer')).toBe('Answer: 2');
     await click('.keep');
-    expect(text('.answer')).toBe('Answer: -4');
+    expect(text('.answer')).toBe('Answer: 2');
 
     await click('.generate');
     await answer();
@@ -110,6 +121,7 @@ describe('GeneratorControl', () => {
     await click('.generate');
     await answer(() => localStorage.setItem('aoc-input:2015-1', '(('));
     expect(localStorage.getItem('aoc-input:2015-1')).toBe('((');
+    expect(text('app-generator-control ~ .error, main > .error')).toContain('Another tab');
   });
 
   it('terminates the worker on cancel and on changing part', async () => {

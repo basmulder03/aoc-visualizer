@@ -29,6 +29,8 @@ export class InputBox {
   /** The input in use: the user's own if `own`, else the example. */
   readonly text = input.required<string>();
   readonly own = input.required<boolean>();
+  /** Whether that input was pasted, not generated: only then does generating ask before replacing it. */
+  readonly pasted = input.required<boolean>();
   readonly puzzle = input.required<Puzzle | undefined>();
   readonly loading = input.required<boolean>();
   readonly part = input.required<Part>();
