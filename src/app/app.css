@@ -83,6 +83,12 @@ a { color: var(--accent); }
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
+/* Phones: the input box comes before the result. */
+@media (width < 50rem) {
+  main { display: flex; flex-direction: column; }
+  .result { order: 1; }
+  app-input-box { order: 0; }
+}
 .algorithm {
   display: flex;
   flex-direction: column;

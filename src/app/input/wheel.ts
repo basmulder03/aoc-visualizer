@@ -49,9 +49,13 @@ export class Wheel {
   private readonly target = computed(() => this.given().at(0), {
     equal: (a, b) => a?.[0] === b?.[0] && a?.[1] === b?.[1],
   });
+  /** The line last used, kept when a step has no range. */
+  private last = { text: '', line: 0 };
   private readonly focused = computed(() => {
     const target = this.target();
-    return target ? lineOf(this.text(), target[0]) : 0;
+    const text = this.text();
+    if (target) this.last = { text, line: lineOf(text, target[0]) };
+    return this.last.text === text ? this.last.line : 0;
   });
   /** The line in the middle: the focused one, until moved by hand. */
   private readonly middle = linkedSignal({

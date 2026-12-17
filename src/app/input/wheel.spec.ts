@@ -113,6 +113,15 @@ describe('Wheel', () => {
     expect(animate).toHaveBeenCalledTimes(1);
   });
 
+  it('stays on the last line used when a step has no range, and starts at 0 for a new text', async () => {
+    const { fixture, show, texts } = await render(numbered, at(40));
+    await show(undefined);
+    expect(texts('li.middle')).toEqual(['line 40']);
+    fixture.componentRef.setInput('text', 'other\ntext');
+    await fixture.whenStable();
+    expect(texts('li.middle')).toEqual(['other']);
+  });
+
   it('moves by hand until the focus changes, leaving the page to scroll at the ends', async () => {
     const { show, texts, wheel, box, fixture } = await render(numbered, at(0));
     expect(await wheel(-100)).toBe(false);
