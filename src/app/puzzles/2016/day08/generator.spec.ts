@@ -59,6 +59,22 @@ describe('2016 day 8 generator', () => {
     expect(input).toMatch(/rotate column x=\d+ by \d+/);
   });
 
+  it('part 1 mixes rects and rotations instead of ending in a long run of rotations', () => {
+    for (const seed of [1, 2, 3]) {
+      const all = lines(make(1, { lit: 120, instructions: 150 }, seed));
+      const rects = all.filter((line) => line.startsWith('rect')).length;
+      expect(rects).toBeGreaterThanOrEqual(30);
+      expect(rects).toBeLessThanOrEqual(90);
+      let run = 0;
+      let longest = 0;
+      for (const line of all) {
+        run = line.startsWith('rect') ? 0 : run + 1;
+        longest = Math.max(longest, run);
+      }
+      expect(longest).toBeLessThanOrEqual(15);
+    }
+  });
+
   it.each([53, 251, 299, 301 - 2])('one instruction cannot light %i pixels, and says so', (lit) => {
     expect(attempt(1, { lit, instructions: 1 })).toEqual({ kind: 'impossible', error: expect.stringMatching(/needs at least 2 instructions/) });
   });
