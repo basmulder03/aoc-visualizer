@@ -92,6 +92,33 @@ describe('2016 day 8 generator', () => {
     expect(words.size).toBeGreaterThan(3);
   });
 
+  describe('with a word', () => {
+    const say = (word: string, seed = 1) => {
+      const result = generator.generate(2, {}, seed, { word });
+      return 'input' in result ? result.input : result;
+    };
+
+    it('shows the word, which is read back exactly', () => {
+      for (const word of ['ABCEFGHIJK', 'HI', 'Z']) expect(solve(2, say(word) as string)).toBe(word);
+      expect(solve(2, say(' kly ') as string)).toBe('KLY');
+    });
+
+    it('repeats for the same word and seed, and works for other seeds', () => {
+      expect(say('HELP'.replace('E', 'I'), 4)).toBe(say('HIlP', 4));
+      for (const seed of [0, 2, 99]) expect(solve(2, say('OK', seed) as string)).toBe('OK');
+    });
+
+    it('gives the old input when empty', () => {
+      expect(say('')).toBe(make(2, {}));
+      expect(say('  ', 3)).toBe(make(2, {}, 3));
+    });
+
+    it('rejects other letters and long words', () => {
+      expect(say('AXQ')).toEqual({ kind: 'unsupported', error: expect.stringMatching(/X Q.*not supported/) });
+      expect(say('ABCEFGHIJKL')).toEqual({ kind: 'unsupported', error: expect.stringMatching(/only 10 fit/) });
+    });
+  });
+
   it.each([
     [1, { lit: -1, instructions: 5 }], [1, { lit: 301, instructions: 5 }], [1, { lit: 1.5, instructions: 5 }],
     [1, { lit: 10, instructions: 0 }], [1, { lit: 10, instructions: 501 }], [1, { lit: NaN, instructions: 5 }],

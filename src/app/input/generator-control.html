@@ -7,6 +7,13 @@
           [value]="values()[field.name]" (input)="set(field.name, number.valueAsNumber)" />
       </label>
     }
+    @for (field of textFields(); track field.name) {
+      <label>{{ field.label }}
+        <input #word type="text" [name]="field.name" [maxLength]="field.maxLength"
+          [value]="words()[field.name]" (input)="setWord(field.name, word.value)" />
+        <small>{{ field.hint }}</small>
+      </label>
+    }
     <label>Seed
       <input #seedInput type="number" name="seed" min="0" [value]="seed()"
         (input)="seed.set(seedInput.valueAsNumber)" />

@@ -49,6 +49,12 @@ export class GeneratorControl {
   protected readonly values = linkedSignal(() =>
     Object.fromEntries(this.fields().map((field) => [field.name, field.default])),
   );
+  protected readonly textFields = computed(
+    () => this.puzzle().generator!.textFields?.(this.part()) ?? [],
+  );
+  protected readonly words = linkedSignal(() =>
+    Object.fromEntries(this.textFields().map((field) => [field.name, field.default])),
+  );
   protected readonly seed = signal(DEFAULT_SEED);
   protected readonly running = signal(false);
   protected readonly error = signal('');
@@ -69,6 +75,10 @@ export class GeneratorControl {
     this.values.update((values) => ({ ...values, [name]: value }));
   }
 
+  protected setWord(name: string, value: string): void {
+    this.words.update((words) => ({ ...words, [name]: value }));
+  }
+
   protected generate(): void {
     this.cancel();
     this.running.set(true);
@@ -79,6 +89,7 @@ export class GeneratorControl {
       day,
       part: this.part(),
       values: this.values(),
+      words: this.words(),
       seed: this.seed(),
     };
     worker.onmessage = ({ data }: MessageEvent<Generated>) => this.receive(data, request);
