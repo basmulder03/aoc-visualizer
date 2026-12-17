@@ -1,6 +1,6 @@
 import { Part } from '../../puzzle';
 import { generator } from './generator';
-import { walk } from './solver';
+import { HEADINGS, turned, walk } from './solver';
 
 function solve(part: Part, input: string): number | null {
   const steps = walk(part)(input);
@@ -37,6 +37,31 @@ describe('2016 day 1 generator', () => {
       expect(input.split(', ')).toHaveLength(count);
       expect(input).toMatch(/^[LR]\d+(, [LR]\d+)*$/);
       expect(solve(part, input)).toBe(distance);
+    }
+  });
+
+  it.each([[250, 100], [5000, 100], [300, 200]])('part 2 with %i and %i looks like a walk', (distance, count) => {
+    for (const seed of [1, 2, 3]) {
+      const text = make(2, distance, count, seed).split(', ');
+      const common = Math.max(...[...new Set(text)].map((token) => text.filter((t) => t === token).length));
+      expect(common).toBeLessThan(count * 0.15);
+      const lefts = text.filter((token) => token[0] === 'L').length / count;
+      expect(lefts).toBeGreaterThan(0.3);
+      expect(lefts).toBeLessThan(0.7);
+      expect(solve(2, text.join(', '))).toBe(distance);
+      // The first block visited twice comes late, so it is not a loop at the start.
+      const visited = new Set(['0,0']);
+      let [x, y, heading, index] = [0, 0, 0, -1];
+      for (let i = 0; i < count && index < 0; i++) {
+        heading = turned(heading, text[i][0] as 'L' | 'R');
+        for (let b = +text[i].slice(1); b > 0 && index < 0; b--) {
+          x += HEADINGS[heading][0];
+          y += HEADINGS[heading][1];
+          if (visited.has(`${x},${y}`)) index = i;
+          visited.add(`${x},${y}`);
+        }
+      }
+      expect(index).toBeGreaterThanOrEqual(count / 2);
     }
   });
 
